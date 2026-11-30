@@ -223,7 +223,9 @@ export class QuestionCanvasViewComponentv5 {
   }
   private readonly _choicesInImage = signal(false);
   /** Harf düğmeleri tek satırda; düğme sayısı sütun sayısıdır. */
-  readonly letterBar = computed(() => this._choicesInImage() && this.wholeFigure());
+  readonly letterBar = computed(
+    () => (this._choicesInImage() || choicesOnlyInImage(this._questionRegion())) && this.wholeFigure(),
+  );
   @Input() set selectedChoice(choice: AnswerChoice | undefined) {
     this._selectedChoice.set(choice);
   }
@@ -389,7 +391,8 @@ export class QuestionCanvasViewComponentv5 {
     }
 
     // Harf satırı: tek satırlık (bir düğme yüksekliği) yer ayrılır, soru hep üstte.
-    const letterBar = whole && this._choicesInImage();
+    // Şık görseli hiç olmayan soru (ör. şıklarıyla tek görsel aktarılmış kitap sorusu) ayardan bağımsız hep harf satırıyla.
+    const letterBar = whole && (this._choicesInImage() || choicesOnlyInImage(region));
     const answers = (region.answers ?? []).map((answer) =>
       whole ? { width: 0, height: 0 } : { width: answer.width || 0, height: answer.height || 0 },
     );
@@ -592,4 +595,10 @@ export class QuestionCanvasViewComponentv5 {
     const next = this.contentScale * factor;
     this.contentScale = Math.max(0.2, Math.min(3, next));
   }
+}
+
+/** Şıkların hiçbirinin ayrı görseli yok: şıklar soru görselinin içinde, seçim yalnız harfle. */
+function choicesOnlyInImage(region: QuestionRegion | null | undefined): boolean {
+  const answers = region?.answers ?? [];
+  return answers.length > 0 && answers.every((answer) => !answer.imageUrl);
 }

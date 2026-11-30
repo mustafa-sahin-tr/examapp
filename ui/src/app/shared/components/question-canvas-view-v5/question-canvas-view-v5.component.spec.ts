@@ -599,6 +599,25 @@ describe('QuestionCanvasViewComponentv5', () => {
             expect(Array.from(host.querySelectorAll('.qcv4-answer-letter')).map((e) => e.textContent)).toEqual(['A', 'B', 'C', 'D']);
         });
 
+        it('choicesWithoutImages_ShowOneRowOfLettersWithoutTheSetting', () => {
+            const host = bindHost(500, 800);
+            const base = tallRegion();
+            const region = {
+                ...base,
+                layoutChoice: undefined,
+                answers: (base.answers ?? []).map((answer) => ({ ...answer, imageUrl: '' })),
+            } as QuestionRegion;
+            fixture.componentRef.setInput('questionRegion', region);
+            fixture.detectChanges();
+            component.updateVisualScale();
+            fixture.detectChanges();
+
+            expect(component.wholeFigure()).toBe(true);
+            expect(component.letterBar()).toBe(true);
+            expect(component.plan()?.arrangement).toBe('top');
+            expect(host.querySelector('.qcv4-answers-grid--letters')).not.toBeNull();
+        });
+
         it('choicesInImage_LetterSelectsTheChoice', () => {
             const host = bindHost(1000, 800);
             const region = tallRegion();

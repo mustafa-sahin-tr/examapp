@@ -666,6 +666,7 @@ public class ExamController : BaseController
     /// <summary>Test çözme ekranı ayarları: şık gösterimi ve öğrencinin değiştirip değiştiremeyeceği.</summary>
     [HttpGet("test-solve-settings")]
     [Authorize(Roles = "Student,Teacher,Admin")]
+    [Authorize(Policy = ApprovedTeacherPolicies.TeacherOrStudentCapability)] // start-test ile aynı kapı (#287)
     public IActionResult GetTestSolveSettings([FromServices] Microsoft.Extensions.Options.IOptions<TestSolveOptions> options)
     {
         var value = options.Value;

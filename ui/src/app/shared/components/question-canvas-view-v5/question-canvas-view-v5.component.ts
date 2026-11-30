@@ -264,6 +264,8 @@ export class QuestionCanvasViewComponentv5 {
   private readonly _hideLetters = signal(false);
   /** Harfler sorunun sağında sütun (yan çevrilmiş telefon); `updateVisualScale` belirler. */
   readonly letterColumn = signal(false);
+  /** Harf satırı kartın altına sabit (soru üstte, aradaki boşluk karalanır); yan sütunda değilken. */
+  readonly lettersPinned = computed(() => this.letterBar() && !this.lettersHidden() && !this.letterColumn());
   readonly lettersHidden = computed(() => this._hideLetters() && this.letterBar());
   /** Harf düğmeleri tek satırda; düğme sayısı sütun sayısıdır. */
   readonly letterBar = computed(

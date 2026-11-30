@@ -1,7 +1,7 @@
 <div class="qcv4-root" [class.qcv4-root--passage-beside]="passageArrangement() === 'beside'"
   [class.qcv4-root--passage-top]="passageArrangement() === 'top'"
   [class.qcv4-root--passage-tabs]="passageArrangement() === 'tabs'"
-  [class.qcv4-root--ink-wide]="lettersHidden()" *transloco="let t; prefix: 'shared.questionCanvas'">
+  [class.qcv4-root--ink-wide]="lettersHidden() || lettersPinned()" [class.qcv4-root--letters-pinned]="lettersPinned()" *transloco="let t; prefix: 'shared.questionCanvas'">
   @if (passageArrangement() === 'tabs') {
     <mat-button-toggle-group class="qcv4-pane-tabs" [value]="activePane()" [hideSingleSelectionIndicator]="true"
       [attr.aria-label]="t('paneTabs')" (change)="selectPane($event.value)">

@@ -34,6 +34,7 @@ import { TestSolveScratchPadComponent } from '../test-solve/test-solve-scratch-p
 import { TestSolveQuestionInkComponent } from '../test-solve/test-solve-question-ink.component';
 import { TEST_SOLVE_SCOPE } from '../test-solve/test-solve-canvas-enhanced.component';
 import { ScratchScope } from '../test-solve/test-solve-scratch-store';
+import { createChoiceDisplay } from '../test-solve/choice-display';
 import { PenColorPickerComponent } from '../../shared/components/pen-color-picker/pen-color-picker.component';
 import {
   DailyProgressStepsComponent,
@@ -285,6 +286,8 @@ export class PracticeSolveComponent implements OnInit {
     return id ? `practice-${id}` : null;
   });
   protected readonly ink = viewChild(TestSolveQuestionInkComponent);
+  /** "Şıklar görselde" (şıklar soruyla tek görsel, seçim harf düğmeleriyle): test çözmeyle aynı ayar ve cihaz seçimi. */
+  protected readonly choiceDisplay = createChoiceDisplay();
 
   /**
    * issue #365 (S3): görsel yüklenemezse (imzalı URL'nin süresi doldu) oturumun salt okunur review'u yeniden çekilir ve

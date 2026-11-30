@@ -167,6 +167,8 @@ Seçili şık nötr mavi ve işaretlidir; yeşil yalnız doğru cevap içindir. 
 - **Pratik / günün soruları:** aynı karalama alanı ve kalem eylem çubuğunun solunda ("Karalama", "Kalem"; kalem yalnız
   görselli soruda). Kapsam `practice-<pratik oturum id>` (`testSolve.scratch.practice-…`, `testSolve.ink.practice-…`),
   yalnız cihazda kalır, sunucuya / öğretmene / veliye gitmez (pad'deki "görülebilir" uyarısı gösterilmez); 30 günde silinir.
+  "Şıklar görselde" seçimi de burada (`choice-display.ts`, test çözmeyle aynı sunucu ayarı ve cihaz seçimi); harf düzeninde
+  geri bildirimde doğru harf yeşil, yanlış seçilen kırmızı dolar.
 - **Kalem rengi (#1241):** karalama alanında ve soru üstü çizimde aynı seçici (`app-pen-color-picker`, düğme + menü; beş renk:
   varsayılan, kırmızı, yeşil, mavi, turuncu; kalınlık seçimi yok). Seçim ikisinde ortaktır ve oturum boyunca hatırlanır
   (`sessionStorage` `testSolve.penColor`). Renk çizgiyle saklanır: yolun başında `renk:` öneki (`red:M1 2L3 4`); öneksiz çizgi

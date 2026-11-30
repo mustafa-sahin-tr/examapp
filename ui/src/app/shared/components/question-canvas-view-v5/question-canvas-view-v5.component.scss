@@ -463,6 +463,27 @@
       color: var(--whiteColor);
     }
   }
+
+  // Geri bildirim (pratik / sonuç): doğru şık yeşil, yanlış seçilen kırmızı; seçim renginin önüne geçer.
+  .qcv4-answer-card.is-correct {
+    border-color: #2e7d32;
+    background: #2e7d32;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #2e7d32 35%, transparent);
+
+    .qcv4-answer-letter {
+      color: #fff;
+    }
+  }
+
+  .qcv4-answer-card.is-incorrect {
+    border-color: #e53935;
+    background: #e53935;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #e53935 30%, transparent);
+
+    .qcv4-answer-letter {
+      color: #fff;
+    }
+  }
 }
 
 .qcv4-container--letter-column .qcv4-answers-grid--letters .qcv4-answer-card {

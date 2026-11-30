@@ -22,6 +22,7 @@ import {
   SCRATCH_VIEW_WIDTH,
   ScratchNote,
   ScratchNotes,
+  ScratchScope,
   purgeOldScratchNotes,
   readScratchNotes,
   writeScratchNotes,
@@ -54,9 +55,11 @@ const TEXT_SAVE_DELAY_MS = 400;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TestSolveScratchPadComponent implements OnInit, OnDestroy {
-  readonly instanceId = input.required<number>();
+  readonly instanceId = input.required<ScratchScope>();
   /** `TestInstanceQuestion.id`. */
   readonly questionId = input.required<number>();
+  /** Karalamalar öğretmen / veliye gider mi (test oturumu); pratikte yalnız cihazda kalır, uyarı gösterilmez. */
+  readonly shared = input(true);
   readonly closed = output<void>();
 
   protected readonly viewWidth = SCRATCH_VIEW_WIDTH;

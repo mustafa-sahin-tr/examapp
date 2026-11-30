@@ -844,6 +844,15 @@ describe('PracticeSolveComponent', () => {
         });
     });
 
+    it('scratch and pen records are kept per practice session, apart from test sessions', () => {
+        setup();
+        expect(component.scratchScope()).toBeNull();
+
+        component.session.set({ id: 32 } as never);
+
+        expect(component.scratchScope()).toBe('practice-32');
+    });
+
     // Issue #529: tekrar zamanı gelen sorular kartı.
     describe('due review card', () => {
         const card = () => (fixture.nativeElement as HTMLElement).querySelector('[data-test="due-review-card"]');

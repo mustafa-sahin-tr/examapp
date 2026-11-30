@@ -30,6 +30,11 @@ import { SectionHeaderComponent } from '../../shared/components/section-header/s
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { QuestionCanvasViewComponentv5 } from '../../shared/components/question-canvas-view-v5/question-canvas-view-v5.component';
 import { QuestionLiteViewComponent } from '../question-lite-view/question-lite-view.component';
+import { TestSolveScratchPadComponent } from '../test-solve/test-solve-scratch-pad.component';
+import { TestSolveQuestionInkComponent } from '../test-solve/test-solve-question-ink.component';
+import { TEST_SOLVE_SCOPE } from '../test-solve/test-solve-canvas-enhanced.component';
+import { ScratchScope } from '../test-solve/test-solve-scratch-store';
+import { PenColorPickerComponent } from '../../shared/components/pen-color-picker/pen-color-picker.component';
 import {
   DailyProgressStepsComponent,
   DailyStepAriaLabelFn,
@@ -136,11 +141,14 @@ const EMPTY_HISTORY: Paged<PracticeSession> = { items: [], totalCount: 0, pageNu
     PaginationComponent,
     QuestionCanvasViewComponentv5,
     QuestionLiteViewComponent,
+    TestSolveScratchPadComponent,
+    TestSolveQuestionInkComponent,
+    PenColorPickerComponent,
     DailyProgressStepsComponent,
     TranslocoDirective,
     StorageImageRetryDirective,
   ],
-  providers: [provideTranslocoScope(SCOPE)],
+  providers: [provideTranslocoScope(SCOPE, TEST_SOLVE_SCOPE)],
   templateUrl: './practice-solve.component.html',
   styleUrls: ['./practice-solve.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -265,6 +273,18 @@ export class PracticeSolveComponent implements OnInit {
   readonly selectedAnswerId = signal<number | null>(null);
   readonly selectedChoice = signal<AnswerChoice | undefined>(undefined);
   readonly result = signal<PracticeAnswerResult | null>(null);
+
+  /**
+   * Test çözme ekranındaki karalama alanı ve soru üstüne kalem (#1175) pratik / günün sorularında da var. Kayıtlar
+   * oturum kapsamında yalnız bu cihazda tutulur (sunucuya gitmez; 30 günde temizlenir).
+   */
+  readonly scratchPadOpen = signal(false);
+  readonly inkMode = signal(false);
+  readonly scratchScope = computed<ScratchScope | null>(() => {
+    const id = this.session()?.id;
+    return id ? `practice-${id}` : null;
+  });
+  protected readonly ink = viewChild(TestSolveQuestionInkComponent);
 
   /**
    * issue #365 (S3): görsel yüklenemezse (imzalı URL'nin süresi doldu) oturumun salt okunur review'u yeniden çekilir ve

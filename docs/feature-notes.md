@@ -164,6 +164,9 @@ Seçili şık nötr mavi ve işaretlidir; yeşil yalnız doğru cevap içindir. 
   dışında olduğu için seçimi engellemez; kalem açıkken parmak görselin üstünde sayfayı kaydırmaz. Kapalıyken çizgiler görünür
   kalır. Aynı kurallarla saklanır (`testSolve.ink.<oturum>`, soru başına ayrı yazılır, test bitince ve 30 günde silinir); geri
   al / temizle dock'ta, etkin soruya. Etkinlik türlerinde ve tam ekran büyütmede yok.
+- **Pratik / günün soruları:** aynı karalama alanı ve kalem eylem çubuğunun solunda ("Karalama", "Kalem"; kalem yalnız
+  görselli soruda). Kapsam `practice-<pratik oturum id>` (`testSolve.scratch.practice-…`, `testSolve.ink.practice-…`),
+  yalnız cihazda kalır, sunucuya / öğretmene / veliye gitmez (pad'deki "görülebilir" uyarısı gösterilmez); 30 günde silinir.
 - **Kalem rengi (#1241):** karalama alanında ve soru üstü çizimde aynı seçici (`app-pen-color-picker`, düğme + menü; beş renk:
   varsayılan, kırmızı, yeşil, mavi, turuncu; kalınlık seçimi yok). Seçim ikisinde ortaktır ve oturum boyunca hatırlanır
   (`sessionStorage` `testSolve.penColor`). Renk çizgiyle saklanır: yolun başında `renk:` öneki (`red:M1 2L3 4`); öneksiz çizgi

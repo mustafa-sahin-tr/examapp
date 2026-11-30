@@ -802,8 +802,9 @@ düğmeler, `imageUrlV2` kökü) yerinde durur.
 ### Optik form
 
 - Masaüstünde soru haritasının yerinde optik form: her soru için numara + harf baloncukları (kayıttaki şık sırası değil, harf
-  sırası). Etkin sorunun satırında işaretlemek soru ekranından seçmekle aynı (otomatik ilerleme dahil); başka satırda soru
-  değişmez. Örnek soru ve etkinlik satırında baloncuk yok. Soru değişince form etkin satırı kendiliğinden ortalar.
+  sırası). Etkin sorunun satırında işaretlemek soru ekranından seçmekle aynı (otomatik ilerleme dahil); ekranda olmayan
+  sorunun satırı işaretlenemez (baloncuklar pasif, seçili cevap görünür; numara soruya götürür), öğrenci soruyu görmeden
+  cevaplamasın. Örnek soru ve etkinlik satırında baloncuk yok. Soru değişince form etkin satırı kendiliğinden ortalar.
 - Harf satırı düzeninde masaüstünde harf düğmeleri gösterilmez (`hideLetters`, alıştırma testi hariç): soru ortada büyür,
   kalem katmanı tüm soru alanını kaplar. Kenar boşluğuna çizilen çizgiler görsele göre kaydedilir (eksi ya da görselden büyük
   koordinat); öğretmen / veli görünümü (`session-question-view`) alanı çizgilere göre genişletir.

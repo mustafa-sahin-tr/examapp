@@ -188,23 +188,22 @@ describe('TestSolveCanvasComponentv3 — finish flow (issue #383)', () => {
             expect(rows[3]).toEqual([]);
         });
 
-        it('marking another row saves that answer without leaving the current question', () => {
-            component.autoNextQuestion.set(true);
-            const next = vi.spyOn(component, 'nextQuestion').mockResolvedValue(undefined as never);
+        it('a row whose question is not on the screen cannot be marked', () => {
             component.currentIndex.set(0);
+            component.viewStartIndex.set(0);
 
             component['markFromOpticalForm'](2, component['opticalChoices']()[2][1].answer);
-            vi.advanceTimersByTime(500);
 
-            expect(component.testInstance.testInstanceQuestions[2].selectedAnswerId).toBe(33);
-            expect(component.currentIndex()).toBe(0);
-            expect(next).not.toHaveBeenCalled();
+            expect(component.testInstance.testInstanceQuestions[2].selectedAnswerId).toBeFalsy();
+            expect(component['opticalMarkable']().has(0)).toBe(true);
+            expect(component['opticalMarkable']().has(2)).toBe(false);
         });
 
         it('marking the current row works like choosing on the question (auto next)', () => {
             component.autoNextQuestion.set(true);
             const next = vi.spyOn(component, 'nextQuestion').mockResolvedValue(undefined as never);
             component.currentIndex.set(1);
+            component.viewStartIndex.set(1);
 
             component['markFromOpticalForm'](1, component['opticalChoices']()[1][0].answer);
             vi.advanceTimersByTime(500);

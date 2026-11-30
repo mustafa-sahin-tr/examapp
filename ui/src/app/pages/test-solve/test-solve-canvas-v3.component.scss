@@ -1504,13 +1504,22 @@ $mobile-query: '(max-width: 640px), ((max-height: 500px) and (orientation: lands
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--solve-accent);
   }
 
   &:focus-visible {
     outline: 2px solid var(--solve-accent);
     outline-offset: 2px;
+  }
+
+  // Ekranda olmayan sorunun satırı: işaretlenemez, seçili cevap yine dolu görünür.
+  &:disabled {
+    cursor: default;
+  }
+
+  &:disabled:not(.is-selected) {
+    opacity: 0.45;
   }
 
   // Kâğıttaki gibi dolu baloncuk; harf de beyazlaşır (renk tek başına değil).

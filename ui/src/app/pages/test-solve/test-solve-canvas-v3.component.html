@@ -340,6 +340,7 @@
           [attr.aria-label]="t('insight.opticalRowAria', { number: i + 1 })">
           @for (choice of choices; track choice.answer.id) {
           <button type="button" role="radio" class="optical-bubble"
+            [disabled]="!opticalMarkable().has(i)"
             [class.is-selected]="question.selectedAnswerId === choice.answer.id"
             [attr.aria-checked]="question.selectedAnswerId === choice.answer.id"
             [attr.aria-label]="t('insight.opticalChoiceAria', { number: i + 1, letter: choice.letter })"

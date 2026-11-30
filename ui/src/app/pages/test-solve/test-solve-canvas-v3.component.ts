@@ -4,9 +4,12 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  ElementRef,
   computed,
+  effect,
   inject,
   signal,
+  viewChild,
   viewChildren,
   ChangeDetectionStrategy
 } from '@angular/core';
@@ -32,6 +35,7 @@ import { TEST_SOLVE_SCOPE, TestSolveCanvasComponentv2 } from './test-solve-canva
 import { TestService } from '../../services/test.service';
 import { AuthService } from '../../services/auth.service';
 import { QuestionReportService } from '../../services/question-report.service';
+import { AnswerChoice } from '../../models/draws';
 import { QuestionReportCreated } from '../../models/question-report';
 import { QuestionReportDialogComponent, QuestionReportDialogData } from './question-report-dialog.component';
 import { TestSolveScratchPadComponent } from './test-solve-scratch-pad.component';
@@ -246,7 +250,23 @@ export class TestSolveCanvasComponentv3 extends TestSolveCanvasComponentv2 {
       this.isCompactViewport.set(this.compactViewportQuery.matches);
       this.compactViewportQuery.addEventListener('change', this.compactViewportQueryListener);
     }
+
+    // Optik form uzun testte kendi içinde kayar: soru değişince etkin satır formun ortasına gelir (öğrenci kaydırmaz).
+    // Yalnız formun kendisi kayar; scrollIntoView sayfayı da kaydırırdı.
+    effect(() => {
+      const index = this.currentIndex();
+      const form = this.opticalForm()?.nativeElement;
+      if (!form) return;
+      setTimeout(() => {
+        const row = form.children[index] as HTMLElement | undefined;
+        if (!row || form.scrollHeight <= form.clientHeight) return;
+        const top = row.offsetTop - (form.clientHeight - row.offsetHeight) / 2;
+        form.scrollTo?.({ top: Math.max(0, top), behavior: 'smooth' });
+      });
+    });
   }
+
+  private readonly opticalForm = viewChild<ElementRef<HTMLElement>>('opticalForm');
 
   public override async loadTest(testId: number) {
     await super.loadTest(testId);
@@ -371,6 +391,33 @@ export class TestSolveCanvasComponentv3 extends TestSolveCanvasComponentv2 {
     } else {
       this.openMobileMapSheet();
     }
+  }
+
+  /**
+   * Optik form: soru haritasının yerinde her soru için harf baloncukları; öğrenci kâğıttaki gibi işaretleyerek iner.
+   * Yalnız çoktan seçmeli sorularda baloncuk var (örnek soru ve etkinlik satırı numarayla soruya götürür). Harf, şıkkın
+   * kayıtlı etiketi tek harfse odur, değilse sıradan (A, B, …).
+   */
+  protected readonly opticalChoices = computed(() =>
+    this.regions().map((region, index) => {
+      const question = this.testInstance?.testInstanceQuestions?.[index]?.question;
+      if (!question || question.isExample || this.interactionKind(question.interactionType) !== 'mcq') return [];
+      // Kayıttaki şık sırası harf sırası olmayabilir (karıştırılmış şıklar): baloncuklar kâğıttaki gibi A, B, C, D.
+      return (region?.answers ?? [])
+        .map((answer, order) => {
+          const label = (answer.label ?? '').trim();
+          return { answer, letter: /^[A-Za-z]$/.test(label) ? label.toUpperCase() : String.fromCharCode(65 + order) };
+        })
+        .sort((a, b) => a.letter.localeCompare(b.letter));
+    }),
+  );
+
+  /**
+   * Formdan işaretleme. Etkin sorunun satırında soru ekranından seçmekle aynı (otomatik ilerleme dahil); başka bir
+   * satırda soru değiştirmeden yalnız o sorunun cevabı kaydedilir (kâğıttaki gibi).
+   */
+  protected markFromOpticalForm(questionIndex: number, answer: AnswerChoice): void {
+    this.selectChoiceForQuestion(answer, questionIndex);
   }
 
   /** Haritadan soru seçimi — hem masaüstü panelde hem mobil sheet'te aynı şablon kullanılır. */

@@ -44,9 +44,10 @@
   color: var(--primaryColor);
 }
 
+// Kutu çizim alanı kadar (kenar boşluğuna çizilen çizgiler dahil); görsel içinde kendi yerinde.
 .sqv__image img {
+  position: absolute;
   display: block;
-  width: 100%;
   height: auto;
 }
 

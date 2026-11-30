@@ -799,3 +799,14 @@ düğmeler, `imageUrlV2` kökü) yerinde durur.
   şıkları kırpmadan almak için. Şık görselleri sonradan kırpılırsa soru ayara döner.
 - Kalem çizimlerinin iki düzende aynı yerde kalması iki görselin genişliği ve üst kenarı aynı varsayımına dayanır; düzen değiştirerek kontrol et.
 
+### Optik form
+
+- Masaüstünde soru haritasının yerinde optik form: her soru için numara + harf baloncukları (kayıttaki şık sırası değil, harf
+  sırası). Etkin sorunun satırında işaretlemek soru ekranından seçmekle aynı (otomatik ilerleme dahil); başka satırda soru
+  değişmez. Örnek soru ve etkinlik satırında baloncuk yok. Soru değişince form etkin satırı kendiliğinden ortalar.
+- Harf satırı düzeninde masaüstünde harf düğmeleri gösterilmez (`hideLetters`, alıştırma testi hariç): soru ortada büyür,
+  kalem katmanı tüm soru alanını kaplar. Kenar boşluğuna çizilen çizgiler görsele göre kaydedilir (eksi ya da görselden büyük
+  koordinat); öğretmen / veli görünümü (`session-question-view`) alanı çizgilere göre genişletir.
+- Telefonda dikey: harf satırı sorunun altında. Yan çevrilmiş telefonda (yükseklik < 500 px, en/boy ≥ 1.4) harfler sorunun
+  sağında yukarıdan aşağı; öğrenci soru soru dilediği yönde çözer.
+

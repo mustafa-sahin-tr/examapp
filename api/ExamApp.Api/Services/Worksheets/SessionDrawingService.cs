@@ -17,7 +17,7 @@ public static partial class SessionDrawingRules
     /// <summary>Test bittikten sonra son yüklemenin kabul edildiği süre (bitirme ile son yükleme yarışı, süre dolması).</summary>
     public static readonly TimeSpan GraceAfterFinish = TimeSpan.FromMinutes(10);
 
-    [GeneratedRegex(@"^(?:(?:red|green|blue|orange):)?M[\d L]+$")]
+    [GeneratedRegex(@"^(?:(?:red|green|blue|orange):)?M[-\d L]+$")]
     private static partial Regex StrokePattern();
 
     /// <summary>Biçime uymayan çizgiyi atar; toplam sınırı aşan çizgileri (önce karalama alanından, sondan) düşürür.</summary>

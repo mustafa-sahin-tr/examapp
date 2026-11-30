@@ -164,6 +164,56 @@ describe('TestSolveCanvasComponentv3 — finish flow (issue #383)', () => {
         });
     });
 
+    describe('optical form', () => {
+        const answers = (questionId: number, labels: string[]) =>
+            labels.map((label, i) => ({ id: questionId * 10 + i + 1, label, x: 0, y: 0, width: 0, height: 0, imageUrl: '' }));
+
+        beforeEach(() => {
+            component.regions.set([
+                { id: 1, answers: answers(1, ['A', 'B', 'C', 'D']) },
+                // Etiketi harf olmayan şık sıradan harf alır.
+                { id: 2, answers: answers(2, ['Roman', 'Üçleme', 'Korku']) },
+                // Kayıt sırası karışık: baloncuklar yine harf sırasında.
+                { id: 3, answers: answers(3, ['D', 'C', 'B', 'A']) },
+                { id: 4, answers: answers(4, ['A', 'B']) },
+            ] as never);
+        });
+
+        it('has bubbles for choice questions only, letters from the label or the order', () => {
+            const rows = component['opticalChoices']();
+            expect(rows[0].map((c) => c.letter)).toEqual(['A', 'B', 'C', 'D']);
+            expect(rows[1].map((c) => c.letter)).toEqual(['A', 'B', 'C']);
+            expect(rows[2].map((c) => c.letter)).toEqual(['A', 'B', 'C', 'D']);
+            // Örnek soru: baloncuk yok.
+            expect(rows[3]).toEqual([]);
+        });
+
+        it('marking another row saves that answer without leaving the current question', () => {
+            component.autoNextQuestion.set(true);
+            const next = vi.spyOn(component, 'nextQuestion').mockResolvedValue(undefined as never);
+            component.currentIndex.set(0);
+
+            component['markFromOpticalForm'](2, component['opticalChoices']()[2][1].answer);
+            vi.advanceTimersByTime(500);
+
+            expect(component.testInstance.testInstanceQuestions[2].selectedAnswerId).toBe(33);
+            expect(component.currentIndex()).toBe(0);
+            expect(next).not.toHaveBeenCalled();
+        });
+
+        it('marking the current row works like choosing on the question (auto next)', () => {
+            component.autoNextQuestion.set(true);
+            const next = vi.spyOn(component, 'nextQuestion').mockResolvedValue(undefined as never);
+            component.currentIndex.set(1);
+
+            component['markFromOpticalForm'](1, component['opticalChoices']()[1][0].answer);
+            vi.advanceTimersByTime(500);
+
+            expect(component.testInstance.testInstanceQuestions[1].selectedAnswerId).toBe(21);
+            expect(next).toHaveBeenCalled();
+        });
+    });
+
     it('review dialog lists empty and bookmarked questions; cancel keeps the test running', async () => {
         dialogReturns(undefined);
         component.bookmarkedQuestions.set(new Set([1]));

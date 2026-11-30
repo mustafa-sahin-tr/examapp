@@ -34,20 +34,32 @@ export class TestSolveQuestionInkComponent {
   readonly questionId = input.required<number>();
   readonly active = input(false);
 
-  protected readonly viewWidth = SCRATCH_VIEW_WIDTH;
-  protected readonly viewHeight = signal(SCRATCH_VIEW_WIDTH);
+  /**
+   * Katman soru görselinin çerçevesinden geniş olabilir (şıklar görseldeyken tüm kart karalanır). Koordinatlar yine
+   * çerçeveye (görsele) göre tutulur: görünüm kutusu katmanın çerçeveye göre konumundan hesaplanır, kenar boşluğundaki
+   * çizgi eksi ya da genişlikten büyük değer alır. Öğretmen / veli görünümünde çizgiler görselde aynı yere düşer.
+   */
+  protected readonly viewBox = signal(`0 0 ${SCRATCH_VIEW_WIDTH} ${SCRATCH_VIEW_WIDTH}`);
   readonly strokes = linkedSignal(() => readInkStrokes(this.instanceId(), this.questionId()));
   /** Temizlenen çizgiler; temizleme de geri alınabilir. Soru değişince unutulur. */
   private readonly cleared = linkedSignal<number, string[] | null>({ source: this.questionId, computation: () => null });
   readonly canUndo = computed(() => this.strokes().length > 0 || !!this.cleared()?.length);
   readonly saveFailed = signal(false);
 
-  private readonly strokeInput = new ScratchStrokeInput();
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /**
+   * Koordinatların ölçüldüğü çerçeve: soru görünümünün `.qcv4-image-frame`'i (katmanın DOM'daki ebeveyni). Başka bir
+   * yere konursa katmanın kendisi ölçülür.
+   */
+  private readonly frame = (): Element | null => {
+    const parent = this.host.nativeElement.parentElement;
+    return parent?.classList.contains('qcv4-image-frame') ? parent : null;
+  };
+  private readonly strokeInput = new ScratchStrokeInput(this.frame);
   protected readonly currentStroke = this.strokeInput.current;
   protected readonly currentCss = computed(() => penColorCss(penColor()));
   protected readonly strokePath = strokePath;
   protected readonly strokeCss = strokeCss;
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
     effect((onCleanup) => {
@@ -55,6 +67,8 @@ export class TestSolveQuestionInkComponent {
       this.measure(element);
       const observer = new ResizeObserver(() => this.measure(element));
       observer.observe(element);
+      const frame = this.frame();
+      if (frame) observer.observe(frame);
       // iPad Safari kalem dokunuşunu pointer olayının preventDefault'una rağmen metin seçimine / büyütece alabiliyor;
       // açıkken touch olayları da durdurulur (pasif olmayan dinleyici gerekir).
       const stopTouch = (touch: TouchEvent) => {
@@ -110,9 +124,14 @@ export class TestSolveQuestionInkComponent {
   }
 
   private measure(element: HTMLElement): void {
-    const { width, height } = element.getBoundingClientRect();
-    if (width > 0 && height > 0) {
-      this.viewHeight.set(Math.round((height / width) * SCRATCH_VIEW_WIDTH));
+    const box = element.getBoundingClientRect();
+    const frame = this.frame()?.getBoundingClientRect() ?? box;
+    if (box.width > 0 && box.height > 0 && frame.width > 0) {
+      const unit = SCRATCH_VIEW_WIDTH / frame.width;
+      const round = (value: number) => Math.round(value * unit);
+      this.viewBox.set(
+        `${round(box.left - frame.left)} ${round(box.top - frame.top)} ${round(box.width)} ${round(box.height)}`,
+      );
     }
   }
 }

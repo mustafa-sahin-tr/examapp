@@ -266,6 +266,9 @@ export class TestSolveCanvasComponentv3 extends TestSolveCanvasComponentv2 {
     });
   }
 
+  /** Başlıktaki "Soruyu büyüt" düğmesi: soru görünümü küçük gösterdiğinde (v5 bildirir). */
+  protected readonly questionZoomAvailable = signal(false);
+
   private readonly opticalForm = viewChild<ElementRef<HTMLElement>>('opticalForm');
 
   public override async loadTest(testId: number) {

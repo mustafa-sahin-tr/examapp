@@ -66,9 +66,9 @@
       </span>
     </div>
 
-    <!-- Tek soru görünümünde kartın üstündeki bookmark / tam ekran buraya taşınır;
-         çoklu kart (2/4), fullscreen ve MOBİL'de (header'a sığmaz) kart kendi aksiyonlarını gösterir. -->
-    @if (questionsPerView() === 1 && !fullscreenOpen() && !usesMapSheet() && activeQuestion) {
+    <!-- Tek soru görünümünde kartın üstündeki bookmark / tam ekran buraya taşınır (telefonda da: kartta ayrı satır soruya
+         yer bırakmasın); çoklu kart (2/4) ve fullscreen'de kart kendi aksiyonlarını gösterir. -->
+    @if (questionsPerView() === 1 && !fullscreenOpen() && activeQuestion) {
     <div class="header-question-actions" role="group" [attr.aria-label]="t('header.questionActions')">
       <button mat-icon-button [class.is-active]="isQuestionBookmarked(activeQuestion.index)"
         [matTooltip]="isQuestionBookmarked(activeQuestion.index) ? t('question.removeBookmark') : t('question.bookmark')"
@@ -79,6 +79,12 @@
         (click)="focusOnQuestion(activeQuestion.index); toggleBookmark()">
         <mat-icon>{{ isQuestionBookmarked(activeQuestion.index) ? 'bookmark' : 'bookmark_border' }}</mat-icon>
       </button>
+      @if (questionZoomAvailable()) {
+      <button mat-icon-button [matTooltip]="t('question.zoom')" [attr.aria-label]="t('question.zoom')"
+        (click)="canvasViewComponent!.zoomQuestion()">
+        <mat-icon>zoom_in</mat-icon>
+      </button>
+      }
       <button mat-icon-button [matTooltip]="t('question.fullscreen')" [attr.aria-label]="t('question.fullscreenAria')"
         (click)="openFullscreen(activeQuestion.index)">
         <mat-icon>fullscreen</mat-icon>
@@ -419,9 +425,10 @@
     [class.question-card--fullscreen]="isFullscreenCard(questionData.index)"
     [attr.aria-modal]="isFullscreenCard(questionData.index) ? true : null"
     [attr.role]="isFullscreenCard(questionData.index) ? 'dialog' : null">
+    <!-- Tek soru görünümünde sıra, işaret ve tam ekran üst başlıkta: kartta boş satır kalmaz. -->
+    @let cardActionsInHeader = questionsPerView() === 1 && !isFullscreenCard(questionData.index);
+    @if (!cardActionsInHeader) {
     <header class="question-card__header">
-      @let cardActionsInHeader =
-        questionsPerView() === 1 && !isFullscreenCard(questionData.index) && !usesMapSheet();
       <div class="question-card__meta">
         <!-- Tek soru görünümünde sıra bilgisi header'daki sayaçta; fullscreen ve 2/4 kart modunda kartta kalır. -->
         @if (!cardActionsInHeader) {
@@ -479,6 +486,7 @@
         }
       </div>
     </header>
+    }
 
     <div class="question-card__body"
       [class.question-card__body--canvas]="questionData.question.question.isCanvasQuestion">
@@ -717,6 +725,8 @@
         }
         } @else {
         <app-question-canvas-view-v5 #canvasView class="canvas-stage" [questionRegion]="questionData.region"
+          [externalZoom]="questionsPerView() === 1 && !isFullscreenCard(questionData.index)"
+          (zoomAvailableChange)="questionZoomAvailable.set($event)"
           [imageRefresh]="imageRefresh"
           [enableHeightFit]="true" [hidePassage]="isPassageFirstActive(questionData.index)"
           [choicesInImage]="choicesInImage()"

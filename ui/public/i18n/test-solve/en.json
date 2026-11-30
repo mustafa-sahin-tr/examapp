@@ -51,7 +51,8 @@
     "numberAria": "Question {{number}}",
     "exampleAria": "Question {{number}} (example)",
     "bookmarkShort": "Bookmark",
-    "fullscreenShort": "Full screen"
+    "fullscreenShort": "Full screen",
+    "zoom": "Zoom the question"
   },
   "dock": {
     "navigation": "Question navigation",

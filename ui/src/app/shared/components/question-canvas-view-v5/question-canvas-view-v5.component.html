@@ -30,7 +30,7 @@
   }
   <div class="qcv4-container" [class]="containerClass()" [class.qcv4-pane-hidden]="passageArrangement() === 'tabs' && activePane() !== 'question'" [class.qcv4-container--letter-column]="letterColumn()" [style.--qcv-answer-cols]="letterColumn() ? 1 : letterBar() ? (_questionRegion().answers?.length ?? null) : (plan()?.answerColumns ?? null)">
     <div class="qcv4-question-image-wrapper">
-      <div #questionImageBox class="qcv4-main-image-box" [class.qcv4-main-image-box--zoom-row]="questionZoomAvailable()">
+      <div #questionImageBox class="qcv4-main-image-box" [class.qcv4-main-image-box--zoom-row]="showQuestionZoomButton()">
         <!-- #1175: görselin üstüne katman (ör. kalemle karalama) koyulabilsin diye görsel kadar çerçeve. -->
         <div class="qcv4-image-frame">
           <img #questionImage class="qcv4-question-image" [src]="displayedQuestionSource()" [alt]="t('questionAlt')"
@@ -38,7 +38,7 @@
             (load)="updateVisualScale()" [appStorageImageRetry]="imageRefresh" />
           <ng-content select="[qcvImageOverlay]" />
         </div>
-        @if (questionZoomAvailable()) {
+        @if (showQuestionZoomButton()) {
           <button mat-button type="button" class="qcv4-zoom-button" [attr.aria-label]="t('zoomQuestion')"
             (click)="openQuestionZoom(questionImage, t('questionAlt'), choiceAlt(t))">
             <mat-icon>zoom_in</mat-icon>

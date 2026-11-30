@@ -51,7 +51,8 @@
     "numberAria": "Soru {{number}}",
     "exampleAria": "Soru {{number}} (örnek)",
     "bookmarkShort": "İşaretle",
-    "fullscreenShort": "Tam ekran"
+    "fullscreenShort": "Tam ekran",
+    "zoom": "Soruyu büyüt"
   },
   "dock": {
     "navigation": "Soru gezinme",

@@ -433,11 +433,60 @@
     width: 64px;
     max-width: 64px;
     gap: 6px;
+  }
+}
 
-    .qcv4-answer-card {
-      min-height: 0;
-      height: 34px;
-      padding-block: 0;
+// Harf satırı yuvarlak baloncuklar (kâğıttaki optik form gibi); seçilen dolu. "Seçtin" etiketi yok: dolu daire + aria-pressed.
+.qcv4-answers-grid--letters {
+  justify-items: center;
+
+  .qcv4-answer-card {
+    width: 52px;
+    height: 52px;
+    min-height: 0;
+    padding: 0;
+    border: 2px solid var(--ms-border-strong, #c7cbe0);
+    border-radius: 50%;
+    box-shadow: none;
+  }
+
+  .qcv4-answer-check {
+    display: none;
+  }
+
+  .qcv4-answer-card.is-selected {
+    border-color: var(--primaryColor);
+    background: var(--primaryColor);
+    box-shadow: none;
+
+    .qcv4-answer-letter {
+      color: var(--whiteColor);
     }
+  }
+}
+
+.qcv4-container--letter-column .qcv4-answers-grid--letters .qcv4-answer-card {
+  width: 44px;
+  height: 44px;
+}
+
+// Harfler kartın altına sabit: soru üstte, aradaki boşluk karalama alanı (kalem tüm alanı kaplar, `--ink-wide`). Uzun
+// soru kayarken harfler altta görünür kalır.
+.qcv4-root--letters-pinned {
+  align-items: stretch;
+
+  .qcv4-container {
+    align-self: stretch;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .qcv4-answers-grid--letters {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    align-self: end;
+    justify-self: center;
+    padding-block: 8px;
+    background: var(--whiteColor);
   }
 }

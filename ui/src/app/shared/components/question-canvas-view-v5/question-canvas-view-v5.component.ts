@@ -10,6 +10,8 @@ import {
   OnDestroy,
   inject,
   computed,
+  effect,
+  output,
   ChangeDetectionStrategy
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -17,7 +19,7 @@ import { AnswerChoice, QuestionRegion } from '../../../models/draws';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { questionCanvasImageUrl } from '../../utils/storage-image-url.util';
 import { StorageImageResolver } from '../../utils/storage-image-refresh.util';
 import { StorageImageRetryDirective } from '../../directives/storage-image-retry.directive';
@@ -150,6 +152,29 @@ export class QuestionCanvasViewComponentv5 {
     const plan = this.plan();
     return !!plan && plan.scale < ZOOM_OFFER_SCALE;
   });
+  /**
+   * Büyütme düğmesi dışarıda (ör. test çözme başlığında): görselin üstünde kendi satırı olmaz, soru o kadar yukarıda
+   * ve büyük durur. Dışarıdaki düğme `questionZoomAvailable` ile görünür, `zoomQuestion()` ile açar.
+   */
+  private readonly _externalZoom = signal(false);
+  @Input() set externalZoom(value: boolean) {
+    this._externalZoom.set(!!value);
+    queueMicrotask(() => this.updateVisualScale());
+  }
+  readonly showQuestionZoomButton = computed(() => this.questionZoomAvailable() && !this._externalZoom());
+  /** Dışarıdaki büyütme düğmesi için: soru büyütmeye değecek kadar küçük mü (değişince, değişiklik algılamadan sonra). */
+  readonly zoomAvailableChange = output<boolean>();
+  private readonly zoomAvailableEffect = effect(() => this.zoomAvailableChange.emit(this.questionZoomAvailable()));
+  private readonly transloco = inject(TranslocoService);
+
+  /** Dışarıdaki büyütme düğmesi için: görselin içindeki düğmeyle aynı pencere. */
+  zoomQuestion(): void {
+    const image = this.questionImageRef?.nativeElement;
+    if (!image) return;
+    this.openQuestionZoom(image, image.alt, (label) =>
+      this.transloco.translate('shared.questionCanvas.choiceAria', { label }),
+    );
+  }
   readonly questionAspectRatio = computed(() => {
     const region = this._questionRegion();
     const effectiveHeight = this.isWholeFigure(region) ? region.height : region.sanitizedHeight || region.height;
@@ -239,6 +264,8 @@ export class QuestionCanvasViewComponentv5 {
   private readonly _hideLetters = signal(false);
   /** Harfler sorunun sağında sütun (yan çevrilmiş telefon); `updateVisualScale` belirler. */
   readonly letterColumn = signal(false);
+  /** Harf satırı kartın altına sabit (soru üstte, aradaki boşluk karalanır); yan sütunda değilken. */
+  readonly lettersPinned = computed(() => this.letterBar() && !this.lettersHidden() && !this.letterColumn());
   readonly lettersHidden = computed(() => this._hideLetters() && this.letterBar());
   /** Harf düğmeleri tek satırda; düğme sayısı sütun sayısıdır. */
   readonly letterBar = computed(
@@ -404,7 +431,7 @@ export class QuestionCanvasViewComponentv5 {
     let availableHeight = passagePlan ? passagePlan.questionHeight : hostHeight;
     if (availableHeight !== null) {
       availableHeight -=
-        ZOOM_ROW_HEIGHT_PX +
+        (this._externalZoom() ? 0 : ZOOM_ROW_HEIGHT_PX) +
         (passagePlan?.arrangement === 'tabs' ? PANE_TABS_HEIGHT_PX : 0);
     }
 

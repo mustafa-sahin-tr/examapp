@@ -1291,7 +1291,19 @@ $mobile-query: '(max-width: 640px), ((max-height: 500px) and (orientation: lands
     font-size: 0.8rem;
   }
 
-  // Dokunma hedefi: minimum 44px (.header-question-actions mobilde render edilmez, karttadır)
+  // Dokunma hedefi: minimum 44px. İşaret / tam ekran da başlıkta (kartta ayrı satır yok); başlık adı kısalır.
+  .header-question-actions {
+    gap: 0;
+    padding-right: 0;
+    border-right: 0;
+
+    button {
+      width: 40px;
+      height: 40px;
+      padding: 8px;
+    }
+  }
+
   .header-buttons button {
     width: 44px;
     height: 44px;

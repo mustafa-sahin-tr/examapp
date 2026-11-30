@@ -709,6 +709,7 @@
         <app-question-canvas-view-v5 class="canvas-stage" [questionRegion]="region" [imageRefresh]="stageImageRefresh"
           [enableHeightFit]="true"
           [hidePassage]="isPassageFirstActive()" [selectedChoice]="selectedChoice()" [mode]="canvasMode()"
+          [choicesInImage]="choiceDisplay.choicesInImage()"
           (choiceSelected)="selectChoice($event)">
           @if (scratchScope(); as scope) {
           <app-test-solve-question-ink qcvImageOverlay [instanceId]="scope" [questionId]="q.id" [active]="inkMode()" />
@@ -774,6 +775,14 @@
         <span class="practice__tool-label">{{ ts('scratch.open') }}</span>
       </button>
       @if (question()?.isCanvasQuestion && !showPassageOnly()) {
+      @if (choiceDisplay.canSwitch()) {
+      <button mat-stroked-button type="button" data-testid="practice-choices-in-image" [class.is-active]="choiceDisplay.choicesInImage()"
+        [attr.aria-pressed]="choiceDisplay.choicesInImage()" [attr.aria-label]="ts('choicesInImage.title')"
+        (click)="choiceDisplay.toggle()">
+        <mat-icon>image</mat-icon>
+        <span class="practice__tool-label">{{ ts('choicesInImage.open') }}</span>
+      </button>
+      }
       <button mat-stroked-button type="button" data-testid="practice-ink-toggle" [class.is-active]="inkMode()"
         [attr.aria-pressed]="inkMode()" [attr.aria-label]="ts('ink.title')" (click)="inkMode.set(!inkMode())">
         <mat-icon>edit</mat-icon>

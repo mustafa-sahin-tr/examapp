@@ -13,7 +13,6 @@ import {
   viewChildren,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
@@ -33,6 +32,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import { TEST_SOLVE_SCOPE, TestSolveCanvasComponentv2 } from './test-solve-canvas-enhanced.component';
 import { TestService } from '../../services/test.service';
+import { createChoiceDisplay } from './choice-display';
 import { AuthService } from '../../services/auth.service';
 import { QuestionReportService } from '../../services/question-report.service';
 import { AnswerChoice } from '../../models/draws';
@@ -79,7 +79,7 @@ import { QuestionCanvasMazeTreeComponent } from '../../shared/components/questio
 import { QuestionCanvasTextSelectComponent } from '../../shared/components/question-canvas-text-select/question-canvas-text-select.component';
 import { FLUSHABLE_PLAYER } from '../../shared/utils/flushable-player';
 import { StorageImageRetryDirective } from '../../shared/directives/storage-image-retry.directive';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 /**
  * Sınav çözme ekranı (issue #72 yeniden tasarımı).
@@ -167,32 +167,13 @@ export class TestSolveCanvasComponentv3 extends TestSolveCanvasComponentv2 {
   protected readonly scratchPadOpen = signal(false);
   /** Issue #1175: açıkken soru görselinin üstüne çizilir; şıklar görselin dışında olduğu için seçim etkilenmez. */
   protected readonly inkMode = signal(false);
-  /**
-   * Şık gösterimi: `InImage` iken soru şıklarıyla tek görsel, şıklar altta harf düğmesi; kalemle şıkkın üstü çizilir (şık eleme).
-   * Varsayılan sunucu ayarından (`TestSolve:ChoiceDisplay`); `AllowStudentSwitch` açıksa öğrencinin cihazdaki seçimi önce gelir.
-   * Ayar gelene kadar eski düzen (ayrı şık düğmeleri).
-   */
-  private readonly solveSettings = toSignal(
-    inject(TestService).getTestSolveSettings().pipe(catchError(() => of(null))),
-    { initialValue: null },
-  );
-  private readonly choicesInImagePreference = signal(readChoicesInImage());
-  protected readonly canSwitchChoiceDisplay = computed(() => this.solveSettings()?.allowStudentSwitch ?? false);
-  protected readonly choicesInImage = computed(() => {
-    const settings = this.solveSettings();
-    const preference = this.choicesInImagePreference();
-    if (settings?.allowStudentSwitch && preference !== null) return preference;
-    return settings?.choiceDisplay === 'InImage';
-  });
+  /** Şık gösterimi (`choice-display.ts`): sunucu ayarı + öğrencinin cihazdaki seçimi. */
+  private readonly choiceDisplay = createChoiceDisplay();
+  protected readonly canSwitchChoiceDisplay = this.choiceDisplay.canSwitch;
+  protected readonly choicesInImage = this.choiceDisplay.choicesInImage;
 
   protected toggleChoicesInImage(): void {
-    const next = !this.choicesInImage();
-    this.choicesInImagePreference.set(next);
-    try {
-      localStorage.setItem(CHOICES_IN_IMAGE_KEY, next ? '1' : '0');
-    } catch {
-      // Gizli pencere / kapalı depolama: yalnız bu oturumda geçerli.
-    }
+    this.choiceDisplay.toggle();
   }
   private readonly inkLayers = viewChildren(TestSolveQuestionInkComponent);
   private readonly overlay = inject(Overlay);
@@ -701,17 +682,5 @@ export class TestSolveCanvasComponentv3 extends TestSolveCanvasComponentv2 {
     this.detachFullscreenOverlay();
 
     super.ngOnDestroy();
-  }
-}
-
-const CHOICES_IN_IMAGE_KEY = 'testSolve.choicesInImage';
-
-/** Öğrencinin cihazdaki seçimi; seçmediyse null (sunucu ayarı geçerli). */
-function readChoicesInImage(): boolean | null {
-  try {
-    const stored = localStorage.getItem(CHOICES_IN_IMAGE_KEY);
-    return stored === null ? null : stored === '1';
-  } catch {
-    return null;
   }
 }

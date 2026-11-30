@@ -415,11 +415,15 @@ export class TestSolveCanvasComponentv3 extends TestSolveCanvasComponentv2 {
     }),
   );
 
+  /** Ekranda görünen soruların sırası: optik formda yalnız bunların satırı işaretlenebilir. */
+  protected readonly opticalMarkable = computed(() => new Set(this.currentQuestions().map((q) => q.index)));
+
   /**
-   * Formdan işaretleme. Etkin sorunun satırında soru ekranından seçmekle aynı (otomatik ilerleme dahil); başka bir
-   * satırda soru değiştirmeden yalnız o sorunun cevabı kaydedilir (kâğıttaki gibi).
+   * Formdan işaretleme; soru ekranından seçmekle aynı (otomatik ilerleme dahil). Ekranda olmayan bir sorunun satırı
+   * işaretlenmez: öğrenci soruyu görmeden cevap veremesin. O satırın numarası soruya götürür.
    */
   protected markFromOpticalForm(questionIndex: number, answer: AnswerChoice): void {
+    if (!this.opticalMarkable().has(questionIndex)) return;
     this.selectChoiceForQuestion(answer, questionIndex);
   }
 

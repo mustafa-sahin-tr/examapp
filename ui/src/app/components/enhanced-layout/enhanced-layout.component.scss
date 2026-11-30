@@ -300,6 +300,14 @@
     padding-left: 10px;
 }
 
+// Sınav çözme / etkinlik ekranı kendi yüksekliğini ekrana (100dvh) göre kurar; main'in üst-alt boşluğu (styles.scss
+// `.main-content`, 8px / telefonda 12px) üstüne eklenince sayfa ekrandan uzun oluyor, kaydırılınca üst çubuk (test adı,
+// soru sayısı) tarayıcı çubuğunun altına kayıyordu (tablet).
+.main-content.no-bottom-nav {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
 .mobile-toolbar {
     display: flex;
     align-items: center;

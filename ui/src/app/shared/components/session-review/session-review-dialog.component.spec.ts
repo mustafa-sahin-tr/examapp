@@ -10,7 +10,7 @@ import { TestService } from '../../../services/test.service';
 import { translocoTestingModule } from '../../testing/transloco-testing';
 import sessionReviewTr from '../../../../../public/i18n/session-review/tr.json';
 import { SessionReviewDialogComponent } from './session-review-dialog.component';
-import { maxStrokeY } from './session-question-view.component';
+import { inkExtent, maxStrokeY } from './session-question-view.component';
 
 /** Issue #1310: öğretmenin, öğrencinin bitmiş testini soru soru ve karalamalarıyla görmesi. */
 describe('SessionReviewDialogComponent (#1310)', () => {
@@ -75,6 +75,17 @@ describe('SessionReviewDialogComponent (#1310)', () => {
   it('notFound_ShowsMessage', async () => {
     const el = await setup(throwError(() => new HttpErrorResponse({ status: 404 })) as never);
     expect(text(el)).toContain(sessionReviewTr.notFound);
+  });
+
+  it('inkExtent_IsTheImageWhenStrokesStayOnIt', () => {
+    expect(inkExtent(['M10 20L300 400'], 600)).toEqual({ x: 0, y: 0, width: 1000, height: 600 });
+  });
+
+  it('inkExtent_GrowsToStrokesInTheMargin', () => {
+    // Görselin solunda (-200) ve altında (700) çizilmiş; kalınlık için 6 birim pay.
+    expect(inkExtent(['red:M-200 50L-150 700', 'M500 10L1100 20'], 600)).toEqual({
+      x: -206, y: 0, width: 1312, height: 706,
+    });
   });
 
   it('maxStrokeY_ReadsYCoordinates', () => {

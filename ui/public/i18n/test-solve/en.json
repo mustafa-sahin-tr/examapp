@@ -61,10 +61,10 @@
     "autoNextDisable": "Turn off auto advance",
     "autoNextOn": "Auto advance on",
     "autoNextOff": "Auto advance off",
-    "map": "Map",
-    "mapTooltip": "Question map",
-    "openMap": "Open the question map",
-    "closeMap": "Close the question map",
+    "map": "Answers",
+    "mapTooltip": "Answer sheet",
+    "openMap": "Open the answer sheet",
+    "closeMap": "Close the answer sheet",
     "clearAnswer": "Clear answer",
     "clearAnswerLabel": "Clear answer",
     "shortcutHint": "A–E picks a choice · ← → changes question",
@@ -72,7 +72,7 @@
   },
   "insight": {
     "panelAria": "Question map and tools",
-    "mapTitle": "Question map",
+    "mapTitle": "Answer sheet",
     "progressTitle": "Progress summary",
     "answered": "Answered",
     "remaining": "Remaining",
@@ -91,7 +91,12 @@
     "toolUnbookmark": "Unmark",
     "toolReport": "Report",
     "toolLeave": "Later",
-    "toolAutoNext": "Auto next"
+    "toolAutoNext": "Auto next",
+    "opticalFormAria": "Answer sheet: answer bubbles for each question",
+    "opticalRowAria": "Answer to question {{number}}",
+    "opticalChoiceAria": "Question {{number}}, choice {{letter}}",
+    "opticalExample": "Example",
+    "opticalActivity": "Answer in the question"
   },
   "toast": {
     "close": "Dismiss notification",

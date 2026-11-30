@@ -18,7 +18,7 @@ const PEN_COLOR_CSS: Record<Exclude<PenColor, 'default'>, string> = {
  * Kayıtlı çizgi: SVG yolu, renkliyse başında `renk:` (ör. `red:M1 2L3 4`). Öneksiz çizgi (#1241 öncesi kayıtlar dahil)
  * varsayılan renktedir.
  */
-export const SCRATCH_STROKE_PATTERN = new RegExp(`^(?:(?:${Object.keys(PEN_COLOR_CSS).join('|')}):)?M[\\d L]+$`);
+export const SCRATCH_STROKE_PATTERN = new RegExp(`^(?:(?:${Object.keys(PEN_COLOR_CSS).join('|')}):)?M[-\\d L]+$`);
 
 export function colorStroke(path: string, color: PenColor): string {
   return color === 'default' ? path : `${color}:${path}`;

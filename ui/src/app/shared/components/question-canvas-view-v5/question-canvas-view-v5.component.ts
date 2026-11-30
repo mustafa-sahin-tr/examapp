@@ -22,6 +22,7 @@ import { questionCanvasImageUrl } from '../../utils/storage-image-url.util';
 import { StorageImageResolver } from '../../utils/storage-image-refresh.util';
 import { StorageImageRetryDirective } from '../../directives/storage-image-retry.directive';
 import {
+  BLOCK_GAP_PX,
   PassageLayoutPlan,
   planPassageLayout,
   planQuestionLayout,
@@ -67,6 +68,9 @@ const MIN_BODY_TEXT_PX = 12;
 const MAX_BODY_TEXT_PX = 22;
 /** Görsel doğal boyutunun bu oranından küçük gösteriliyorsa büyütme düğmesi çıkar. */
 const ZOOM_OFFER_SCALE = 0.75;
+/** Yan çevrilmiş telefonda harf sütununun genişliği ve bu yüksekliğin altında sütuna geçilir (px). */
+const LETTER_COLUMN_PX = 64;
+const LETTER_COLUMN_MAX_HEIGHT_PX = 500;
 /** Büyütme penceresi görseli ekrandakinin bu katı genişlikte açar (doğal boyutu aşmadan). */
 const ZOOM_FACTOR = 2;
 /** Büyütme düğmesi görselin üstünde kendi satırında durur (metni kapatmasın); soru için kullanılamayan yükseklik (px). */
@@ -222,6 +226,20 @@ export class QuestionCanvasViewComponentv5 {
     queueMicrotask(() => this.updateVisualScale());
   }
   private readonly _choicesInImage = signal(false);
+
+  /**
+   * Cevap başka yerden veriliyorsa (test çözmede yan paneldeki optik form) harf satırı gösterilmez: soru tek başına
+   * ortada, yer kalırsa daha büyük açılır ve karalama katmanı tüm alanı kaplar. Yalnız harf satırı düzeninde etkili;
+   * şık görselli sorular her zaman kendi düğmeleriyle.
+   */
+  @Input() set hideLetters(value: boolean) {
+    this._hideLetters.set(value);
+    queueMicrotask(() => this.updateVisualScale());
+  }
+  private readonly _hideLetters = signal(false);
+  /** Harfler sorunun sağında sütun (yan çevrilmiş telefon); `updateVisualScale` belirler. */
+  readonly letterColumn = signal(false);
+  readonly lettersHidden = computed(() => this._hideLetters() && this.letterBar());
   /** Harf düğmeleri tek satırda; düğme sayısı sütun sayısıdır. */
   readonly letterBar = computed(
     () => (this._choicesInImage() || choicesOnlyInImage(this._questionRegion())) && this.wholeFigure(),
@@ -393,13 +411,19 @@ export class QuestionCanvasViewComponentv5 {
     // Harf satırı: tek satırlık (bir düğme yüksekliği) yer ayrılır, soru hep üstte.
     // Şık görseli hiç olmayan soru (ör. şıklarıyla tek görsel aktarılmış kitap sorusu) ayardan bağımsız hep harf satırıyla.
     const letterBar = whole && (this._choicesInImage() || choicesOnlyInImage(region));
+    const noAnswers = letterBar && this._hideLetters();
+    // Yan çevrilmiş telefon: yükseklik az, genişlik bol. Harfler sorunun sağında yukarıdan aşağı dizilir, soru tüm
+    // yüksekliği alır.
+    const letterColumn =
+      letterBar && !noAnswers && hostHeight !== null && hostHeight < LETTER_COLUMN_MAX_HEIGHT_PX && hostWidth >= hostHeight * 1.4;
+    this.letterColumn.set(letterColumn);
     const answers = (region.answers ?? []).map((answer) =>
       whole ? { width: 0, height: 0 } : { width: answer.width || 0, height: answer.height || 0 },
     );
     const plan = planQuestionLayout({
       question: { width: region.width, height: questionHeight },
-      answers: letterBar ? answers.slice(0, 1) : answers,
-      width: passagePlan ? passagePlan.questionWidth : hostWidth,
+      answers: noAnswers || letterColumn ? [] : letterBar ? answers.slice(0, 1) : answers,
+      width: (passagePlan ? passagePlan.questionWidth : hostWidth) - (letterColumn ? LETTER_COLUMN_PX + BLOCK_GAP_PX : 0),
       height: availableHeight,
       ...this.scaleLimits(region),
       arrangement: letterBar
@@ -409,7 +433,7 @@ export class QuestionCanvasViewComponentv5 {
           : (region.layoutChoice ?? undefined),
     });
 
-    this.plan.set(plan);
+    this.plan.set(letterColumn ? { ...plan, arrangement: 'side', answerColumns: 1 } : plan);
     // Soru genişliğe uyar; kısa şıklar çok geniş sorunun ölçeğiyle okunmaz hâle gelmesin (kart genişliği yine sınırlar).
     this.visualScale.set(clampVisualScale(plan.scale));
     this.questionImageWidth.set(Math.round(region.width * plan.scale));

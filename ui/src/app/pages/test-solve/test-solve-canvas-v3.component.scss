@@ -310,7 +310,8 @@ $mobile-query: '(max-width: 640px), ((max-height: 500px) and (orientation: lands
   overflow: hidden;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
+  // Optik form dar (numara + 4–5 küçük baloncuk); kalan genişlik soruya.
+  grid-template-columns: minmax(0, 1fr) 228px;
   // Tek satır, gövde yüksekliğine kilitli: auto satır içerik kadar büyüyüp overflow:hidden'a takılmasın.
   grid-template-rows: minmax(0, 1fr);
   gap: var(--ms-layout-spacing-large);
@@ -824,6 +825,13 @@ $mobile-query: '(max-width: 640px), ((max-height: 500px) and (orientation: lands
 .insight-panel > .insight-panel__section--map {
   flex: 1 1 auto;
   min-height: 180px;
+
+  .optical-form {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
 
   .question-map-grid {
     flex: 1 1 auto;
@@ -1394,5 +1402,109 @@ $mobile-query: '(max-width: 640px), ((max-height: 500px) and (orientation: lands
     animation: none;
     transition: none;
     scroll-behavior: auto;
+  }
+}
+// Optik form (soru haritasının yerinde): kâğıttaki gibi sık satırlar; numara küçük, baloncuklar küçük. Uzun testte kendi
+// içinde kayar. Numaranın rengi durumu gösterir (cevaplı yeşil, etkin beyaz, işaretli altı sarı).
+.optical-form {
+  // Satırların offsetTop'u forma göre (etkin satırı ortalama).
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+}
+
+.optical-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 6px 1px 2px;
+  border-radius: 8px;
+
+  &.is-current {
+    background: color-mix(in srgb, var(--solve-accent) 22%, transparent);
+  }
+
+  &__number {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 26px;
+    min-height: 0;
+    aspect-ratio: auto;
+    padding: 0 4px 0 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--solve-panel-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    cursor: pointer;
+
+    &:hover {
+      background: transparent;
+      color: var(--solve-panel-ink);
+    }
+
+    &.is-answered {
+      background: transparent;
+      color: var(--ms-success-border);
+    }
+
+    &.is-bookmarked {
+      box-shadow: inset 0 -2px 0 var(--ms-warning-border);
+    }
+
+    &.is-current {
+      background: transparent;
+      color: var(--solve-panel-ink);
+    }
+  }
+
+  &__bubbles {
+    display: flex;
+    gap: 8px;
+  }
+
+  &__note {
+    font-size: 0.75rem;
+    color: var(--solve-panel-muted);
+  }
+}
+
+.optical-bubble {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--solve-panel-border);
+  background: transparent;
+  color: var(--solve-panel-muted);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+
+  &:hover {
+    border-color: var(--solve-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--solve-accent);
+    outline-offset: 2px;
+  }
+
+  // Kâğıttaki gibi dolu baloncuk; harf de beyazlaşır (renk tek başına değil).
+  &.is-selected {
+    background: var(--solve-accent);
+    border-color: var(--solve-accent);
+    color: var(--whiteColor);
   }
 }

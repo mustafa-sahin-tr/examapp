@@ -618,6 +618,61 @@ describe('QuestionCanvasViewComponentv5', () => {
             expect(host.querySelector('.qcv4-answers-grid--letters')).not.toBeNull();
         });
 
+        it('landscapePhone_StacksLettersBesideTheQuestion', () => {
+            const host = bindHost(800, 330);
+            fixture.componentRef.setInput('questionRegion', tallRegion());
+            fixture.componentRef.setInput('choicesInImage', true);
+            fixture.detectChanges();
+            component.updateVisualScale();
+            fixture.detectChanges();
+
+            expect(component.letterColumn()).toBe(true);
+            expect(component.plan()?.arrangement).toBe('side');
+            expect(host.querySelector('.qcv4-container--letter-column .qcv4-answers-grid--letters')).not.toBeNull();
+        });
+
+        it('portraitPhone_KeepsTheLetterRowUnderTheQuestion', () => {
+            bindHost(390, 600);
+            fixture.componentRef.setInput('questionRegion', tallRegion());
+            fixture.componentRef.setInput('choicesInImage', true);
+            fixture.detectChanges();
+            component.updateVisualScale();
+
+            expect(component.letterColumn()).toBe(false);
+            expect(component.plan()?.arrangement).toBe('top');
+        });
+
+        it('hideLetters_DropsTheLetterRowAndGivesTheQuestionTheSpace', () => {
+            const host = bindHost(1000, 800);
+            fixture.componentRef.setInput('questionRegion', tallRegion());
+            fixture.componentRef.setInput('choicesInImage', true);
+            fixture.detectChanges();
+            component.updateVisualScale();
+            const withLetters = component.plan()!.scale;
+
+            fixture.componentRef.setInput('hideLetters', true);
+            fixture.detectChanges();
+            component.updateVisualScale();
+            fixture.detectChanges();
+
+            expect(component.lettersHidden()).toBe(true);
+            expect(host.querySelector('.qcv4-answers-grid')).toBeNull();
+            expect(host.querySelector('.qcv4-root--ink-wide')).not.toBeNull();
+            expect(component.plan()!.scale).toBeGreaterThanOrEqual(withLetters);
+        });
+
+        it('hideLetters_KeepsChoiceImagesWhenTheQuestionHasThem', () => {
+            const host = bindHost(1000, 800);
+            fixture.componentRef.setInput('questionRegion', tallRegion());
+            fixture.componentRef.setInput('hideLetters', true);
+            fixture.detectChanges();
+            component.updateVisualScale();
+            fixture.detectChanges();
+
+            expect(component.lettersHidden()).toBe(false);
+            expect(host.querySelectorAll('.qcv4-answer-card').length).toBeGreaterThan(0);
+        });
+
         it('choicesInImage_LetterSelectsTheChoice', () => {
             const host = bindHost(1000, 800);
             const region = tallRegion();

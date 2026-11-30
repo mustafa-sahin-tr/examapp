@@ -104,6 +104,31 @@ describe('TestSolveQuestionInkComponent (#1175)', () => {
     expect(passive.defaultPrevented).toBe(false);
   });
 
+  it('keeps coordinates relative to the image frame when the layer is wider (margin strokes go negative)', () => {
+    // Soru görünümü: katman tüm alanı kaplar, çerçeve (görsel) içinde 100 px sağda.
+    const stage = document.createElement('div');
+    stage.style.cssText = 'position:relative;width:500px;height:300px';
+    const frame = document.createElement('div');
+    frame.className = 'qcv4-image-frame';
+    frame.style.cssText = 'position:static;margin-left:100px;width:250px;height:200px';
+    stage.appendChild(frame);
+    document.body.appendChild(stage);
+    fixture = TestBed.createComponent(TestSolveQuestionInkComponent);
+    fixture.componentRef.setInput('instanceId', INSTANCE_ID);
+    fixture.componentRef.setInput('questionId', 9);
+    fixture.componentRef.setInput('active', true);
+    frame.appendChild(host());
+    host().style.cssText = 'position:absolute;inset:0;display:block';
+    fixture.detectChanges();
+
+    // Görselin 50 px solu: görsel genişliği 250 px = 1000 birim, yani -200.
+    pointer('pointerdown', 50, 20);
+    pointer('pointerup', 50, 20);
+
+    expect(readInkStrokes(INSTANCE_ID, 9)[0]).toMatch(/^M-200 /);
+    stage.remove();
+  });
+
   it('keeps strokes visible when the pen is turned off', () => {
     writeInkStrokes(INSTANCE_ID, 1, ['M1 2L3 4']);
     create(false);

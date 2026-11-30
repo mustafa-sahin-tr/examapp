@@ -2,10 +2,13 @@
   <figure class="sqv__figure sqv__figure--question">
     <figcaption>{{ t('onQuestion') }}</figcaption>
     @if (question().imageUrl; as src) {
-      <div class="sqv__image">
-        <img #image [src]="src" [alt]="t('questionAlt', { number: question().number })" (load)="imageLoaded(image)" />
+      @let area = extent();
+      <div class="sqv__image" [style.aspect-ratio]="area.width + ' / ' + area.height">
+        <img #image [src]="src" [alt]="t('questionAlt', { number: question().number })" (load)="imageLoaded(image)"
+          [style.left.%]="imageBox().left" [style.top.%]="imageBox().top" [style.width.%]="imageBox().width" />
         @if (question().ink.length) {
-          <svg class="sqv__ink" [attr.viewBox]="'0 0 ' + viewWidth + ' ' + inkHeight()" preserveAspectRatio="xMinYMin meet"
+          <svg class="sqv__ink" [attr.viewBox]="area.x + ' ' + area.y + ' ' + area.width + ' ' + area.height"
+            preserveAspectRatio="xMinYMin meet"
             aria-hidden="true" data-testid="sqv-ink">
             @for (stroke of question().ink; track $index) {
               <path class="sqv__stroke" [attr.d]="strokePath(stroke)" [style.stroke]="strokeCss(stroke)" />

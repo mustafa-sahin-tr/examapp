@@ -406,3 +406,38 @@
     object-fit: contain;
   }
 }
+// Optik formla cevaplanan harf satırı düzeni: karalama katmanı (`[qcvImageOverlay]`) çerçeveye değil tüm alana yerleşir;
+// koordinatlar yine görsele göre (test-solve-question-ink).
+.qcv4-root--ink-wide {
+  position: relative;
+  min-height: 100%;
+
+  // Katman ile kök arasında konumlu kutu kalmasın (büyütme düğmesi kökün sağ üstüne yerleşir).
+  .qcv4-main-image-box,
+  .qcv4-image-frame {
+    position: static;
+  }
+}
+
+// Yan çevrilmiş telefon: harfler sorunun sağında yukarıdan aşağı (soru tüm yüksekliği alır).
+.qcv4-container.qcv4-container--letter-column {
+  grid-template-columns: minmax(0, 1fr) 64px;
+  align-items: start;
+
+  .qcv4-question-image-wrapper {
+    justify-self: center;
+  }
+
+  // Yükseklik az: düğmeler kısa (kalem / parmakla yine rahat basılır).
+  .qcv4-answers-grid--letters {
+    width: 64px;
+    max-width: 64px;
+    gap: 6px;
+
+    .qcv4-answer-card {
+      min-height: 0;
+      height: 34px;
+      padding-block: 0;
+    }
+  }
+}

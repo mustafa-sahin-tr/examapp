@@ -1,6 +1,7 @@
 <div class="qcv4-root" [class.qcv4-root--passage-beside]="passageArrangement() === 'beside'"
   [class.qcv4-root--passage-top]="passageArrangement() === 'top'"
-  [class.qcv4-root--passage-tabs]="passageArrangement() === 'tabs'" *transloco="let t; prefix: 'shared.questionCanvas'">
+  [class.qcv4-root--passage-tabs]="passageArrangement() === 'tabs'"
+  [class.qcv4-root--ink-wide]="lettersHidden()" *transloco="let t; prefix: 'shared.questionCanvas'">
   @if (passageArrangement() === 'tabs') {
     <mat-button-toggle-group class="qcv4-pane-tabs" [value]="activePane()" [hideSingleSelectionIndicator]="true"
       [attr.aria-label]="t('paneTabs')" (change)="selectPane($event.value)">
@@ -27,7 +28,7 @@
       }
     </div>
   }
-  <div class="qcv4-container" [class]="containerClass()" [class.qcv4-pane-hidden]="passageArrangement() === 'tabs' && activePane() !== 'question'" [style.--qcv-answer-cols]="letterBar() ? (_questionRegion().answers?.length ?? null) : (plan()?.answerColumns ?? null)">
+  <div class="qcv4-container" [class]="containerClass()" [class.qcv4-pane-hidden]="passageArrangement() === 'tabs' && activePane() !== 'question'" [class.qcv4-container--letter-column]="letterColumn()" [style.--qcv-answer-cols]="letterColumn() ? 1 : letterBar() ? (_questionRegion().answers?.length ?? null) : (plan()?.answerColumns ?? null)">
     <div class="qcv4-question-image-wrapper">
       <div #questionImageBox class="qcv4-main-image-box" [class.qcv4-main-image-box--zoom-row]="questionZoomAvailable()">
         <!-- #1175: görselin üstüne katman (ör. kalemle karalama) koyulabilsin diye görsel kadar çerçeve. -->
@@ -46,6 +47,7 @@
         }
         </div>
       </div>
+      @if (!lettersHidden()) {
       <div class="qcv4-answers-grid" [class.qcv4-answers-grid--letters]="letterBar()" [style.width.px]="singleColumnAnswersWidth()">
         @for (answer of _questionRegion().answers; track $index) {
           <div class="qcv4-answer-card" [ngClass]="getAnswerClasses(answer)" role="button" tabindex="0"
@@ -70,6 +72,7 @@
           }
 
         </div>
+      }
       </div>
   <dialog #zoomDialog class="qcv4-zoom" (close)="zoomImages.set([])" (click)="closeZoomOnBackdrop($event)">
     @if (zoomImages().length) {

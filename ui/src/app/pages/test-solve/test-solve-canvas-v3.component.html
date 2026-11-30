@@ -315,24 +315,37 @@
       [attr.aria-valuetext]="t('header.answeredPercent', { percent: progressPercentage() | number: '1.0-0' })">
       <div class="map-progress__fill" [style.width.%]="progressPercentage()"></div>
     </div>
-    <div class="question-map-grid">
+    <!-- Optik form: soru haritasının yerinde; numara soruya götürür, baloncuk cevabı işaretler. -->
+    <ol #opticalForm class="optical-form" [attr.aria-label]="t('insight.opticalFormAria')">
       @for (question of testInstance.testInstanceQuestions; track question.id; let i = $index) {
-      <button type="button" class="map-cell" (click)="selectFromMap(i)" [class.is-current]="i === currentIndex()"
-        [class.is-answered]="!question.question?.isExample && isQuestionAnswered(question)"
-        [class.is-example]="question.question?.isExample" [class.is-bookmarked]="isQuestionBookmarked(i)"
-        [attr.aria-current]="i === currentIndex() ? 'true' : null"
-        [matTooltip]="t(question.question?.isExample ? 'question.exampleAria' : 'question.numberAria', { number: i + 1 })"
-        [attr.aria-label]="t(question.question?.isExample ? 'question.exampleAria' : 'question.numberAria', { number: i + 1 })">
-        {{ i + 1 }}
-      </button>
+      @let choices = opticalChoices()[i] ?? [];
+      <li class="optical-row" [class.is-current]="i === currentIndex()">
+        <button type="button" class="optical-row__number" (click)="selectFromMap(i)"
+          [class.is-current]="i === currentIndex()"
+          [class.is-answered]="!question.question?.isExample && isQuestionAnswered(question)"
+          [class.is-example]="question.question?.isExample" [class.is-bookmarked]="isQuestionBookmarked(i)"
+          [attr.aria-current]="i === currentIndex() ? 'true' : null"
+          [matTooltip]="t(question.question?.isExample ? 'question.exampleAria' : 'question.numberAria', { number: i + 1 })"
+          [attr.aria-label]="t(question.question?.isExample ? 'question.exampleAria' : 'question.numberAria', { number: i + 1 })">
+          {{ i + 1 }}
+        </button>
+        @if (choices.length) {
+        <div class="optical-row__bubbles" role="radiogroup"
+          [attr.aria-label]="t('insight.opticalRowAria', { number: i + 1 })">
+          @for (choice of choices; track choice.answer.id) {
+          <button type="button" role="radio" class="optical-bubble"
+            [class.is-selected]="question.selectedAnswerId === choice.answer.id"
+            [attr.aria-checked]="question.selectedAnswerId === choice.answer.id"
+            [attr.aria-label]="t('insight.opticalChoiceAria', { number: i + 1, letter: choice.letter })"
+            (click)="markFromOpticalForm(i, choice.answer)">{{ choice.letter }}</button>
+          }
+        </div>
+        } @else {
+        <span class="optical-row__note">{{ t(question.question?.isExample ? 'insight.opticalExample' : 'insight.opticalActivity') }}</span>
+        }
+      </li>
       }
-    </div>
-    <ul class="map-legend" [attr.aria-label]="t('insight.legendAria')">
-      <li><span class="map-legend__swatch is-current" aria-hidden="true"></span>{{ t('insight.legendCurrent') }}</li>
-      <li><span class="map-legend__swatch is-answered" aria-hidden="true"></span>{{ t('insight.legendAnswered') }}</li>
-      <li><span class="map-legend__swatch" aria-hidden="true"></span>{{ t('insight.legendEmpty') }}</li>
-      <li><span class="map-legend__swatch is-bookmarked" aria-hidden="true"></span>{{ t('insight.legendBookmarked') }}</li>
-    </ul>
+    </ol>
   </section>
 
   <section class="insight-panel__section insight-panel__section--tools" [attr.aria-label]="t('insight.toolsTitle')">
@@ -707,6 +720,7 @@
           [imageRefresh]="imageRefresh"
           [enableHeightFit]="true" [hidePassage]="isPassageFirstActive(questionData.index)"
           [choicesInImage]="choicesInImage()"
+          [hideLetters]="!usesMapSheet() && !testInstance.isPracticeTest"
           [selectedChoice]="selectedChoices().get(questionData.region.id)"
           (choiceSelected)="selectChoiceForQuestion($event, questionData.index)"
           (answerOpened)="openAnswer($event)"

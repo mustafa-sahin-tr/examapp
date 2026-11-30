@@ -61,10 +61,10 @@
     "autoNextDisable": "Otomatik geçiş kapat",
     "autoNextOn": "Otomatik geçiş açık",
     "autoNextOff": "Otomatik geçiş kapalı",
-    "map": "Harita",
-    "mapTooltip": "Soru haritası",
-    "openMap": "Soru haritasını aç",
-    "closeMap": "Soru haritasını kapat",
+    "map": "Optik form",
+    "mapTooltip": "Optik form",
+    "openMap": "Optik formu aç",
+    "closeMap": "Optik formu kapat",
     "clearAnswer": "Cevabı temizle",
     "clearAnswerLabel": "Cevabı Temizle",
     "shortcutHint": "A–E şık seçer · ← → soru değiştirir",
@@ -72,7 +72,7 @@
   },
   "insight": {
     "panelAria": "Soru haritası ve araçlar",
-    "mapTitle": "Soru Haritası",
+    "mapTitle": "Optik Form",
     "progressTitle": "İlerleme Özeti",
     "answered": "Cevaplanan",
     "remaining": "Kalan",
@@ -91,7 +91,12 @@
     "toolUnbookmark": "Kaldır",
     "toolReport": "Bildir",
     "toolLeave": "Sonra devam",
-    "toolAutoNext": "Oto. geçiş"
+    "toolAutoNext": "Oto. geçiş",
+    "opticalFormAria": "Optik form: her soru için cevap baloncukları",
+    "opticalRowAria": "{{number}}. soru cevabı",
+    "opticalChoiceAria": "{{number}}. soru, {{letter}} şıkkı",
+    "opticalExample": "Örnek",
+    "opticalActivity": "Soruda cevapla"
   },
   "toast": {
     "close": "Bildirimi kapat",

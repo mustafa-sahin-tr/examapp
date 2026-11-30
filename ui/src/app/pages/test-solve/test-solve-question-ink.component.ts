@@ -12,7 +12,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { colorStroke, penColor, penColorCss, strokeCss, strokePath } from '../../shared/utils/pen-color';
 import { ScratchStrokeInput } from './scratch-stroke-input';
-import { SCRATCH_VIEW_WIDTH, readInkStrokes, writeInkStrokes } from './test-solve-scratch-store';
+import { SCRATCH_VIEW_WIDTH, ScratchScope, readInkStrokes, writeInkStrokes } from './test-solve-scratch-store';
 
 /**
  * Issue #1175: soru görselinin üstünde kalemle karalama katmanı. Çizim yalnız {@link active} iken; kapalıyken çizgiler
@@ -29,7 +29,7 @@ import { SCRATCH_VIEW_WIDTH, readInkStrokes, writeInkStrokes } from './test-solv
   host: { '[class.is-active]': 'active()' },
 })
 export class TestSolveQuestionInkComponent {
-  readonly instanceId = input.required<number>();
+  readonly instanceId = input.required<ScratchScope>();
   /** `TestInstanceQuestion.id`. */
   readonly questionId = input.required<number>();
   readonly active = input(false);

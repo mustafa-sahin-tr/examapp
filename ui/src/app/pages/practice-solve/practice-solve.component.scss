@@ -124,6 +124,26 @@ $bp-mobile: 640px;
   }
 }
 
+// Karalama / kalem araçları eylem çubuğunun solunda; gönder düğmeleri sağda kalır.
+.practice__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ms-layout-spacing-xsmall, 4px);
+  margin-right: auto;
+
+  .is-active {
+    background: color-mix(in srgb, var(--primaryColor) 14%, transparent);
+    border-color: var(--primaryColor);
+    color: var(--primaryColor);
+  }
+}
+
+.practice__scratch {
+  display: block;
+  margin-top: var(--ms-layout-spacing-small);
+}
+
 .practice__actions {
   display: flex;
   flex-wrap: wrap;
@@ -761,8 +781,18 @@ $bp-mobile: 640px;
     max-width: 100%;
   }
 
-  .practice__actions--stage button {
+  .practice__actions--stage > button {
     flex: 1;
+  }
+
+  // Dar ekranda araçlar kendi satırında, yalnız simge.
+  .practice__tools {
+    flex: 1 1 100%;
+    margin-right: 0;
+  }
+
+  .practice__tool-label {
+    display: none;
   }
 
   .practice__keys {

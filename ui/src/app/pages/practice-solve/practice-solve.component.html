@@ -709,7 +709,11 @@
         <app-question-canvas-view-v5 class="canvas-stage" [questionRegion]="region" [imageRefresh]="stageImageRefresh"
           [enableHeightFit]="true"
           [hidePassage]="isPassageFirstActive()" [selectedChoice]="selectedChoice()" [mode]="canvasMode()"
-          (choiceSelected)="selectChoice($event)" />
+          (choiceSelected)="selectChoice($event)">
+          @if (scratchScope(); as scope) {
+          <app-test-solve-question-ink qcvImageOverlay [instanceId]="scope" [questionId]="q.id" [active]="inkMode()" />
+          }
+        </app-question-canvas-view-v5>
         }
       </div>
       } @else {
@@ -753,8 +757,41 @@
     }
   </div>
 
+  @let scope = scratchScope();
+  @if (scratchPadOpen() && scope && question(); as current) {
+  <app-test-solve-scratch-pad class="practice__scratch" [instanceId]="scope" [questionId]="current.id" [shared]="false"
+    (closed)="scratchPadOpen.set(false)" />
+  }
+
   <!-- #849: şıkların hemen altında, ekranın altına yapışık — gönder düğmesi kaydırmadan görünür. -->
   <div class="practice__actions practice__actions--stage" data-testid="practice-actions">
+    <!-- Test çözme ekranındaki gibi karalama alanı ve soru üstüne kalem (yalnız bu cihazda saklanır). -->
+    @if (scope) {
+    <div class="practice__tools" *transloco="let ts; prefix: 'test-solve'">
+      <button mat-stroked-button type="button" data-testid="practice-scratch-toggle" [class.is-active]="scratchPadOpen()"
+        [attr.aria-expanded]="scratchPadOpen()" [attr.aria-label]="ts('scratch.title')" (click)="scratchPadOpen.set(!scratchPadOpen())">
+        <mat-icon>draw</mat-icon>
+        <span class="practice__tool-label">{{ ts('scratch.open') }}</span>
+      </button>
+      @if (question()?.isCanvasQuestion && !showPassageOnly()) {
+      <button mat-stroked-button type="button" data-testid="practice-ink-toggle" [class.is-active]="inkMode()"
+        [attr.aria-pressed]="inkMode()" [attr.aria-label]="ts('ink.title')" (click)="inkMode.set(!inkMode())">
+        <mat-icon>edit</mat-icon>
+        <span class="practice__tool-label">{{ ts('ink.open') }}</span>
+      </button>
+      @if (inkMode()) {
+      <app-pen-color-picker />
+      <button mat-icon-button type="button" [attr.aria-label]="ts('ink.undo')" [disabled]="!ink()?.canUndo()" (click)="ink()?.undo()">
+        <mat-icon>undo</mat-icon>
+      </button>
+      <button mat-icon-button type="button" [attr.aria-label]="ts('ink.clear')" [disabled]="!ink()?.strokes()?.length"
+        (click)="ink()?.clear()">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+      }
+      }
+    </div>
+    }
     <span class="practice__keys" aria-hidden="true">{{ t(phase() === 'feedback' ? 'session.keysNext' : 'session.keys') }}</span>
     @if (phase() === 'feedback') {
     <!-- Issue #532: çözülen soruyu sonra yeniden çözmek için kaydet. -->

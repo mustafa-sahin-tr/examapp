@@ -21,11 +21,17 @@ export const SCRATCH_VIEW_WIDTH = 1000;
 export const SCRATCH_TEXT_MAX_LENGTH = 2000;
 export const SCRATCH_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
+/**
+ * Karalama / kalem kayıtlarının kapsamı: test oturumunda `testInstance.id` (sayı, sunucuya da gider); pratik / günün
+ * soruları oturumunda `practice-<oturum id>` (yalnız cihazda kalır).
+ */
+export type ScratchScope = number | `practice-${number}`;
+
 const KEY_PREFIX = 'testSolve.scratch.';
-const scratchKey = (instanceId: number) => `${KEY_PREFIX}${instanceId}`;
+const scratchKey = (instanceId: ScratchScope) => `${KEY_PREFIX}${instanceId}`;
 /** #1175: soru görselinin üstüne çizilenler; karalama notlarıyla aynı kurallar, ayrı anahtar. */
 const INK_KEY_PREFIX = 'testSolve.ink.';
-const inkKey = (instanceId: number) => `${INK_KEY_PREFIX}${instanceId}`;
+const inkKey = (instanceId: ScratchScope) => `${INK_KEY_PREFIX}${instanceId}`;
 /** Eldeki yol yalnız bizim ürettiğimiz biçimde olabilir: (isteğe bağlı renk öneki,) M ile başlar, sayı ve L taşır. */
 const STROKE_PATTERN = SCRATCH_STROKE_PATTERN;
 
@@ -44,7 +50,7 @@ function sanitizeNote(value: unknown): ScratchNote | null {
   };
 }
 
-export function readScratchNotes(instanceId: number): ScratchNotes {
+export function readScratchNotes(instanceId: ScratchScope): ScratchNotes {
   try {
     const parsed = JSON.parse(localStorage.getItem(scratchKey(instanceId)) ?? 'null');
     const notes: ScratchNotes = {};
@@ -59,7 +65,7 @@ export function readScratchNotes(instanceId: number): ScratchNotes {
 }
 
 /** Yazılamazsa (depolama kapalı ya da dolu) false; notlar yalnız sayfa açıkken kalır. */
-export function writeScratchNotes(instanceId: number, notes: ScratchNotes, now = Date.now()): boolean {
+export function writeScratchNotes(instanceId: ScratchScope, notes: ScratchNotes, now = Date.now()): boolean {
   try {
     localStorage.setItem(scratchKey(instanceId), JSON.stringify({ updatedAt: now, notes }));
     return true;
@@ -71,7 +77,7 @@ export function writeScratchNotes(instanceId: number, notes: ScratchNotes, now =
 /**
  * Issue #1175: bir sorunun görseline çizilenler. Koordinatlar görsel genişliği {@link SCRATCH_VIEW_WIDTH} sayılarak tutulur.
  */
-export function readInkStrokes(instanceId: number, questionId: number): string[] {
+export function readInkStrokes(instanceId: ScratchScope, questionId: number): string[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(inkKey(instanceId)) ?? 'null');
     return sanitizeStrokes(parsed?.strokes?.[questionId]);
@@ -84,7 +90,7 @@ export function readInkStrokes(instanceId: number, questionId: number): string[]
  * Yalnız bu sorunun kaydını değiştirir: aynı anda görünen iki sorunun katmanı birbirinin çizgisini ezmez.
  * Yazılamazsa false (bkz. {@link writeScratchNotes}).
  */
-export function writeInkStrokes(instanceId: number, questionId: number, strokes: string[], now = Date.now()): boolean {
+export function writeInkStrokes(instanceId: ScratchScope, questionId: number, strokes: string[], now = Date.now()): boolean {
   try {
     let all: Record<string, unknown> = {};
     try {
@@ -106,7 +112,7 @@ export function writeInkStrokes(instanceId: number, questionId: number, strokes:
 }
 
 /** Testin karalama notlarını ve görsel üstü çizimlerini siler. */
-export function clearScratchNotes(instanceId: number): void {
+export function clearScratchNotes(instanceId: ScratchScope): void {
   try {
     localStorage.removeItem(scratchKey(instanceId));
     localStorage.removeItem(inkKey(instanceId));

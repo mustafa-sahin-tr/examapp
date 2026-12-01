@@ -9,6 +9,7 @@ import { Student } from '../models/student';
 import { Teacher } from '../models/teacher';
 import { LocaleService } from './locale.service';
 import { TEACHER_APPROVAL_PENDING_URL, teacherAccountApprovalOf } from '../models/teacher-approval.model';
+import { loginUrl } from '../platform/platform-urls';
 import { ParentStatusStore } from './parent-status.store';
 
 export interface UserProfile {
@@ -136,8 +137,8 @@ export class AuthService {
   }
 
   goLogin(): void {
-    // Giriş yapma işlemi için gerekli olan API çağrısını yapıyoruzw
-    window.location.href = '/app/login';
+    // Web'de auth-ui girişi, tablet uygulamasında uygulama içi giriş sayfası (#1379).
+    window.location.href = loginUrl();
   }
 
   registerStudent(studentData: any): Observable<any> {

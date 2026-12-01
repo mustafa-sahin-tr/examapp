@@ -16,6 +16,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { AuthService } from '../../services/auth.service';
+import { isTabletApp } from '../../platform/platform-urls';
 import { AdminPendingService } from '../../services/admin-pending.service';
 import { SchoolAdminService } from '../../services/school-admin.service';
 import { UserThemeService } from '../../services/user-theme.service';
@@ -954,7 +955,11 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   }
 
   logout() {
-    // Implement logout logic here
+    // Tablet uygulamasında auth-ui yok (#1379): yerel oturum + sunucu logout'u AuthService yapar.
+    if (isTabletApp()) {
+      this.authService.logout();
+      return;
+    }
     window.location.href = '/app/logout';
   }
 

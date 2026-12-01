@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hedef Okul</string>
+    <string name="title_activity_main">Hedef Okul</string>
+    <string name="package_name">com.mtafasahin.hedefokul</string>
+    <string name="custom_url_scheme">com.mtafasahin.hedefokul</string>
+</resources>

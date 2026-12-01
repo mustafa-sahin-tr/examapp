@@ -33,8 +33,11 @@ npm run tablet:android       # … and open Android Studio
 
 - iOS simulator from the command line (derived data outside the repo):
   `xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'platform=iOS Simulator,name=<iPad>' -derivedDataPath <tmp> CODE_SIGNING_ALLOWED=NO build`
-- Android without Android Studio: the Unity Android SDK works
-  (`ANDROID_HOME=/Applications/Unity/Hub/Editor/<version>/PlaybackEngines/AndroidPlayer/SDK`, JDK 21+),
-  then `cd android && ./gradlew assembleDebug`.
+- Android without Android Studio: the Unity Android SDK is used **read-only**
+  (`ANDROID_HOME=/Applications/Unity/Hub/Editor/<version>/PlaybackEngines/AndroidPlayer/SDK`, JDK 21+), then
+  `cd android && ./gradlew assembleDebug`. It ships only Build Tools 36.0.0, so `variables.gradle` pins
+  `buildToolsVersion = '36.0.0'` for every module (root `build.gradle`); otherwise AGP asks for 35.0.0 and tries
+  to install it into that SDK. Don't accept licences or install packages into the Unity SDK (the games use it).
+  It has no emulator / system images: run on the real tablet (#1381).
 - Native projects (`ui/ios`, `ui/android`) are committed; build outputs are git-ignored. Release builds, signing
   and TestFlight / Play internal testing: #1382.

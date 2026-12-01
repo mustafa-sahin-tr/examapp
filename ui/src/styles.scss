@@ -256,6 +256,9 @@
 
 // Paylaşılan (tema-bağımsız) token'lar
 :root {
+  // Marka işareti (okul simgesi zemini): kenar çubuğu logosu, tablet giriş ekranı ve uygulama ikonu (#1379).
+  --brand-mark-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --brand-mark-fg: #FFFFFF;
   --ms-breakpoints-xsmall: 640px;
   --ms-breakpoints-small: 768px;
   --ms-breakpoints-medium: 1024px;

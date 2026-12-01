@@ -1,0 +1,76 @@
+import { Route, Routes } from '@angular/router';
+import { PARENT_REQUIRED_PATH } from '../models/parent-status.model';
+import { TABLET_LOGIN_PATH } from './platform-urls';
+
+/**
+ * Student screens available in the tablet app (issue #1379). Every other route of `app.routes.ts`
+ * (teacher, admin, school admin, parent, coach, authoring, registration, plans and purchases, tutoring
+ * and video lessons) is left out of the tablet router, so it cannot be reached in the app.
+ * Plans / subscription stay out on purpose: no purchase flows in the store app (#1045).
+ */
+export const TABLET_ROUTE_PATHS: ReadonlySet<string> = new Set([
+  'dashboard',
+  'tests',
+  'test/:testId',
+  'testsolve/:testInstanceId',
+  'activity/:testInstanceId',
+  'student-profile',
+  'student-settings',
+  PARENT_REQUIRED_PATH,
+  'programs',
+  'programs/:id/detail',
+  'program-create',
+  'badges',
+  'certificates',
+  'notifications',
+  'study',
+  'study-page/:id',
+  'my-target',
+  'my-score-calculator',
+  'my-mock-exams',
+  'my-mock-exams/:id/result',
+  'my-homework',
+  'my-calendar',
+  'practice',
+  'saved-questions',
+  'mistakes',
+  'flashcards',
+  'flashcards/review',
+  'flashcards/:id',
+  'placement',
+  'study-plan',
+  'ask-teacher',
+  'settings',
+  'privacy-policy',
+  'terms',
+]);
+
+function keep(route: Route): Route | null {
+  if (route.path === '' && route.children) {
+    // Layout shell (`path: ''` with children): keep it with only the allowed children.
+    const children = filterRoutes(route.children);
+    return children.length > 0 ? { ...route, children } : null;
+  }
+  return route.path !== undefined && TABLET_ROUTE_PATHS.has(route.path) ? route : null;
+}
+
+function filterRoutes(routes: Routes): Routes {
+  return routes.map(keep).filter((route): route is Route => route !== null);
+}
+
+/**
+ * Tablet router config: the allowed student routes, the in-app login entry, and `/` + unknown paths to
+ * the dashboard (its auth guard sends anonymous users to the login entry).
+ */
+export function tabletRoutes(routes: Routes): Routes {
+  return [
+    {
+      path: TABLET_LOGIN_PATH.slice(1),
+      loadComponent: () =>
+        import('../pages/tablet-login/tablet-login.component').then((m) => m.TabletLoginComponent),
+    },
+    { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    ...filterRoutes(routes),
+    { path: '**', redirectTo: 'dashboard' },
+  ];
+}

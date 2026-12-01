@@ -10,6 +10,9 @@ import {
 import { provideRouter, withRouterConfig } from '@angular/router';
 
 import { routes } from './app.routes';
+import { apiOriginInterceptor } from './platform/api-origin.interceptor';
+import { isTabletApp } from './platform/platform-urls';
+import { tabletRoutes } from './platform/tablet-routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 import { provideStore } from '@ngrx/store';
@@ -72,10 +75,12 @@ export const appConfig: ApplicationConfig = {
         parentRequirementInterceptor,
         // Issue #1029: 429 entitlement.limitReached → ortak yükseltme penceresi.
         entitlementLimitInterceptor,
+        // Issue #1379: tablet uygulamasında gateway yollarını API origin'ine çevirir; SON sırada kalmalı (diğerleri göreli yola bakar).
+        apiOriginInterceptor,
       ])
     ),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withRouterConfig({ onSameUrlNavigation: 'reload' })),
+    provideRouter(isTabletApp() ? tabletRoutes(routes) : routes, withRouterConfig({ onSameUrlNavigation: 'reload' })),
     provideAnimationsAsync(),
     provideStore(reducers),
     importProvidersFrom(ReactiveFormsModule, CoreModule),

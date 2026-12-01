@@ -2,6 +2,7 @@ import { InjectionToken } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 
 import { WHITEBOARD_HUB_PATH } from '../models/whiteboard.model';
+import { gatewayUrl } from '../platform/platform-urls';
 
 /**
  * `WhiteboardSyncService`'in kullandığı SignalR bağlantı yüzeyi (issue #98). `signalR.HubConnection` bunu yapısal
@@ -33,7 +34,7 @@ export const WHITEBOARD_HUB_CONNECTION_FACTORY = new InjectionToken<WhiteboardHu
     providedIn: 'root',
     factory: () => (accessTokenFactory) =>
       new signalR.HubConnectionBuilder()
-        .withUrl(WHITEBOARD_HUB_PATH, {
+        .withUrl(gatewayUrl(WHITEBOARD_HUB_PATH), {
           accessTokenFactory,
           transport: signalR.HttpTransportType.WebSockets,
           skipNegotiation: true,

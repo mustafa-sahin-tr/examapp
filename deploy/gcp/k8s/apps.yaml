@@ -774,6 +774,11 @@ spec:
                 configMapKeyRef:
                   name: examapp-config
                   key: CORS_ALLOWED_ORIGIN_0
+            # Student tablet app WebView origins (#1379).
+            - name: Cors__AllowedOrigins__1
+              value: capacitor://localhost
+            - name: Cors__AllowedOrigins__2
+              value: https://localhost
             - name: Keycloak__Host
               valueFrom:
                 configMapKeyRef:

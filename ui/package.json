@@ -8,7 +8,11 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:exam-app": "node dist/exam-app/server/server.mjs",
-    "verify:whiteboard-assets": "node scripts/verify-excalidraw-assets.mjs"
+    "verify:whiteboard-assets": "node scripts/verify-excalidraw-assets.mjs",
+    "tablet:build": "ng build -c tablet",
+    "tablet:sync": "ng build -c tablet && cap sync",
+    "tablet:ios": "ng build -c tablet && cap sync ios && cap open ios",
+    "tablet:android": "ng build -c tablet && cap sync android && cap open android"
   },
   "private": true,
   "dependencies": {
@@ -25,6 +29,9 @@
     "@angular/platform-server": "22.2.3",
     "@angular/router": "22.2.3",
     "@angular/ssr": "22.2.4",
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2",
     "@excalidraw/excalidraw": "0.18.1",
     "@excalidraw/mermaid-to-excalidraw": "file:./stubs/mermaid-to-excalidraw",
     "@fullcalendar/angular": "~6.1.21",
@@ -53,6 +60,7 @@
     "@angular/build": "22.2.4",
     "@angular/cli": "22.2.4",
     "@angular/compiler-cli": "22.2.3",
+    "@capacitor/cli": "8.6.2",
     "@types/canvas-confetti": "^1.9.0",
     "@types/express": "^4.17.17",
     "@types/node": "^24.0.0",

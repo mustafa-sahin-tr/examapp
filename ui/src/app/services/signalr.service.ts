@@ -25,6 +25,7 @@ import {
 } from '../models/direct-message.model';
 import { AuthService } from './auth.service';
 import { stripInvisibleControls } from '../shared/utils/display-text.util';
+import { gatewayUrl } from '../platform/platform-urls';
 import {
   BADGE_TOAST_DURATION_MS,
   BADGE_TOAST_PANEL_CLASS,
@@ -114,7 +115,7 @@ export class SignalRService {
 
   public startConnection() {
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl('/hub/badges', {
+      .withUrl(gatewayUrl('/hub/badges'), {
         accessTokenFactory: () => {
           const token = localStorage.getItem('auth_token');
           return token ? token : '';

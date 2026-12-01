@@ -574,6 +574,9 @@ services:
       Keycloak__Realm: exam-realm
       Keycloak__RedirectUri: ${PUBLIC_BASE_URL}/app/callback
       Cors__AllowedOrigins__0: ${PUBLIC_BASE_URL}
+      # Student tablet app WebView origins (#1379): iOS (capacitor://) and Android (https://localhost).
+      Cors__AllowedOrigins__1: capacitor://localhost
+      Cors__AllowedOrigins__2: https://localhost
       Keycloak__Host: http://keycloak:8080
       # Caddy's fixed IP; without it every client shares one rate limit bucket.
       ForwardedHeaders__KnownProxies__0: 172.30.0.11

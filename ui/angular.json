@@ -110,6 +110,27 @@
               "extractLicenses": false,
               "sourceMap": true
             },
+            "tablet": {
+              "outputPath": "dist/tablet",
+              "server": false,
+              "ssr": false,
+              "prerender": false,
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              },
+              "fileReplacements": [
+                {
+                  "replace": "src/app/platform/app-target.ts",
+                  "with": "src/app/platform/app-target.tablet.ts"
+                }
+              ]
+            },
             "testing": {
               "aot": false,
               "optimization": false,

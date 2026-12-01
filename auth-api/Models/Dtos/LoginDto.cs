@@ -27,6 +27,32 @@ public class CodeDto
     public string CodeVerifier { get; set; } = string.Empty;
 
     public const string CodeVerifierPattern = @"^[A-Za-z0-9\-._~]{43,128}$";
+
+    /// <summary>
+    /// Issue #1380: the redirect URI the native tablet app used in its authorization request. Empty for the web
+    /// (auth-ui) flow, which uses <c>Keycloak:RedirectUri</c>. When set it must exactly match one of
+    /// <c>Keycloak:AppRedirectUris</c>; otherwise the exchange is refused with 400.
+    /// </summary>
+    [MaxLength(256)]
+    public string? RedirectUri { get; set; }
+}
+
+/// <summary>Issue #1380: tablet app refresh / logout body; the app holds its refresh token in native storage.</summary>
+public class AppRefreshTokenDto
+{
+    [Required]
+    [MaxLength(8192)]
+    public string RefreshToken { get; set; } = string.Empty;
+}
+
+/// <summary>Issue #1380: tablet app token response (refresh token in the body instead of a cookie).</summary>
+public class AppTokenResponseDto
+{
+    public required string Token { get; set; }
+    public required List<string> Roles { get; set; }
+    public required string RefreshToken { get; set; }
+    /// <summary>Seconds; 0 for an offline token (no fixed expiry, idle timeout only).</summary>
+    public int RefreshExpiresIn { get; set; }
 }
  
 

@@ -19,6 +19,9 @@ const REFRESH_EXCLUDED_PATHS: ReadonlySet<string> = new Set([
   // Kimlik bilgisi/kod uçları: 401 = hatalı giriş, refresh anlamsız.
   '/api/auth/login',
   '/api/auth/exchange',
+  // Tablet app (#1380): refresh token in the body; the app logout revokes it.
+  '/api/auth/app/refresh-token',
+  '/api/auth/app/logout',
   // Logout yerel oturumu zaten temizleyip login'e yönlendiriyor.
   '/api/exam/auth/logout',
 ]);

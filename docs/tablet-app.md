@@ -17,10 +17,39 @@ display name **Hedef Okul**, iPadOS 16+ (iPad only), Android 10+ (API 29).
 - **Routes.** `tabletRoutes()` (`src/app/platform/tablet-routes.ts`) keeps only `TABLET_ROUTE_PATHS` (student
   screens). Teacher / admin / parent / coach screens, registration, plans and purchases, tutoring and video
   lessons are not in the app router. `/` and unknown paths go to the dashboard.
-- **Login.** Anonymous users go to the in-app entry `/tablet-login`; the real login (system browser + deep
-  link) is #1380. Logout clears the session through `AuthService.logout()`.
+- **Login.** Anonymous users go to the in-app entry `/tablet-login`; login is described below (#1380).
 - **Icon and splash.** `ui/scripts/tablet-assets.sh` redraws every native icon / splash image from the brand
   mark (white "school" glyph on the `--brand-mark-gradient`); needs `rsvg-convert`.
+
+## Login and session (#1380)
+
+- **Flow.** The "Sign in" button makes `state` + PKCE S256 in the app (`src/app/platform/app-auth.ts`), keeps them in
+  `localStorage` (`tablet_login_flow`, 30 min) and opens Keycloak `…/realms/exam-realm/protocol/openid-connect/auth`
+  on the API origin in the system browser (`@capacitor/browser`: SFSafariViewController / Custom Tabs; no login
+  inside the WebView). Keycloak redirects to **`com.mtafasahin.hedefokul:/oauth/callback`**, registered natively
+  (iOS `CFBundleURLTypes` in `Info.plist`, Android intent filter in `AndroidManifest.xml`); `@capacitor/app`
+  `appUrlOpen` (or the launch URL on a cold start) hands it to `TabletLoginFlowService`, which checks `state` and
+  posts `/api/auth/exchange` with `redirectUri`.
+- **auth-api.** A `redirectUri` in the exchange body must exactly match `Keycloak:AppRedirectUris`
+  (`appsettings.json`), else 400 before Keycloak is called. The app branch returns `refreshToken` in the body and sets
+  no cookie. **Students only, enforced here:** any other role gets 403 `app.studentsOnly` and its token is revoked at
+  once. `POST /api/auth/app/refresh-token` and `POST /api/auth/app/logout` take the refresh token in the body (own
+  per-IP limit `RateLimiting:AppToken:PermitLimit`, default 300/min: a classroom of tablets shares one IP). App logout
+  revokes only that token (Keycloak `revoke`); the web logout ends all of the user's sessions and is not used.
+- **Custom scheme.** Another app can register the same scheme. Mitigations: PKCE + `state` made in the app, and
+  `prompt=login` so a code is never issued silently from the browser's SSO session. Claimed https links
+  (Universal Links / App Links) would remove the risk; not done yet.
+- **Keycloak.** The redirect URI is in the `exam-client` redirect URIs (dev `realm-export.json`, demo
+  `demo-init.py`). Running Keycloaks are not re-imported: add it by hand (admin console → Clients → exam-client →
+  Valid redirect URIs, or `kcadm.sh update clients/<id> -r exam-realm -s 'redirectUris=[…]'` keeping the existing
+  values).
+- **Session.** Scope `openid offline_access`: the refresh token is an offline token (no 30-minute SSO idle limit;
+  realm offline idle timeout 30 days, offline max lifespan 60 days: after that the student logs in again). Refresh
+  token rotation stays off realm-wide: turning it on would also log out web users who refresh in two tabs at once. It is stored with `@capacitor/preferences` (app sandbox; Android
+  `allowBackup=false`), not in the WebView `localStorage`, which the OS may purge. At start-up the app initializer
+  restores the access token from it when `localStorage` lost it; `AuthService.refreshToken()` uses the app endpoint.
+- **Students only.** An account whose roles are not Student (or that also has Teacher / Admin) sees "use the
+  website" with a "sign in with another account" button (the server already revoked the token). Registration stays on the web.
 
 ## Build and run
 

@@ -1,4 +1,8 @@
 {
   "subtitle": "Student app",
-  "comingSoon": "Signing in from the app is coming soon."
+  "login": "Sign in",
+  "working": "Signing in",
+  "failed": "Sign-in could not be completed. Please try again.",
+  "notStudent": "This app is for students. Teachers, parents and administrators please use hedefokul.com.",
+  "switchAccount": "Sign in with another account"
 }

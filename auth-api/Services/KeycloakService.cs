@@ -146,14 +146,49 @@ public class KeycloakService : IKeycloakService
     /// </summary>
     public async Task<TokenResponseDto> ExchangeTokenAsync(string code, string codeVerifier, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(codeVerifier))
-        {
-            throw new ArgumentException("PKCE code_verifier is required.", nameof(codeVerifier));
-        }
-
         if (string.IsNullOrWhiteSpace(_keycloakSettings.RedirectUri))
         {
             throw new KeycloakException("Keycloak redirect URI is not configured. Set Keycloak:RedirectUri (e.g. https://<domain>/app/callback).");
+        }
+
+        return await ExchangeCodeAsync(code, codeVerifier, _keycloakSettings.RedirectUri, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<TokenResponseDto> ExchangeAppTokenAsync(string code, string codeVerifier, string redirectUri, CancellationToken ct = default)
+    {
+        // Defence in depth: the controller already checked the allowlist.
+        if (!_keycloakSettings.AppRedirectUris.Contains(redirectUri, StringComparer.Ordinal))
+        {
+            throw new ArgumentException("Redirect URI is not an allowed app redirect URI.", nameof(redirectUri));
+        }
+
+        return await ExchangeCodeAsync(code, codeVerifier, redirectUri, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken ct = default)
+    {
+        var body = new Dictionary<string, string>
+            {
+                { "client_id", _keycloakSettings.ClientId },
+                { "client_secret", _keycloakSettings.ClientSecret },
+                { "token", refreshToken },
+                { "token_type_hint", "refresh_token" }
+            };
+        using var form = new FormUrlEncodedContent(body);
+        using var response = await _http.PostAsync(BuildKeycloakUri(_keycloakSettings.RevokeUrl), form, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new KeycloakException($"Keycloak token revocation failed: HTTP {(int)response.StatusCode}");
+        }
+    }
+
+    private async Task<TokenResponseDto> ExchangeCodeAsync(string code, string codeVerifier, string redirectUri, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(codeVerifier))
+        {
+            throw new ArgumentException("PKCE code_verifier is required.", nameof(codeVerifier));
         }
 
         var body = new Dictionary<string, string>
@@ -161,7 +196,7 @@ public class KeycloakService : IKeycloakService
                 { "grant_type", "authorization_code" },
                 { "client_id", _keycloakSettings.ClientId },
                 { "client_secret", _keycloakSettings.ClientSecret },
-                { "redirect_uri", _keycloakSettings.RedirectUri },
+                { "redirect_uri", redirectUri },
                 { "code", code },
                 { "code_verifier", codeVerifier }
             };

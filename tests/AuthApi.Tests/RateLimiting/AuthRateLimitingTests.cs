@@ -273,4 +273,17 @@ public class AuthRateLimitingTests
 
         limited.ShouldBe(new[] { nameof(AuthController.EchangeCode), nameof(AuthController.Login) });
     }
+
+    [Fact]
+    public void App_token_actions_carry_the_app_token_policy()
+    {
+        var limited = typeof(AuthController)
+            .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Where(m => m.GetCustomAttribute<EnableRateLimitingAttribute>()?.PolicyName == AuthRateLimiting.AppTokenPolicy)
+            .Select(m => m.Name)
+            .OrderBy(n => n)
+            .ToList();
+
+        limited.ShouldBe(new[] { nameof(AuthController.LogoutApp), nameof(AuthController.RefreshAppToken) });
+    }
 }

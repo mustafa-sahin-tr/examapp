@@ -108,7 +108,8 @@ def build_realm(env):
         if client["clientId"] in client_secrets:
             client["secret"] = client_secrets[client["clientId"]]
         if client["clientId"] == "exam-client":
-            client["redirectUris"] = [f"{base}/app/callback"]
+            # Tablet app (#1380): native custom-scheme redirect next to the web callback.
+            client["redirectUris"] = [f"{base}/app/callback", "com.mtafasahin.hedefokul:/oauth/callback"]
             client["webOrigins"] = [base]
             client.setdefault("attributes", {})["post.logout.redirect.uris"] = f"{base}/*"
     DEMO_REALM.write_text(json.dumps(realm, ensure_ascii=False, indent=2))

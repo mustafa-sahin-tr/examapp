@@ -2,6 +2,8 @@ ext {
     minSdkVersion = 29
     compileSdkVersion = 36
     targetSdkVersion = 36
+    // Build Tools 36 (AGP 8.13 defaults to 35.0.0): the Unity Android SDK on the build Mac ships only 36.0.0 (#1379).
+    buildToolsVersion = '36.0.0'
     androidxActivityVersion = '1.11.0'
     androidxAppCompatVersion = '1.7.1'
     androidxCoordinatorLayoutVersion = '1.3.0'

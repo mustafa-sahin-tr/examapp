@@ -167,7 +167,8 @@
     },
     "topTabs": {
       "label": "Ana bölümler",
-      "more": "Daha fazla"
+      "more": "Daha fazla",
+      "account": "Hesabım"
     }
   },
   "shared": {
@@ -1364,6 +1365,15 @@
     "wizard": {
       "title": "Veli Bilgileri",
       "restricted": "Veliniz hesabını aktive edene kadar özel ders talebi, mesajlaşma, yorum ve liderlik tablosu kapalı kalır."
+    }
+  },
+  "accountHub": {
+    "title": "Hesabım",
+    "version": "Uygulama sürümü",
+    "groups": {
+      "sections": "Diğer bölümler",
+      "account": "Hesabım",
+      "about": "Hakkında"
     }
   }
 }

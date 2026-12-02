@@ -133,25 +133,14 @@
                   <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon><span>{{ t(item.labelKey) }}</span>
                 </a>
               }
-              @if (moreMenuItems().length) {
-                <button type="button" class="top-tab" [class.is-active]="moreMenuActive()" [matMenuTriggerFor]="moreMenu"
-                  data-testid="top-tab-more">
-                  <mat-icon aria-hidden="true">menu</mat-icon><span>{{ t('topTabs.more') }}</span>
-                </button>
-              }
+              <a class="top-tab" [class.is-active]="accountTabActive()" routerLink="/account"
+                [attr.aria-current]="accountTabActive() ? 'page' : null" data-testid="top-tab-account">
+                <span class="top-tab__avatar" aria-hidden="true">{{ userInitials() }}</span><span>{{ t('topTabs.account') }}</span>
+                @if (moreMenuBadgeCount() > 0) {
+                  <span class="top-tab__dot" aria-hidden="true"></span>
+                }
+              </a>
             </nav>
-            <mat-menu #moreMenu="matMenu" class="ms-menu-panel">
-              @for (item of moreMenuItems(); track item.id) {
-                <button mat-menu-item [class.is-active]="item.id === activeMenuItem()" (click)="navigateTo(item.route)"
-                  [attr.data-testid]="'more-' + item.id">
-                  <mat-icon>{{ item.icon }}</mat-icon>
-                  <span>{{ t(item.labelKey) }}</span>
-                  @if (menuBadgeCount(item.id) > 0) {
-                    <span class="um-count">{{ menuBadgeCount(item.id) > 99 ? '99+' : menuBadgeCount(item.id) }}</span>
-                  }
-                </button>
-              }
-            </mat-menu>
           }
           <div class="section-nav">
             @if (showGlobalSearch && !topTabs()) {
@@ -177,16 +166,19 @@
                 </button>
               }
               <ng-container *ngTemplateOutlet="notificationBell; context: { $implicit: 'toolbar-notifications' }" />
-              <button type="button" class="profile-menu" data-testid="user-menu-trigger" [matMenuTriggerFor]="profileMenu"
-                [attr.aria-label]="t('profile.menuLabel', { name: userName() })">
-                @if (userAvatarUrl()) {
-                  <img [src]="userAvatarUrl()" class="preview-image" [alt]="t('profile.avatarAlt')" (error)="userAvatarUrl.set('')" />
-                } @else {
-                  <span class="user-initials" aria-hidden="true">{{ userInitials() }}</span>
-                }
-                <span class="username">{{ userName() }}</span>
-                <mat-icon class="profile-menu__caret" aria-hidden="true">expand_more</mat-icon>
-              </button>
+              <!-- #1381: in the tablet tab bar the Account tab replaces the profile button. -->
+              @if (!topTabs()) {
+                <button type="button" class="profile-menu" data-testid="user-menu-trigger" [matMenuTriggerFor]="profileMenu"
+                  [attr.aria-label]="t('profile.menuLabel', { name: userName() })">
+                  @if (userAvatarUrl()) {
+                    <img [src]="userAvatarUrl()" class="preview-image" [alt]="t('profile.avatarAlt')" (error)="userAvatarUrl.set('')" />
+                  } @else {
+                    <span class="user-initials" aria-hidden="true">{{ userInitials() }}</span>
+                  }
+                  <span class="username">{{ userName() }}</span>
+                  <mat-icon class="profile-menu__caret" aria-hidden="true">expand_more</mat-icon>
+                </button>
+              }
               <!-- #846: kim olduğunu gösteren, ayarları toplayan menü. Issue #375: yalnız çalışan sayfaya giden öğeler. -->
               <mat-menu #profileMenu="matMenu" class="ms-menu-panel user-menu-panel" xPosition="before">
                 <div class="um-who" data-testid="user-menu-who">

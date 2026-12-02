@@ -1,5 +1,6 @@
 import { BookingService } from '../../services/booking.service';
 import { OpenTextReviewService } from '../../services/open-text-review.service';
+import { AccountHubService } from '../../services/account-hub.service';
 import { SidenavService } from '../../services/sidenav.service';
 import type { Mock } from "vitest";
 import { Component, WritableSignal, signal, ChangeDetectionStrategy } from '@angular/core';
@@ -1602,6 +1603,10 @@ describe('EnhancedLayoutComponent tablet top tabs (issue #1381)', () => {
         expect(moreIds).toContain('settings');
         expect(moreIds.some((id) => tabIds.includes(id))).toBe(false);
         expect(el.querySelector('[data-test="toolbar-search"]')).toBeNull();
+        // The Account tab replaces the profile button; its page lists the "more" items (#1381).
+        expect(el.querySelector('[data-testid="top-tab-account"]')).not.toBeNull();
+        expect(el.querySelector('[data-testid="user-menu-trigger"]')).toBeNull();
+        expect(TestBed.inject(AccountHubService).rows().map((r) => r.id)).toEqual(moreIds);
     });
 
     it('web_KeepsSidenav', () => {

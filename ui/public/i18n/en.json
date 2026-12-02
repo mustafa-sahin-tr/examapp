@@ -167,7 +167,8 @@
     },
     "topTabs": {
       "label": "Main sections",
-      "more": "More"
+      "more": "More",
+      "account": "Account"
     }
   },
   "shared": {
@@ -1364,6 +1365,15 @@
     "wizard": {
       "title": "Parent details",
       "restricted": "Until your parent activates their account, private lesson requests, messaging, comments and the leaderboard stay off."
+    }
+  },
+  "accountHub": {
+    "title": "Account",
+    "version": "App version",
+    "groups": {
+      "sections": "More",
+      "account": "My account",
+      "about": "About"
     }
   }
 }

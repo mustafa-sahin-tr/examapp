@@ -76,8 +76,11 @@ npm run tablet:android       # … and open Android Studio
   not affected.
 - **Navigation: top tab bar instead of the sidenav (#1381).** In the tablet app at tablet widths (≥ 769px) the
   sidenav is hidden and the top bar shows centered tabs — the bottom bar's primary items (student: Home, Tests,
-  Practice, My Plan) plus **More** with the rest of the menu (My Target, Private Lessons, Messages, Badges,
-  Settings). The global search box is hidden there. Phones keep the bottom bar. Preview it on the web with
+  Practice, My Plan) plus **Account**. The Account page (`/account`) is an iOS-style grouped list: who is signed
+  in, the menu items that are not tabs (My Target, Private Lessons, Messages, Badges, Settings — the layout
+  publishes them through `AccountHubService`, so role / plan filtering stays in one place), My profile /
+  subscription / notifications, app version and sign out. The Account tab is also active on those pages. The
+  profile button and the global search box are hidden there. Phones keep the bottom bar. Preview it on the web with
   `localStorage['hedefokul.topTabs'] = '1'` and a reload.
 - **App version:** Settings → About shows the store version and build (`1.0 (2)`, `@capacitor/app`), the web shows
   the web version.

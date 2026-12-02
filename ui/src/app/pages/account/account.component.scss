@@ -1,0 +1,140 @@
+// Issue #1381: iOS-style grouped list (tablet app Account tab).
+.acc {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 0 32px;
+}
+
+.acc__title {
+  margin: 8px 0 20px;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--mat-sys-on-surface);
+}
+
+.acc__who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.acc__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+
+  &--initials {
+    display: inline-grid;
+    place-items: center;
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+    font-size: 24px;
+    font-weight: 600;
+  }
+}
+
+.acc__name {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.acc__role {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acc__group {
+  margin: 20px 16px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acc__list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--mat-sys-surface-container);
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  &--danger {
+    margin-top: 24px;
+
+    .acc__row {
+      color: var(--ms-danger-text, var(--mat-sys-error));
+    }
+
+    .acc__icon {
+      color: inherit;
+    }
+  }
+}
+
+.acc__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+
+  & + & {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  &:hover:not(.acc__row--static) {
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -2px;
+  }
+
+  &--static {
+    cursor: default;
+  }
+}
+
+.acc__icon {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acc__label {
+  flex: 1;
+}
+
+.acc__value {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acc__badge {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.acc__chevron {
+  color: var(--mat-sys-on-surface-variant);
+}

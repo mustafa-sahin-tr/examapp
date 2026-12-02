@@ -216,7 +216,7 @@ public sealed class OidcLoginPipelineTests
     }
 }
 
-/// <summary>Issue #347: dev realm export'unda exam-client PKCE S256 zorunlu ve redirect URI'ları jokersiz.</summary>
+/// <summary>Issue #347: dev realm export'unda exam-client PKCE S256 zorunlu ve redirect URI'ları jokersiz (#1380: + tablet uygulaması).</summary>
 public sealed class ExamClientRealmExportTests
 {
     [Fact]
@@ -235,6 +235,8 @@ public sealed class ExamClientRealmExportTests
         client.GetProperty("attributes").GetProperty("pkce.code.challenge.method").GetString().ShouldBe("S256");
         var uris = client.GetProperty("redirectUris").EnumerateArray().Select(u => u.GetString()!).ToList();
         uris.ShouldContain("http://localhost:5678/app/callback");
-        uris.ShouldAllBe(u => u.EndsWith("/app/callback") && !u.Contains('*'));
+        // Issue #1380: the tablet app's exact custom-scheme callback is the only non-web redirect.
+        const string tabletAppCallback = "com.mtafasahin.hedefokul:/oauth/callback";
+        uris.ShouldAllBe(u => (u.EndsWith("/app/callback") || u == tabletAppCallback) && !u.Contains('*'));
     }
 }

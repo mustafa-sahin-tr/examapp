@@ -86,4 +86,17 @@ public class WorksheetInstance : BaseEntity
 
     /// <summary>issue #609: kaç kez "Yeniden çöz" yapıldı (öğretmen takibinde gösterilir). Varsayılan 0.</summary>
     public int RetakeCount { get; set; }
+
+    /// <summary>
+    /// Issue #1378: the session was downloaded to the tablet app to be solved offline. An offline session has no
+    /// server-side time limit (<see cref="MaxDurationSeconds"/> is null, so it is never expired); the limit the student
+    /// sees on the device is <see cref="OfflineTimeLimitSeconds"/>.
+    /// </summary>
+    public bool IsOffline { get; set; }
+
+    /// <summary>Issue #1378: the worksheet's time limit when the session was downloaded (client-side timer only); null = none.</summary>
+    public int? OfflineTimeLimitSeconds { get; set; }
+
+    /// <summary>Issue #1378: when the session was (last) downloaded for offline use (UTC).</summary>
+    public DateTime? OfflineDownloadedAt { get; set; }
 }

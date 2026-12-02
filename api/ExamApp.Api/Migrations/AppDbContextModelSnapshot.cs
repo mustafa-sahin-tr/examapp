@@ -10779,7 +10779,16 @@ namespace ExamApp.Api.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsOffline")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("MaxDurationSeconds")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("OfflineDownloadedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("OfflineTimeLimitSeconds")
                         .HasColumnType("integer");
 
                     b.Property<int>("RetakeCount")

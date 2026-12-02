@@ -42,7 +42,8 @@ export class OfflineDownloadsService {
   private readonly store = inject(OFFLINE_STORE);
 
   private readonly itemsSignal = signal<OfflineDownload[]>([]);
-  private readonly downloadingSignal = signal<ReadonlySet<number>>(new Set());
+  /** Worksheet id → progress 0..1 while downloading. */
+  private readonly downloadingSignal = signal<ReadonlyMap<number, number>>(new Map());
   private loadedFor: number | null = null;
   private progressQueue: Promise<unknown> = Promise.resolve();
 
@@ -51,7 +52,7 @@ export class OfflineDownloadsService {
   readonly items = this.itemsSignal.asReadonly();
   /** Instance ids being sent right now. */
   readonly syncing = this.syncingSignal.asReadonly();
-  /** Worksheet ids being downloaded right now. */
+  /** Worksheets being downloaded right now, with their progress (0..1: package, then each image). */
   readonly downloading = this.downloadingSignal.asReadonly();
   readonly totalBytes = computed(() => this.itemsSignal().reduce((sum, i) => sum + i.sizeBytes, 0));
   readonly full = computed(() => this.itemsSignal().length >= OFFLINE_MAX_DOWNLOADS);
@@ -89,7 +90,7 @@ export class OfflineDownloadsService {
     if (this.full()) return { ok: false, reason: 'limit' };
     if (this.downloadingSignal().has(worksheetId)) return { ok: false, reason: 'failed' };
 
-    this.setDownloading(worksheetId, true);
+    this.setDownloading(worksheetId, 0);
     try {
       let pkg: OfflinePackage;
       try {
@@ -99,6 +100,9 @@ export class OfflineDownloadsService {
       }
 
       const folder = this.itemPath(userId, pkg.instanceId);
+      // The package request is the first 10%; the images (most of the bytes) the rest, one step each.
+      const total = Math.max(1, new Set(pkg.images.map(({ url }) => storageImageKey(url)).filter(Boolean)).size);
+      this.setDownloading(worksheetId, 0.1);
       try {
         const images: Record<string, string> = {};
         let size = 0;
@@ -110,6 +114,7 @@ export class OfflineDownloadsService {
           const name = `${index++}${extension(key, blob.type)}`;
           size += await this.store.writeBase64(`${folder}/img/${name}`, await blobToBase64(blob));
           images[key] = name;
+          this.setDownloading(worksheetId, 0.1 + (0.9 * index) / total);
         }
         const json = JSON.stringify(pkg);
         await this.store.writeText(`${folder}/package.json`, json);
@@ -136,7 +141,7 @@ export class OfflineDownloadsService {
         return { ok: false, reason: 'failed' };
       }
     } finally {
-      this.setDownloading(worksheetId, false);
+      this.setDownloading(worksheetId, null);
     }
   }
 
@@ -299,11 +304,12 @@ export class OfflineDownloadsService {
     });
   }
 
-  private setDownloading(worksheetId: number, on: boolean): void {
+  /** `null` ends the download; a number sets its progress (0..1). */
+  private setDownloading(worksheetId: number, progress: number | null): void {
     this.downloadingSignal.update((current) => {
-      const next = new Set(current);
-      if (on) next.add(worksheetId);
-      else next.delete(worksheetId);
+      const next = new Map(current);
+      if (progress === null) next.delete(worksheetId);
+      else next.set(worksheetId, Math.min(1, Math.max(0, progress)));
       return next;
     });
   }

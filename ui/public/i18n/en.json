@@ -1415,6 +1415,7 @@
     "button": {
       "download": "Download",
       "downloading": "Downloading…",
+      "downloadingPercent": "Downloading {{percent}}%",
       "downloaded": "Downloaded",
       "done": "Downloaded. Open it from the Downloads tab.",
       "limit": "You can keep up to {{max}} downloads. Delete one first.",

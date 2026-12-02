@@ -1527,3 +1527,31 @@ table {
     font-size: 20px;
   }
 }
+
+// Issue #1378: download progress — a thin bar inside the bottom of the Download button.
+.download-cta {
+  position: relative;
+  overflow: hidden;
+
+  &.is-downloading:disabled {
+    opacity: 1;
+  }
+}
+
+.download-cta__bar {
+  position: absolute;
+  inset: auto 12px 5px 12px;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--ms-border-weak);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--download-progress, 0%);
+    background: var(--ms-action-background);
+    transition: width 0.2s ease;
+  }
+}

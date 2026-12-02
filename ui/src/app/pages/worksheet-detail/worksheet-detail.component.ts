@@ -570,6 +570,12 @@ export class WorksheetDetailComponent implements OnInit {
     return id != null && this.offlineDownloads.downloading().has(id);
   }
 
+  /** Download progress in whole percent (0–100) while downloading, else null. */
+  protected downloadPercent(id: number | null | undefined): number | null {
+    const progress = id == null ? undefined : this.offlineDownloads.downloading().get(id);
+    return progress === undefined ? null : Math.round(progress * 100);
+  }
+
   /** Issue #1378: starts the session for offline use and stores it (plan errors: the entitlement interceptor's dialog). */
   protected async downloadForOffline(id: number | null | undefined): Promise<void> {
     if (id == null) return;

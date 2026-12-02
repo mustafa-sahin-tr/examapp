@@ -1415,6 +1415,7 @@
     "button": {
       "download": "İndir",
       "downloading": "İndiriliyor…",
+      "downloadingPercent": "İndiriliyor %{{percent}}",
       "downloaded": "İndirildi",
       "done": "İndirildi. İndirilenler sekmesinden açabilirsin.",
       "limit": "En fazla {{max}} indirme olabilir. Önce birini sil.",

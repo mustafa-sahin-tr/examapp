@@ -125,12 +125,21 @@
                 </button>
               }
               <!-- Issue #1378: download for offline solving (tablet app). Not for a finished session. -->
-              @if (offlineEnabled && (!exam?.instance || instanceStarted)) {
+              @if (offlineEnabled && exam && (!exam.instance || instanceStarted)) {
                 @if (isDownloaded(exam.id)) {
                   <span class="chip" data-testid="download-done"><mat-icon>download_done</mat-icon>{{ 'downloads.button.downloaded' | transloco }}</span>
                 } @else {
-                  <button class="btn btn-ghost" data-testid="download-cta" [disabled]="isDownloading(exam.id)" (click)="downloadForOffline(exam.id)">
-                    <mat-icon>download</mat-icon>{{ (isDownloading(exam.id) ? 'downloads.button.downloading' : 'downloads.button.download') | transloco }}
+                  @let percent = downloadPercent(exam.id);
+                  <button class="btn btn-ghost download-cta" data-testid="download-cta" [disabled]="percent !== null" (click)="downloadForOffline(exam.id)"
+                          [class.is-downloading]="percent !== null" [style.--download-progress.%]="percent ?? 0">
+                    <mat-icon>download</mat-icon>
+                    @if (percent !== null) {
+                      {{ 'downloads.button.downloadingPercent' | transloco: { percent } }}
+                      <span class="download-cta__bar" role="progressbar" data-testid="download-progress" aria-valuemin="0" aria-valuemax="100"
+                            [attr.aria-valuenow]="percent" [attr.aria-label]="'downloads.button.downloading' | transloco"></span>
+                    } @else {
+                      {{ 'downloads.button.download' | transloco }}
+                    }
                   </button>
                 }
               }

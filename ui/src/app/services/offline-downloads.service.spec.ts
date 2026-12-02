@@ -74,6 +74,20 @@ describe('OfflineDownloadsService (#1378)', () => {
     expect((await service.readPackage(41))?.session.testName).toBe('Kesirler 1');
   });
 
+  it('download_ReportsProgress_AndClearsItWhenDone', async () => {
+    const seen: number[] = [];
+    const watch = setInterval(() => {
+      const p = service.downloading().get(7);
+      if (p !== undefined && seen.at(-1) !== p) seen.push(p);
+    }, 0);
+    await download();
+    clearInterval(watch);
+
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((p, i) => p >= 0 && p <= 1 && (i === 0 || p >= seen[i - 1]))).toBe(true);
+    expect(service.downloading().has(7)).toBe(false);
+  });
+
   it('download_AlreadyDownloaded_ReturnsItWithoutARequest', async () => {
     await download();
     const again = await service.download(7);

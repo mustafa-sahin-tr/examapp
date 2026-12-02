@@ -169,6 +169,7 @@
       "label": "Main sections",
       "more": "More",
       "account": "Account",
+      "downloads": "Downloads",
       "search": "Search"
     }
   },
@@ -1375,6 +1376,37 @@
       "sections": "More",
       "account": "My account",
       "about": "About"
+    }
+  },
+  "downloads": {
+    "title": "Downloads",
+    "meta": "{{count}}/{{max}} · {{size}}",
+    "loading": "Loading…",
+    "emptyTitle": "Nothing downloaded yet",
+    "emptyText": "Tap \"Download\" on a test's page to solve it without internet.",
+    "browseTests": "Browse tests",
+    "questions": "{{count}} questions",
+    "state": {
+      "downloaded": "Downloaded",
+      "inProgress": "Not sent",
+      "synced": "Sent"
+    },
+    "remove": "Delete download {{name}}",
+    "removed": "Download deleted.",
+    "removeUnsynced": "It can't be deleted before your answers are sent.",
+    "removeFailed": "Couldn't delete it. Try again when you're online.",
+    "dismiss": "OK",
+    "note": "Deleting a download you never opened gives the use back.",
+    "button": {
+      "download": "Download",
+      "downloading": "Downloading…",
+      "downloaded": "Downloaded",
+      "done": "Downloaded. Open it from the Downloads tab.",
+      "limit": "You can keep up to {{max}} downloads. Delete one first.",
+      "notInProgress": "This test is finished; it can't be downloaded.",
+      "mockExam": "Mock exams can't be downloaded.",
+      "timedInProgress": "You already started this timed test; finish it online.",
+      "failed": "Couldn't download it. Check your connection and try again."
     }
   },
   "search": {

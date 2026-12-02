@@ -10,6 +10,9 @@ import { TABLET_LOGIN_PATH } from './platform-urls';
  */
 export const TABLET_ROUTE_PATHS: ReadonlySet<string> = new Set([
   'dashboard',
+  'downloads',
+  'account', // #1381: Account tab
+  'search', // #1381: search button in the tab bar
   'tests',
   'test/:testId',
   'testsolve/:testInstanceId',
@@ -44,6 +47,16 @@ export const TABLET_ROUTE_PATHS: ReadonlySet<string> = new Set([
   'privacy-policy',
   'terms',
 ]);
+
+/** Whether an app URL (`/my-target`, `/flashcards/3`) is a screen of the tablet app's router. */
+export function isTabletRoute(url: string): boolean {
+  const segments = url.split(/[?#]/)[0].replace(/^\/+/, '').split('/');
+  for (const path of TABLET_ROUTE_PATHS) {
+    const parts = path.split('/');
+    if (parts.length === segments.length && parts.every((p, i) => p.startsWith(':') || p === segments[i])) return true;
+  }
+  return false;
+}
 
 function keep(route: Route): Route | null {
   if (route.path === '' && route.children) {

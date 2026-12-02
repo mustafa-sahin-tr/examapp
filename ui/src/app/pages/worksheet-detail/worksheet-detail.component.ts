@@ -1,4 +1,7 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
+import { isTabletApp } from '../../platform/platform-urls';
+import { OfflineDownloadsService } from '../../services/offline-downloads.service';
+import { OFFLINE_MAX_DOWNLOADS } from '../../models/offline';
 import { usesTabletLayout } from '../../platform/tablet-ui';
 import {
   afterNextRender,
@@ -73,7 +76,7 @@ import { QuestionCanvasViewComponent } from '../../shared/components/question-ca
 import { QuestionNavigatorComponent } from '../../shared/components/question-navigator/question-navigator.component';
 import { StudyLinkSuggestionsComponent } from '../../shared/components/study-link-suggestions/study-link-suggestions.component';
 import { WorksheetAttempt, WorksheetDetail, WorksheetReminder } from '../../models/worksheet-detail';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { createStorageImageResolver } from '../../shared/utils/storage-image-refresh.util';
 import { StorageImageRetryDirective } from '../../shared/directives/storage-image-retry.directive';
 import { LocaleService } from '../../services/locale.service';
@@ -126,6 +129,7 @@ import {
     MatSelectModule,
     MatDatepickerModule,
     TranslocoDirective,
+    TranslocoPipe,
     StorageImageRetryDirective,
     ActivityTrackingTableComponent,
     ActivityReportComponent,
@@ -141,6 +145,9 @@ import {
 export class WorksheetDetailComponent implements OnInit {
   /** #1381: tablet app splits the student start view (summary + Start left, details right) at tablet widths. */
   readonly tabletSplit = usesTabletLayout();
+  /** Issue #1378: "Download" for offline solving — tablet app only (needs the app's file storage). */
+  readonly offlineEnabled = isTabletApp();
+  private readonly offlineDownloads = inject(OfflineDownloadsService);
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private authService = inject(AuthService);
@@ -535,6 +542,33 @@ export class WorksheetDetailComponent implements OnInit {
         }
       });
     }
+  }
+
+  /** Issue #1378: this worksheet is stored on the device. */
+  protected isDownloaded(id: number | null | undefined): boolean {
+    return id != null && this.offlineDownloads.items().some((item) => item.worksheetId === id);
+  }
+
+  protected isDownloading(id: number | null | undefined): boolean {
+    return id != null && this.offlineDownloads.downloading().has(id);
+  }
+
+  /** Issue #1378: starts the session for offline use and stores it (plan errors: the entitlement interceptor's dialog). */
+  protected async downloadForOffline(id: number | null | undefined): Promise<void> {
+    if (id == null) return;
+    const result = await this.offlineDownloads.download(id);
+    if (result.ok) {
+      this.snackBar.open(this.transloco.translate('downloads.button.done'), this.transloco.translate('downloads.dismiss'), { duration: 4000 });
+      this.reloadWorksheet();
+      return;
+    }
+    if (result.reason === 'plan') return;
+    const key = result.reason === 'unsynced' ? 'failed' : result.reason;
+    this.snackBar.open(
+      this.transloco.translate(`downloads.button.${key}`, { max: OFFLINE_MAX_DOWNLOADS }),
+      this.transloco.translate('downloads.dismiss'),
+      { duration: 4000 },
+    );
   }
 
   /** Detayı (completedResult) ve instance durumunu taşıyan worksheet'i yeniden yükler. */
@@ -1419,6 +1453,7 @@ export class WorksheetDetailComponent implements OnInit {
     topic.topicId ?? -1;
 
   ngOnInit() {
+    if (this.offlineEnabled) void this.offlineDownloads.load();
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((query) => {
       this.commentLink.set(this.parseCommentLink(query));
       const assign = query.get('assign');

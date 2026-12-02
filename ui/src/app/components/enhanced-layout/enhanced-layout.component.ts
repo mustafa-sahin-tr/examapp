@@ -17,6 +17,8 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { AuthService } from '../../services/auth.service';
 import { usesTabletLayout } from '../../platform/tablet-ui';
+import { isTabletApp } from '../../platform/platform-urls';
+import { isTabletRoute } from '../../platform/tablet-routes';
 import { AccountHubService } from '../../services/account-hub.service';
 import { AdminPendingService } from '../../services/admin-pending.service';
 import { SchoolAdminService } from '../../services/school-admin.service';
@@ -175,9 +177,16 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   readonly topTabItems = computed(() => this.visibleBottomNavItems());
   readonly moreMenuItems = computed(() => {
     const tabRoutes = new Set(this.topTabItems().map((item) => item.route));
-    return this.visibleMenuItems().filter((item) => item.type === 'menu' && !!item.route && !tabRoutes.has(item.route));
+    // In the tablet app only screens its router has (#1379): tutoring, messages etc. would fall to the dashboard.
+    const tablet = isTabletApp();
+    return this.visibleMenuItems().filter(
+      (item) => item.type === 'menu' && !!item.route && !tabRoutes.has(item.route) && (!tablet || isTabletRoute(item.route)),
+    );
   });
   readonly moreMenuActive = computed(() => this.moreMenuItems().some((item) => item.id === this.activeMenuItem()));
+  /** Issue #1378: Downloads tab — students in the tablet app only (offline solving needs the app's file storage). */
+  readonly showDownloadsTab = isTabletApp() && inject(AuthService).hasRealmRole('Student');
+  readonly downloadsTabActive = computed(() => this.currentUrl().split(/[?#]/)[0] === '/downloads');
   /** The Account tab (last tab) holds the rest of the menu: active on /account and on any page listed there. */
   readonly accountTabActive = computed(
     () => this.currentUrl().split(/[?#]/)[0] === '/account' || this.moreMenuActive()

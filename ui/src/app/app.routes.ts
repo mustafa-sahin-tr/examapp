@@ -191,6 +191,12 @@ export const routes: Routes = [
       // Issue #373: yalnız öğrenci verisiyle çalışır; öğretmen/admin boş sayfa + 500 görüyordu → /dashboard'a yönlendirilir.
       { path: 'student-profile', component: StudentProfileComponent, canActivate: [authGuard, studentGuard] },
       {
+        // #1378: the tablet app's Downloads tab (offline sessions on the device).
+        path: 'downloads',
+        canActivate: [authGuard, studentGuard],
+        loadComponent: () => import('./pages/downloads/downloads.component').then((m) => m.DownloadsComponent),
+      },
+      {
         // #1381: one search screen (tests + activities); the tablet tab bar's search button opens it.
         path: 'search',
         canActivate: [authGuard, studentGuard],

@@ -1,0 +1,139 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
+import { OfflineDownloadsService } from './offline-downloads.service';
+import { AuthService } from './auth.service';
+import { OFFLINE_STORE, OfflineStore, base64Size } from '../platform/offline-store';
+import { OFFLINE_MAX_DOWNLOADS, OfflineDownload, OfflinePackage } from '../models/offline';
+import { WorksheetKind } from '../models/activity';
+
+class MemoryStore implements OfflineStore {
+  readonly files = new Map<string, string>();
+  async readText(path: string) { return this.files.get(path) ?? null; }
+  async writeText(path: string, data: string) { this.files.set(path, data); }
+  async writeBase64(path: string, base64: string) { this.files.set(path, base64); return base64Size(base64); }
+  async remove(path: string) { for (const key of [...this.files.keys()]) if (key === path || key.startsWith(`${path}/`)) this.files.delete(key); }
+  async displayUrl(path: string) { return `mem:${path}`; }
+}
+
+const pkg = (instanceId = 41, worksheetId = 7): OfflinePackage => ({
+  formatVersion: 1,
+  instanceId,
+  worksheetId,
+  downloadedAt: '2026-12-02T10:00:00Z',
+  timeLimitSeconds: 600,
+  solveSettings: { choiceDisplay: 'Image', allowStudentSwitch: true },
+  session: { id: instanceId, worksheetId, testName: 'Kesirler 1', kind: WorksheetKind.Test, testInstanceQuestions: [{}, {}] },
+  images: [{ url: '/img/q/a.png?sig=1' }, { url: '/img/q/a.png?sig=2' }, { url: '/img/q/b.jpg?sig=3' }],
+});
+
+describe('OfflineDownloadsService (#1378)', () => {
+  let service: OfflineDownloadsService;
+  let http: HttpTestingController;
+  let store: MemoryStore;
+
+  /** Waits until the service's awaited steps (file writes, FileReader) have sent the expected request. */
+  const req = (match: Parameters<HttpTestingController['expectOne']>[0]) => vi.waitFor(() => http.expectOne(match));
+
+  beforeEach(() => {
+    store = new MemoryStore();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: OFFLINE_STORE, useValue: store },
+        { provide: AuthService, useValue: { user: signal({ id: 5 }), getUserIdFromLocalStorage: () => 5 } },
+      ],
+    });
+    service = TestBed.inject(OfflineDownloadsService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  async function download(p = pkg()) {
+    const done = service.download(p.worksheetId);
+    (await req({ method: 'POST', url: `/api/exam/offline/worksheets/${p.worksheetId}` })).flush(p);
+    (await req('/img/q/a.png?sig=1')).flush(new Blob(['png-bytes'], { type: 'image/png' }));
+    (await req('/img/q/b.jpg?sig=3')).flush(new Blob(['jpg'], { type: 'image/jpeg' }));
+    return done;
+  }
+
+  it('download_StoresPackageAndEachImageOnce_AndListsIt', async () => {
+    const result = await download();
+
+    expect(result.ok).toBe(true);
+    const item = service.items()[0];
+    expect(item).toEqual(expect.objectContaining({ instanceId: 41, worksheetId: 7, name: 'Kesirler 1', questionCount: 2, state: 'downloaded', timeLimitSeconds: 600 }));
+    expect(item.images).toEqual({ '/img/q/a.png': '0.png', '/img/q/b.jpg': '1.jpg' });
+    expect(item.sizeBytes).toBeGreaterThan(0);
+    expect(store.files.has('offline/u5/41/package.json')).toBe(true);
+    expect(store.files.has('offline/u5/41/img/0.png')).toBe(true);
+    expect(JSON.parse(store.files.get('offline/u5/index.json')!)).toHaveLength(1);
+    expect((await service.readPackage(41))?.session.testName).toBe('Kesirler 1');
+  });
+
+  it('download_AlreadyDownloaded_ReturnsItWithoutARequest', async () => {
+    await download();
+    const again = await service.download(7);
+    expect(again).toEqual({ ok: true, item: service.items()[0] });
+  });
+
+  it('download_Full_RefusesWithoutARequest', async () => {
+    const items: OfflineDownload[] = Array.from({ length: OFFLINE_MAX_DOWNLOADS }, (_, i) => ({
+      instanceId: 100 + i, worksheetId: 200 + i, name: 'x', kind: WorksheetKind.Test, subjectName: null, questionCount: 1,
+      timeLimitSeconds: null, sizeBytes: 1, downloadedAt: '', state: 'downloaded', images: {},
+    }));
+    store.files.set('offline/u5/index.json', JSON.stringify(items));
+
+    expect(await service.download(7)).toEqual({ ok: false, reason: 'limit' });
+  });
+
+  it('download_ServerRefusal_MapsTheErrorCode', async () => {
+    const done = service.download(7);
+    (await req('/api/exam/offline/worksheets/7')).flush({ errorCode: 'TimedSessionInProgress' }, { status: 409, statusText: 'Conflict' });
+    expect(await done).toEqual({ ok: false, reason: 'timedInProgress' });
+    expect(service.items()).toEqual([]);
+  });
+
+  it('download_ImageFails_RemovesHalfWrittenFiles', async () => {
+    const done = service.download(7);
+    (await req('/api/exam/offline/worksheets/7')).flush(pkg());
+    (await req('/img/q/a.png?sig=1')).flush(new Blob(['x']));
+    (await req('/img/q/b.jpg?sig=3')).flush(new Blob(['gone']), { status: 404, statusText: 'Not Found' });
+
+    expect(await done).toEqual({ ok: false, reason: 'failed' });
+    expect([...store.files.keys()].some((k) => k.startsWith('offline/u5/41'))).toBe(false);
+    expect(service.items()).toEqual([]);
+  });
+
+  it('remove_NeverOpened_CancelsOnTheServerAndDeletesFiles', async () => {
+    await download();
+    const done = service.remove(41);
+    (await req({ method: 'DELETE', url: '/api/exam/offline/sessions/41' })).flush(null, { status: 204, statusText: 'No Content' });
+
+    expect(await done).toEqual({ ok: true });
+    expect(service.items()).toEqual([]);
+    expect([...store.files.keys()].some((k) => k.startsWith('offline/u5/41'))).toBe(false);
+  });
+
+  it('remove_ServerUnreachable_KeepsTheDownload', async () => {
+    await download();
+    const done = service.remove(41);
+    (await req('/api/exam/offline/sessions/41')).error(new ProgressEvent('error'), { status: 0 });
+
+    expect(await done).toEqual({ ok: false, reason: 'failed' });
+    expect(service.items()).toHaveLength(1);
+  });
+
+  it('remove_UnsyncedAnswers_IsRefused', async () => {
+    await download();
+    const items = service.items().map((i) => ({ ...i, state: 'inProgress' as const }));
+    store.files.set('offline/u5/index.json', JSON.stringify(items));
+    // Force a reload of the list.
+    (service as unknown as { loadedFor: number | null }).loadedFor = null;
+
+    expect(await service.remove(41)).toEqual({ ok: false, reason: 'unsynced' });
+  });
+});

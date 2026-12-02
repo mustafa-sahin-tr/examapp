@@ -133,6 +133,12 @@
                   <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon><span>{{ t(item.labelKey) }}</span>
                 </a>
               }
+              @if (showDownloadsTab) {
+                <a class="top-tab" [class.is-active]="downloadsTabActive()" routerLink="/downloads"
+                  [attr.aria-current]="downloadsTabActive() ? 'page' : null" data-testid="top-tab-downloads">
+                  <mat-icon aria-hidden="true">download_for_offline</mat-icon><span>{{ t('topTabs.downloads') }}</span>
+                </a>
+              }
               <a class="top-tab" [class.is-active]="accountTabActive()" routerLink="/account"
                 [attr.aria-current]="accountTabActive() ? 'page' : null" data-testid="top-tab-account">
                 <span class="top-tab__avatar" aria-hidden="true">{{ userInitials() }}</span><span>{{ t('topTabs.account') }}</span>

@@ -1,0 +1,149 @@
+// Issue #1378: Downloads tab (tablet app).
+.dl {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 8px 0 32px;
+}
+
+.dl__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.dl__title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--mat-sys-on-surface);
+}
+
+.dl__meta {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.dl__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+    color: var(--mat-sys-primary);
+  }
+
+  p {
+    margin: 0;
+    max-width: 440px;
+  }
+}
+
+.dl__state-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--mat-sys-on-surface);
+}
+
+.dl__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--mat-sys-surface-container);
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.dl__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+
+  & + & {
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
+}
+
+.dl__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px 12px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dl__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.dl__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dl__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mat-sys-on-surface);
+}
+
+.dl__sub {
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.dl__chip {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+
+  &--inProgress {
+    background: var(--mat-sys-tertiary-container);
+    color: var(--mat-sys-on-tertiary-container);
+  }
+
+  &--synced {
+    background: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+.dl__note {
+  margin: 12px 4px 0;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}

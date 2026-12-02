@@ -173,7 +173,7 @@ import { UserThemeService } from '../../services/user-theme.service';
       }
 
       .current-theme-info {
-        background: #f5f5f5;
+        background: var(--mat-sys-surface-container-high);
         padding: 16px;
         border-radius: 8px;
         margin-bottom: 20px;
@@ -181,7 +181,7 @@ import { UserThemeService } from '../../services/user-theme.service';
 
       .current-theme-info h4 {
         margin-top: 0;
-        color: #333;
+        color: var(--mat-sys-on-surface);
       }
 
       .custom-badge {
@@ -195,14 +195,14 @@ import { UserThemeService } from '../../services/user-theme.service';
 
       .hint {
         font-size: 12px;
-        color: #666;
+        color: var(--mat-sys-on-surface-variant);
         margin-top: 8px;
         font-style: italic;
       }
 
       .divider {
         height: 1px;
-        background: #ddd;
+        background: var(--mat-sys-outline-variant);
         margin: 16px 0;
       }
 
@@ -256,7 +256,7 @@ import { UserThemeService } from '../../services/user-theme.service';
 
       .setting-description {
         font-size: 12px;
-        color: #666;
+        color: var(--mat-sys-on-surface-variant);
         margin-left: 32px;
       }
 

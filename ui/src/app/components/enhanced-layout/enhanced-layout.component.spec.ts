@@ -13,7 +13,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { BehaviorSubject, map, NEVER, of, Subject, throwError } from 'rxjs';
 
-import { EnhancedLayoutComponent } from './enhanced-layout.component';
+import { EnhancedLayoutComponent, usesTopTabsOnWeb } from './enhanced-layout.component';
 import { AuthService, UserProfile } from '../../services/auth.service';
 import { SignalRService } from '../../services/signalr.service';
 import { WorksheetAccessRequestService } from '../../services/worksheet-access-request.service';
@@ -1155,20 +1155,11 @@ describe('EnhancedLayoutComponent profile menu (issue #375, #846)', () => {
         return items.map((i) => i.querySelector('.mat-mdc-menu-item-text')?.textContent?.replace(/\s+/g, ' ').trim());
     }
 
-    it('student_SeesProfileBadgesNotificationsAndLogout (#846)', () => {
+    it('student_HasNoProfileMenu_TheAccountTabReplacesIt (web tab bar)', () => {
         setup(['Student']);
-        const navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-        const items = openProfileMenu();
-
-        expect(titles(items)).toEqual(['Profilim', 'Rozetlerim', 'Aboneliğim', 'Bildirimler', 'Ayarlar', 'Çıkış Yap']);
-        items[0].click();
-        expect(navigateSpy).toHaveBeenCalledWith(['/student-profile'], {});
-        items[1].click();
-        expect(navigateSpy).toHaveBeenCalledWith(['/badges'], {});
-        items[2].click();
-        expect(navigateSpy).toHaveBeenCalledWith(['/subscription'], {}); // #1029
-        items[4].click();
-        expect(navigateSpy).toHaveBeenCalledWith(['/student-settings'], {}); // #847
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('[data-testid="user-menu-trigger"]')).toBeNull();
+        expect(el.querySelector('[data-testid="top-tab-account"]')?.getAttribute('href')).toBe('/account');
     });
 
     for (const roles of [['Teacher'], ['Admin']]) {
@@ -1183,24 +1174,17 @@ describe('EnhancedLayoutComponent profile menu (issue #375, #846)', () => {
         });
     }
 
-    it('parent_DoesNotSeeSubscription (#1029)', () => {
-        setup(['Parent']);
-
-        expect(titles(openProfileMenu())).not.toContain('Aboneliğim');
-    });
-
     it('header_ShowsInitialsRoleGradeAndEmail_PreferencesInside (#846)', () => {
-        setup(['Student']);
+        setup(['Teacher']);
         const c = fixture.componentInstance;
         c.userName.set('Pilot Öğrenci');
         c.userEmail.set('student574@hedefokul.com');
-        c.userGradeName.set('5. Sınıf');
         fixture.detectChanges();
         openProfileMenu();
 
         const who = document.querySelector<HTMLElement>('[data-testid="user-menu-who"]')!;
         expect(who.querySelector('.um-who__avatar--initials')?.textContent?.trim()).toBe('PÖ');
-        expect(who.querySelector('[data-testid="user-menu-role"]')?.textContent?.trim()).toBe('Öğrenci · 5. Sınıf');
+        expect(who.querySelector('[data-testid="user-menu-role"]')?.textContent?.trim()).toContain('Öğretmen');
         expect(who.querySelector('.um-who__email')?.getAttribute('title')).toBe('student574@hedefokul.com');
         expect(document.querySelector('.user-menu-panel [data-testid="ump-theme"]')).not.toBeNull();
         expect(document.querySelector('.user-menu-panel [data-testid="ump-language"]')).not.toBeNull();
@@ -1476,13 +1460,11 @@ describe('EnhancedLayoutComponent role navigation (issue #719)', () => {
 describe('EnhancedLayoutComponent header (issue #720)', () => {
     afterEach(() => localStorage.removeItem('user'));
 
-    it('search_HasTestLabel_AndNoSampleSuggestions', () => {
+    it('search_StudentOnWebGetsTheSearchButtonOfTheTabBar', () => {
         const el = renderLayout(['Student'], false).nativeElement as HTMLElement;
-        const input = el.querySelector<HTMLInputElement>('[data-test="toolbar-search"] input');
 
-        expect(input?.placeholder).toBe('Test ara...');
-        input?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-        expect(el.querySelector('.ms-search-dropdown')).toBeNull();
+        expect(el.querySelector('[data-test="toolbar-search"]')).toBeNull();
+        expect(el.querySelector('[data-testid="toolbar-search-button"]')?.getAttribute('href')).toBe('/search');
     });
 
     it('search_TeacherPlaceholderSaysItSearchesTests_AdminOnlyHasNoSearch_issue918', () => {
@@ -1511,7 +1493,7 @@ describe('EnhancedLayoutComponent header (issue #720)', () => {
     });
 
     it('avatar_UsesUserImage_AndFallsBackOnError', () => {
-        const fixture = renderLayout(['Student'], false);
+        const fixture = renderLayout(['Teacher'], false);
         fixture.componentInstance.userAvatarUrl.set('https://example.test/a.png');
         fixture.detectChanges();
         const img = (fixture.nativeElement as HTMLElement).querySelector<HTMLImageElement>('.preview-image');
@@ -1533,7 +1515,7 @@ describe('EnhancedLayoutComponent narrow desktop sidenav (issue #1381)', () => {
         TestBed.configureTestingModule({
             imports: [EnhancedLayoutComponent, NoopAnimationsModule, translocoTestingModule()],
             providers: [
-                ...renderedLayoutProviders(['Student'], false),
+                ...renderedLayoutProviders(['Teacher'], false),
                 {
                     provide: BreakpointObserver,
                     useValue: {
@@ -1574,14 +1556,14 @@ describe('EnhancedLayoutComponent tablet top tabs (issue #1381)', () => {
         localStorage.removeItem('hedefokul.topTabs');
     });
 
-    function render(preview: boolean): ComponentFixture<EnhancedLayoutComponent> {
+    function render(preview: boolean, roles: string[] = ['Student']): ComponentFixture<EnhancedLayoutComponent> {
         if (preview) {
             localStorage.setItem('hedefokul.topTabs', '1');
         }
         TestBed.configureTestingModule({
             imports: [EnhancedLayoutComponent, NoopAnimationsModule, translocoTestingModule()],
             providers: [
-                ...renderedLayoutProviders(['Student'], false),
+                ...renderedLayoutProviders(roles, false),
                 { provide: BreakpointObserver, useValue: { observe: () => of({ matches: false, breakpoints: {} }) } },
             ],
         });
@@ -1609,10 +1591,25 @@ describe('EnhancedLayoutComponent tablet top tabs (issue #1381)', () => {
         expect(TestBed.inject(AccountHubService).rows().map((r) => r.id)).toEqual(moreIds);
     });
 
-    it('web_KeepsSidenav', () => {
+    it('web_StudentGetsTheSameTabBarAsTheTablet', () => {
         const fixture = render(false);
+        expect(fixture.componentInstance.topTabs()).toBe(true);
+        expect(fixture.nativeElement.querySelector('[data-testid="top-tabs"]')).not.toBeNull();
+    });
+
+    it('web_TeacherKeepsSidenav', () => {
+        const fixture = render(false, ['Teacher']);
         expect(fixture.componentInstance.topTabs()).toBe(false);
         expect(fixture.nativeElement.querySelector('[data-testid="top-tabs"]')).toBeNull();
+    });
+
+    it('usesTopTabsOnWeb_StudentsAndParents_NotWhenAlsoTeacherOrAdmin', () => {
+        const auth = (roles: string[]) => ({ hasRealmRole: (r: string) => roles.includes(r) });
+        expect(usesTopTabsOnWeb(auth(['Student']))).toBe(true);
+        expect(usesTopTabsOnWeb(auth(['Parent']))).toBe(true);
+        expect(usesTopTabsOnWeb(auth(['Student', 'Teacher']))).toBe(false);
+        expect(usesTopTabsOnWeb(auth(['Admin']))).toBe(false);
+        expect(usesTopTabsOnWeb(auth([]))).toBe(false);
     });
 });
 

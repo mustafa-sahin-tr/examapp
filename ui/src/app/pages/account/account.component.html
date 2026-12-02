@@ -44,17 +44,26 @@
         <mat-icon class="acc__chevron" aria-hidden="true">chevron_right</mat-icon>
       </a>
     }
-    <a class="acc__row" routerLink="/subscription" data-testid="account-row-subscription">
-      <mat-icon class="acc__icon" aria-hidden="true">workspace_premium</mat-icon>
-      <span class="acc__label">{{ t('layout.profile.mySubscription') }}</span>
-      <mat-icon class="acc__chevron" aria-hidden="true">chevron_right</mat-icon>
-    </a>
+    @if (!isParentOnly) {
+      <!-- #1029: parents have no plan of their own. -->
+      <a class="acc__row" routerLink="/subscription" data-testid="account-row-subscription">
+        <mat-icon class="acc__icon" aria-hidden="true">workspace_premium</mat-icon>
+        <span class="acc__label">{{ t('layout.profile.mySubscription') }}</span>
+        <mat-icon class="acc__chevron" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
     <a class="acc__row" routerLink="/notifications" data-testid="account-row-notifications">
       <mat-icon class="acc__icon" aria-hidden="true">notifications</mat-icon>
       <span class="acc__label">{{ t('layout.profile.notifications') }}</span>
       <mat-icon class="acc__chevron" aria-hidden="true">chevron_right</mat-icon>
     </a>
   </nav>
+
+  <!-- Theme and language: the profile menu's preferences (#846), here since the tab bar has no profile menu. -->
+  <h2 class="acc__group">{{ t('accountHub.groups.preferences') }}</h2>
+  <div class="acc__list acc__prefs" data-testid="account-preferences">
+    <app-user-menu-preferences />
+  </div>
 
   <h2 class="acc__group">{{ t('accountHub.groups.about') }}</h2>
   <div class="acc__list">

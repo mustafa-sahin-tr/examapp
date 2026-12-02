@@ -4,6 +4,9 @@
  */
 export const SUBJECT_COLORS: Readonly<Record<string, string>> = {
   Matematik: 'var(--ms-subject-blue)',
+  'Fen Bilimleri': 'var(--ms-subject-green)',
+  'Sosyal Bilgiler': 'var(--ms-subject-teal)',
+  'Din Kültürü': 'var(--ms-subject-amber)',
   Fizik: 'var(--ms-subject-red)',
   Kimya: 'var(--ms-subject-green)',
   Biyoloji: 'var(--ms-subject-amber)',

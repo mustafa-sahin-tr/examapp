@@ -52,9 +52,26 @@ export class WorksheetListViewCardComponent {
   private tr(key: string, params?: Record<string, unknown>): string {
     return this.transloco.translate<string>(`worksheet-list.${key}`, params) ?? '';
   }
-  /** Kapak görseli; yoksa boş — kart bilgi taşımayan desen yerine ders renginde ince bir şerit çizer (#834). */
+  /** Cover image; empty → placeholder art in the subject color (`coverIcon`, `coverSeed`). */
   get coverUrl(): string {
     return this.course.imageUrl ?? '';
+  }
+
+  /** Card redesign: icon on the placeholder cover (until topic cover images exist), from the subject name. */
+  get coverIcon(): string {
+    const name = (this.subjectName ?? '').toLocaleLowerCase('tr');
+    const icons: [string, string][] = [
+      ['matematik', 'calculate'], ['fen', 'science'], ['fizik', 'bolt'], ['kimya', 'science'], ['biyoloji', 'eco'],
+      ['türkçe', 'menu_book'], ['edebiyat', 'menu_book'], ['sosyal', 'public'], ['tarih', 'account_balance'],
+      ['coğrafya', 'public'], ['ingilizce', 'translate'], ['almanca', 'translate'], ['din', 'auto_stories'],
+    ];
+    return icons.find(([key]) => name.includes(key))?.[1] ?? (this.isActivity ? 'extension' : 'quiz');
+  }
+
+  /** Placeholder cover variety: same subject, different topic → different shape layout (0–3). */
+  get coverSeed(): number {
+    const c = this.course as { subTopicId?: number; topicId?: number; id?: number };
+    return Math.abs(c.subTopicId ?? c.topicId ?? c.id ?? 0) % 4;
   }
 
   /** #834: görselsiz kapağın rengi; ders adından (Planım ile aynı harita). */

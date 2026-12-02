@@ -34,13 +34,6 @@
   background-repeat: no-repeat;
   text-decoration: none;
 
-  // #834: görselsiz test — desen yerine ders renginde kısa şerit; etiketler şeridin içinde kalır.
-  &--plain {
-    aspect-ratio: auto;
-    min-height: 44px;
-    background-color: color-mix(in srgb, var(--wcard-subject, var(--ms-subject-default)) 70%, var(--ms-surface-medium));
-    border-bottom: 3px solid var(--wcard-subject, var(--ms-subject-default));
-  }
 }
 
 .wcard__tag {
@@ -331,4 +324,116 @@
   margin: 0;
   font-size: 13px;
   color: var(--ms-text-medium);
+}
+
+// ---------------------------------------------------------------------------
+// Cover always 16:9 (#834 band replaced): image when the test has one (later: topic cover images), else placeholder
+// art — subject color, subject icon, shapes placed by topic so same-subject cards differ.
+// ---------------------------------------------------------------------------
+.wcard {
+  position: relative;
+}
+
+.wcard__cover--art {
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--wcard-subject) 55%, white) 0%, transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--wcard-subject) 85%, black) 0%, var(--wcard-subject) 100%);
+}
+
+.wcard__art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    border-radius: 50%;
+    background: color-mix(in srgb, white 16%, transparent);
+  }
+  i:nth-child(1) { width: 46%; aspect-ratio: 1; right: -8%; bottom: -30%; }
+  i:nth-child(2) { width: 22%; aspect-ratio: 1; left: 8%; bottom: -10%; background: color-mix(in srgb, white 10%, transparent); }
+
+  mat-icon {
+    position: absolute;
+    right: 12%;
+    top: 50%;
+    width: 64px;
+    height: 64px;
+    font-size: 64px;
+    transform: translateY(-50%) rotate(-8deg);
+    color: color-mix(in srgb, white 88%, transparent);
+  }
+}
+
+.wcard__cover--art[data-seed='1'] .wcard__art {
+  i:nth-child(1) { right: auto; left: -12%; bottom: auto; top: -36%; }
+  mat-icon { right: 16%; transform: translateY(-46%) rotate(6deg); }
+}
+.wcard__cover--art[data-seed='2'] .wcard__art {
+  i:nth-child(1) { width: 70%; right: -30%; bottom: -60%; }
+  i:nth-child(2) { left: auto; right: 40%; top: -12%; bottom: auto; }
+}
+.wcard__cover--art[data-seed='3'] .wcard__art {
+  i:nth-child(1) { width: 34%; right: 30%; bottom: -18%; }
+  mat-icon { right: 8%; transform: translateY(-54%) rotate(-14deg); }
+}
+
+.wcard__corner {
+  position: absolute;
+  right: 8px;
+  bottom: 10px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, black 62%, transparent);
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.wcard__coverbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: color-mix(in srgb, black 35%, transparent);
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--ms-warning-border);
+  }
+}
+
+// Whole card opens the detail: the title link stretches over the card; menu and buttons sit above it.
+.wcard__stretch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.wcard__kebab,
+.wcard__actions,
+.wcard__cover {
+  position: relative;
+  z-index: 2;
+}
+
+// Grid card (#1378 follow-up, option A): a student taps the card — no action button; the cover carries the duration
+// and the progress bar, so the body drops them. The list row keeps its button and body progress.
+.wcard:not(.wcard--list) {
+  .wcard__actions--student,
+  .wcard__progress,
+  .wcard__meta-time {
+    display: none;
+  }
+}
+
+.wcard--list {
+  .wcard__corner,
+  .wcard__coverbar {
+    display: none;
+  }
 }

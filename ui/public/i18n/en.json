@@ -1378,7 +1378,8 @@
     "groups": {
       "sections": "More",
       "account": "My account",
-      "about": "About"
+      "about": "About",
+      "preferences": "Preferences"
     }
   },
   "downloads": {

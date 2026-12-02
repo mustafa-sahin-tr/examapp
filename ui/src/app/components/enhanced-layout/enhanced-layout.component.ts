@@ -172,8 +172,10 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
    * Issue #1381: the tablet app (tablet widths, ≥ 769px) uses a centered tab bar in the top bar instead of the
    * sidenav — like native iPad apps — so the page gets the full width in both orientations. Phones keep the bottom
    * bar. `localStorage['hedefokul.topTabs'] = '1'` previews it in a web browser.
+   * Students and parents get the same tab bar on the web too, so the app and the site look alike; teachers and admins
+   * keep the sidenav (their menu is long).
    */
-  private readonly topTabsEnabled = usesTabletLayout();
+  private readonly topTabsEnabled = usesTabletLayout() || usesTopTabsOnWeb(inject(AuthService));
   readonly topTabs = computed(() => this.topTabsEnabled && !this.isMobile());
   /** Tabs = the bottom bar's primary items; the rest of the menu goes under "More". */
   readonly topTabItems = computed(() => this.visibleBottomNavItems());
@@ -1104,4 +1106,10 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
   }
+}
+
+/** Web: the tablet tab bar for students and parents only (a teacher / admin role keeps the sidenav). */
+export function usesTopTabsOnWeb(auth: Pick<AuthService, 'hasRealmRole'>): boolean {
+  const learner = auth.hasRealmRole('Student') || auth.hasRealmRole('Parent');
+  return learner && !auth.hasRealmRole('Teacher') && !auth.hasRealmRole('Admin');
 }

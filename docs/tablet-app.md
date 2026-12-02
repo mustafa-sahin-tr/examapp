@@ -92,3 +92,26 @@ npm run tablet:android       # … and open Android Studio
   builds and signs the AAB with the shared Play upload key (`~/Unity/keystores`, keychain password) into
   `/Volumes/Mustafas HDD/Builds/examapp/tablet/android/`; upload with the Play Developer API (portfolio service account)
   to the `internal` track. Internal testers: the "internal tester" email list. Bump `versionCode` per upload.
+
+## Offline sessions (#1378)
+
+Slice 1 (backend, exam API, gateway `/api/exam/offline/*`, students only):
+
+- **`POST offline/worksheets/{worksheetId}`** runs the normal start flow (`TestSessionService.StartTestAsync`: access,
+  plan scope, plan use — same 403 / 429 responses as start-test), marks the session `IsOffline` and returns its
+  package. Downloading again returns the same session. Refused with 409 `{ errorCode }`: mock exam worksheets
+  (`MockExamNotOffline`), finished sessions (`NotInProgress`) and a timed session already answered online
+  (`TimedSessionInProgress`: its server timer keeps running).
+- **No server time limit offline.** The limit moves from `MaxDurationSeconds` (set to null, so `ExpireIfOverdue` and
+  the expiry sweep never close it) to `OfflineTimeLimitSeconds`, which the package gives to the device timer.
+- **`GET offline/sessions/{instanceId}/package`** — the package again: `session` (same shape as
+  `test-canvas-instance`), `solveSettings`, `timeLimitSeconds`, `images` and `formatVersion`. The answer key and solutions are
+  removed from every non-example question (`CorrectAnswerId`, `CorrectAnswer`, `PracticeCorrectAnswer`,
+  `InteractionSolution`, choice `IsCorrect`); they come after sync from the normal result endpoint.
+- **Images.** `images` lists the question (and v2), passage and choice images as signed `/img` URLs (valid 4 hours): the
+  app downloads them right after the package, never at solve time. Images inside activity plans: slice 6.
+- **`DELETE offline/sessions/{instanceId}`** soft-deletes a download with no answer (and no activity check) and
+  deletes its self-study plan use (`{practice|self-activity}:worksheet:{id}:{userId}`), so the student gets it back;
+  409 `AlreadyAnswered` otherwise. The conditional update shares the row with SaveAnswer, so a parallel answer wins.
+- Next slices: batch sync with a client sync id (2), download manager (3), offline solve (4), sync and cold start (5),
+  activities (6).

@@ -70,3 +70,16 @@ npm run tablet:android       # … and open Android Studio
   It has no emulator / system images: run on the real tablet (#1381).
 - Native projects (`ui/ios`, `ui/android`) are committed; build outputs are git-ignored. Release builds, signing
   and TestFlight / Play internal testing: #1382.
+
+## Store records and test builds (#1382)
+
+- **Apple:** App ID `com.mtafasahin.hedefokul` (ASC API), App Store Connect app **Hedef Okul** (id 6841796689, SKU
+  `hedefokul-tablet`, Turkish). TestFlight internal group **Sahip** (all builds). Signing: the portfolio's local
+  "Apple Distribution" certificate + the app's App Store profile "Hedef Okul App Store" (cloud signing is not allowed for
+  the API key). Upload: Release archive, then `xcodebuild -exportArchive` with `method app-store-connect`,
+  `destination upload`, manual signing and the profile; `ITSAppUsesNonExemptEncryption=false` in `Info.plist`.
+  Bump `CURRENT_PROJECT_VERSION` per upload. Archives go to `/Volumes/Mustafas HDD/Builds/examapp/tablet/ios/`.
+- **Google Play:** app **Hedef Okul** (app id 4975754075509513043, free, tr-TR). `ui/scripts/tablet-release-android.sh`
+  builds and signs the AAB with the shared Play upload key (`~/Unity/keystores`, keychain password) into
+  `/Volumes/Mustafas HDD/Builds/examapp/tablet/android/`; upload with the Play Developer API (portfolio service account)
+  to the `internal` track. Internal testers: the "internal tester" email list. Bump `versionCode` per upload.

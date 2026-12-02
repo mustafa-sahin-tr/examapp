@@ -165,6 +165,13 @@
                   <mat-icon>auto_awesome</mat-icon>{{ t('toolbar.assistant') }}
                 </button>
               }
+              @if (topTabs() && isStudentUser) {
+                <!-- #1381: the tab bar has no search box; this opens the search screen. -->
+                <a mat-icon-button routerLink="/search" class="toolbar-search-btn" data-testid="toolbar-search-button"
+                  [attr.aria-label]="t('topTabs.search')" [matTooltip]="t('topTabs.search')">
+                  <mat-icon>search</mat-icon>
+                </a>
+              }
               <ng-container *ngTemplateOutlet="notificationBell; context: { $implicit: 'toolbar-notifications' }" />
               <!-- #1381: in the tablet tab bar the Account tab replaces the profile button. -->
               @if (!topTabs()) {

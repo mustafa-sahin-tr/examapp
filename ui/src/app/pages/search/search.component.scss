@@ -1,0 +1,244 @@
+// Issue #1381: unified search (tablet app).
+.srch {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 8px 0 32px;
+}
+
+.srch__title {
+  margin: 8px 0 16px;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--mat-sys-on-surface);
+}
+
+.srch__box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 8px 0 16px;
+  border-radius: 14px;
+  background: var(--mat-sys-surface-container);
+  border: 1px solid var(--mat-sys-outline-variant);
+
+  &:focus-within {
+    border-color: var(--mat-sys-primary);
+  }
+}
+
+.srch__box-icon {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.srch__input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  // The global input style draws its own box; the surrounding .srch__box is the field here.
+  border: 0 !important;
+  outline: 0;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--mat-sys-on-surface);
+  font: inherit;
+  font-size: 17px;
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.srch__group {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.srch__recent-head,
+.srch__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  margin: 20px 4px 4px;
+}
+
+.srch__recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.srch__recent-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--mat-sys-on-surface);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+
+  mat-icon {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+}
+
+.srch__tabs {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0 8px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.srch__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--mat-sys-on-surface-variant);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &.is-active {
+    color: var(--mat-sys-on-surface);
+    border-bottom-color: var(--mat-sys-primary);
+  }
+}
+
+.srch__count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--mat-sys-surface-container-highest);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.srch__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.srch__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--mat-sys-on-surface);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: -2px;
+  }
+}
+
+.srch__thumb {
+  width: 72px;
+  height: 48px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--mat-sys-surface-container-high);
+
+  &--icon {
+    display: inline-grid;
+    place-items: center;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.srch__text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.srch__name {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.srch__meta {
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+
+  > span + span::before {
+    content: ' · ';
+  }
+}
+
+.srch__chevron {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.srch__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  > mat-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    margin-top: 16px;
+  }
+}
+
+.srch__state-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.srch__none,
+.srch__error {
+  padding: 24px 8px;
+  color: var(--mat-sys-on-surface-variant);
+}

@@ -82,6 +82,10 @@ npm run tablet:android       # … and open Android Studio
   subscription / notifications, app version and sign out. The Account tab is also active on those pages. The
   profile button and the global search box are hidden there. Phones keep the bottom bar. Preview it on the web with
   `localStorage['hedefokul.topTabs'] = '1'` and a reload.
+- **Search (`/search`, students).** The tab bar's search button opens one search screen: tests and activities
+  (`GET worksheets?search=&kind=`), All / Tests / Activities tabs with counts (All shows 5 rows per kind), one-column
+  rows, recent searches on the device (`localStorage['hedefokul.recentSearches']`, only searches that found
+  something). The query is in `?q=`.
 - **App version:** Settings → About shows the store version and build (`1.0 (2)`, `@capacitor/app`), the web shows
   the web version.
 - Simulator test without the login UI: run the app's PKCE login for a demo student from a script, then

@@ -73,3 +73,8 @@ export function emptyOfflineProgress(): OfflineProgress {
 }
 
 export const OFFLINE_MAX_DOWNLOADS = 20;
+
+/** Issue #1378: device route that solves a download — the activity player for activities, the test solver otherwise. */
+export function offlineSolveRoute(item: Pick<OfflineDownload, 'instanceId' | 'kind'>): (string | number)[] {
+  return [item.kind === WorksheetKind.Activity ? '/offline-activity' : '/offline', item.instanceId];
+}

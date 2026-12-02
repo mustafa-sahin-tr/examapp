@@ -1,7 +1,7 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { isTabletApp } from '../../platform/platform-urls';
 import { OfflineDownloadsService } from '../../services/offline-downloads.service';
-import { OFFLINE_MAX_DOWNLOADS } from '../../models/offline';
+import { OFFLINE_MAX_DOWNLOADS, offlineSolveRoute } from '../../models/offline';
 import { usesTabletLayout } from '../../platform/tablet-ui';
 import {
   afterNextRender,
@@ -525,7 +525,7 @@ export class WorksheetDetailComponent implements OnInit {
     // Issue #1378: a downloaded test is solved from the device (the server refuses online answers to it).
     const download = this.offlineEnabled && id ? this.offlineDownloads.find(id) : undefined;
     if (download) {
-      void this.router.navigate(['/offline', download.instanceId]);
+      void this.router.navigate(offlineSolveRoute(download));
       return;
     }
     if (id) {

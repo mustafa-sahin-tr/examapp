@@ -27,7 +27,7 @@ public class OfflineSessionsPostgresTests(IntegrationApiFactory factory) : Integ
 
     private sealed record Seed(int UserId, int StudentId, int WorksheetId, int QuestionId, int CorrectAnswerId, int WrongAnswerId, int GradeId);
 
-    private Task<Seed> SeedAsync(int? limit = Limit) => WithDbAsync(async db =>
+    private Task<Seed> SeedAsync(int? limit = Limit, WorksheetKind kind = WorksheetKind.Test) => WithDbAsync(async db =>
     {
         var userId = NewUserId();
         var grade = new Grade { Name = "5" };
@@ -35,7 +35,7 @@ public class OfflineSessionsPostgresTests(IntegrationApiFactory factory) : Integ
         await db.SaveChangesAsync();
 
         var question = new Question { Text = "1+1?", Point = 10, DifficultyLevel = 1, PracticeCorrectAnswer = "2" };
-        var worksheet = new Worksheet { Name = "Çevrimdışı", Description = "", GradeId = grade.Id, MaxDurationSeconds = limit ?? 0 };
+        var worksheet = new Worksheet { Name = "Çevrimdışı", Description = "", GradeId = grade.Id, MaxDurationSeconds = limit ?? 0, Kind = kind };
         var student = new Student { UserId = userId, StudentNumber = $"S{userId}", SchoolName = "Okul", GradeId = grade.Id };
         db.AddRange(question, worksheet, student);
         await db.SaveChangesAsync();
@@ -231,9 +231,10 @@ public class OfflineSessionsPostgresTests(IntegrationApiFactory factory) : Integ
 
     // ---------- slice 2: sync ----------
 
-    private async Task<(Seed Seed, HttpClient Client, OfflinePackageDto Package)> DownloadedAsync(int? limit = Limit)
+    private async Task<(Seed Seed, HttpClient Client, OfflinePackageDto Package)> DownloadedAsync(
+        int? limit = Limit, WorksheetKind kind = WorksheetKind.Test)
     {
-        var seed = await SeedAsync(limit);
+        var seed = await SeedAsync(limit, kind);
         var client = await StudentAsync(seed);
         var package = (await (await client.PostAsync($"/api/offline/worksheets/{seed.WorksheetId}", null))
             .Content.ReadFromJsonAsync<OfflinePackageDto>(Json))!;
@@ -308,6 +309,40 @@ public class OfflineSessionsPostgresTests(IntegrationApiFactory factory) : Integ
 
         // The result page works as for an online test.
         (await client.GetAsync($"/api/worksheet/test-canvas-instance-result/{package.InstanceId}")).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Sync_finishes_an_activity_that_was_never_checked_offline()
+    {
+        // An activity ends only after one check (#573); checking is not possible offline, so the sync checks it once.
+        var (seed, client, package) = await DownloadedAsync(limit: null, kind: WorksheetKind.Activity);
+
+        var response = await client.PostAsJsonAsync($"/api/offline/sessions/{package.InstanceId}/sync",
+            Sync(package, seed.CorrectAnswerId, finish: true));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadFromJsonAsync<OfflineSyncResultDto>(Json))!.Status.ShouldBe(WorksheetInstanceStatus.Completed);
+        var instance = await InstanceAsync(package.InstanceId);
+        instance.CheckCount.ShouldBe(1);
+        instance.FirstCheckCorrectCount.ShouldBe(1);
+        instance.FirstCheckTotalCount.ShouldBe(1);
+        var completedType = OutboxEventRegistry.NameFor<ActivityCompletedEvent>();
+        (await WithDbAsync(db => db.OutboxMessages.AsNoTracking().Where(m => m.Type == completedType).Select(m => m.Content).ToListAsync()))
+            .Count(c => JsonSerializer.Deserialize<ActivityCompletedEvent>(c)!.WorksheetInstanceId == package.InstanceId).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Online_activity_check_is_refused_for_an_offline_session()
+    {
+        var (seed, client, package) = await DownloadedAsync(limit: null, kind: WorksheetKind.Activity);
+
+        var response = await client.PostAsJsonAsync($"/api/test-instances/{package.InstanceId}/check", new ActivityCheckRequestDto
+        {
+            Answers = [new ActivityCheckAnswerDto { InstanceQuestionId = package.Session.TestInstanceQuestions[0].Id, SelectedAnswerId = seed.CorrectAnswerId }],
+        });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await InstanceAsync(package.InstanceId)).CheckCount.ShouldBe(0);
     }
 
     [Fact]

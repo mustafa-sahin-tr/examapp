@@ -46,6 +46,13 @@ public interface ITestSessionService
     /// </summary>
     Task<ActivityCheckResultDto> CheckActivityAsync(int instanceId, ActivityCheckRequestDto request, int userId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Issue #1378: one "check answers" of an offline activity at sync time, over the answers already saved (every item),
+    /// so a session finished on the device (no check possible offline) can be ended — the end rule needs one check (#573).
+    /// Same grading, lock and first-check summary as <see cref="CheckActivityAsync"/>; allowed only on offline sessions.
+    /// </summary>
+    Task<ActivityCheckResultDto> CheckOfflineActivityAsync(int instanceId, int userId, CancellationToken ct = default);
+
     /// <summary>issue #571: "doğru cevapları göster" — en az bir kontrolden sonra; aksi halde Conflict (409).</summary>
     Task<ActivitySolutionsResultDto> GetActivitySolutionsAsync(int instanceId, int userId, CancellationToken ct = default);
 

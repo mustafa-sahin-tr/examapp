@@ -1,3 +1,4 @@
+import { TestStatus } from '../models/test-instance';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
@@ -206,6 +207,12 @@ export class OfflineDownloadsService {
       try {
         const result = await firstValueFrom(this.http.post<OfflineSyncResponse>(`${API}/sessions/${instanceId}/sync`, body));
         rejected = result.rejectedAnswers?.length ?? 0;
+        if (body.finish && result.status === TestStatus.Started) {
+          // Answers saved but the server could not end it (e.g. an activity on a server without the sync check): not
+          // sent yet. A fresh sync id next time, since this one's stored response would only repeat the same result.
+          await this.updateProgress(instanceId, (p) => (p.syncId = null), { work: true });
+          return { ok: false, reason: 'failed' };
+        }
       } catch (error) {
         // 409 NotInProgress: the server already closed it (an earlier send whose answer got lost) — nothing left to send.
         if (!(error instanceof HttpErrorResponse && error.status === 409 && errorCode(error) === 'NotInProgress')) {

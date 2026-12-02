@@ -83,6 +83,12 @@ export class ActivityCheckPanelComponent {
    * verir) panel daraltılabilir; `collapsed` iken yalnız kompakt çubuk: özet + "Kontrol et" / "Boşları doldur" + genişlet oku.
    * Hata varsa daraltılmış hal uygulanmaz (uyarı görünür kalmalı).
    */
+  /**
+   * Issue #1378: solved offline (tablet app). Checking and solutions need the server, so the panel shows only an info
+   * note and "Finish" (open without a check); the feedback comes on the result page after the answers are sent.
+   */
+  readonly offline = input(false);
+
   readonly collapsible = input(false);
   readonly collapsed = input(false);
   readonly expand = output<void>();

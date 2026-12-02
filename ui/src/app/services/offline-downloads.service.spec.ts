@@ -160,6 +160,24 @@ describe('OfflineDownloadsService (#1378)', () => {
     }, { work: true });
   }
 
+  it('sync_ServerCouldNotEndIt_StaysUnsent_NextTryUsesANewSyncId', async () => {
+    await download();
+    await service.updateProgress(41, (p) => (p.finishedAt = '2026-12-02T12:00:00Z'), { work: true });
+
+    const first = service.sync(41);
+    const req1 = await req({ method: 'POST', url: '/api/exam/offline/sessions/41/sync' });
+    const firstId = req1.request.body.syncId;
+    req1.flush({ syncId: firstId, savedAnswers: 0, rejectedAnswers: [], drawingsSaved: false, status: 0 });
+    expect(await first).toEqual({ ok: false, reason: 'failed' });
+    expect(service.items()[0].state).toBe('inProgress');
+
+    const second = service.sync(41);
+    const req2 = await req({ method: 'POST', url: '/api/exam/offline/sessions/41/sync' });
+    expect(req2.request.body.syncId).not.toBe(firstId);
+    req2.flush({ syncId: req2.request.body.syncId, savedAnswers: 0, rejectedAnswers: [], drawingsSaved: false, status: 1 });
+    expect((await second).ok).toBe(true);
+  });
+
   it('sync_SendsTheFinishedSession_AndKeepsItAsSent', async () => {
     await finishedDownload();
     const done = service.sync(41);

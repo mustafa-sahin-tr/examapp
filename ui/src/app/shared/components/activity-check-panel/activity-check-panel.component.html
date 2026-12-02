@@ -9,7 +9,11 @@
       [attr.aria-label]="t('expand')" (click)="expand.emit()">
       <mat-icon>expand_less</mat-icon>
     </button>
-    @if (hasChecked() && rowCounts().empty > 0) {
+    @if (offline()) {
+      <button mat-flat-button type="button" class="acp__btn" data-testid="finish" [disabled]="busy()" (click)="finish.emit()">
+        <mat-icon>flag</mat-icon>{{ t(finishing() ? 'finishing' : 'finish') }}
+      </button>
+    } @else if (hasChecked() && rowCounts().empty > 0) {
       <button mat-flat-button type="button" class="acp__btn" data-testid="fill-blanks" [disabled]="busy()" (click)="fillBlanks.emit()">
         <mat-icon>edit_square</mat-icon>{{ t('fillBlanks') }}
       </button>
@@ -47,7 +51,14 @@
   @if (blankItems().length > 0 && !revealed()) {
     <div class="acp__box acp__box--warn" role="status" data-testid="blank-warning">
       <mat-icon aria-hidden="true">warning</mat-icon>
-      <span>{{ t(blankKind() === 'generic' ? 'blankWarningGeneric' : 'blankWarning', { count: blankItems().length, items: blankItems().join(', ') }) }}</span>
+      <span>{{ t((blankKind() === 'generic' ? 'blankWarningGeneric' : 'blankWarning') + (offline() ? 'Offline' : ''), { count: blankItems().length, items: blankItems().join(', ') }) }}</span>
+    </div>
+  }
+
+  @if (offline()) {
+    <div class="acp__box acp__box--info" role="status" data-testid="offline-info">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <span>{{ t('offlineInfo') }}</span>
     </div>
   }
 
@@ -139,7 +150,9 @@
   }
 
   <div class="acp__actions">
-    @if (!revealed()) {
+    @if (offline()) {
+      <!-- #1378: no check / solutions offline (server-side grading). -->
+    } @else if (!revealed()) {
       <button mat-flat-button type="button" class="acp__btn" data-testid="check" [disabled]="busy()" (click)="check.emit()">
         @if (checking()) {
           <mat-spinner diameter="18" aria-hidden="true"></mat-spinner>
@@ -174,11 +187,11 @@
     }
 
     <span class="acp__with-hint acp__finish">
-      <button mat-stroked-button type="button" class="acp__btn" data-testid="finish" [disabled]="!hasChecked() || busy()"
-        [attr.aria-describedby]="hasChecked() ? null : 'acp-finish-hint'" (click)="finish.emit()">
+      <button mat-stroked-button type="button" class="acp__btn" data-testid="finish" [disabled]="(!hasChecked() && !offline()) || busy()"
+        [attr.aria-describedby]="hasChecked() || offline() ? null : 'acp-finish-hint'" (click)="finish.emit()">
         <mat-icon>flag</mat-icon>{{ t(finishing() ? 'finishing' : 'finish') }}
       </button>
-      @if (!hasChecked()) {
+      @if (!hasChecked() && !offline()) {
         <small id="acp-finish-hint" class="acp__hint">{{ t('finishLockedHint') }}</small>
       }
     </span>

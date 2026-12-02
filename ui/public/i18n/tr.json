@@ -1232,6 +1232,10 @@
       "title": "Okul onayı bekleniyor",
       "body": "{{ school }} üyeliğiniz okulunuzun öğretmeni veya yönetici tarafından onaylanınca okul atamaları, okul liderlik tablosu ve okul içi mesajlaşma açılacak.",
       "bodyGeneric": "Okul üyeliğiniz okulunuzun öğretmeni veya yönetici tarafından onaylanınca okul atamaları, okul liderlik tablosu ve okul içi mesajlaşma açılacak."
+    },
+    "continue": {
+      "title": "Kaldığın yerden devam et",
+      "seeAll": "Tümünü gör"
     }
   },
   "myPrograms": {

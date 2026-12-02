@@ -50,6 +50,10 @@
       "studyNudgeHint": "3 gün soru çözmediğinde bir hatırlatma gelir; en çok haftada bir.",
       "loadError": "Bildirim ayarı yüklenemedi.",
       "saveError": "Kaydedilemedi, tekrar dene."
+    },
+    "about": {
+      "title": "Hakkında",
+      "version": "Uygulama sürümü"
     }
   }
 }

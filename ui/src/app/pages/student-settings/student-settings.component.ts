@@ -10,6 +10,7 @@ import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import { Grade } from '../../models/student';
 import { StudentProfile } from '../../models/student-profile';
 import { AuthService } from '../../services/auth.service';
+import { AppVersionService } from '../../platform/app-version.service';
 import { StudentService } from '../../services/student.service';
 import { SchoolSelectComponent } from '../../shared/components/school-select/school-select.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -47,6 +48,7 @@ export class StudentSettingsComponent implements OnInit {
   private readonly studentService = inject(StudentService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly appVersion = inject(AppVersionService).label;
 
   readonly student = signal<StudentProfile | null>(null);
   readonly grades = signal<Grade[]>([]);

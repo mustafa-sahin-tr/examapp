@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 
+import { WEB_APP_VERSION } from '../../platform/app-version.service';
 import { StudentSettingsComponent } from './student-settings.component';
 import { AuthService } from '../../services/auth.service';
 import { SchoolService } from '../../services/school.service';
@@ -83,6 +84,11 @@ describe('StudentSettingsComponent (#847)', () => {
         expect(studentService.requestSchool).toHaveBeenCalledWith(5);
         expect(q('settings-school-pending')?.textContent?.trim()).toBe('Kars Ortaokulu');
         expect(q('settings-school-choose')).toBeNull();
+    });
+
+    it('about_ShowsTheWebAppVersion (#1381)', () => {
+        setup();
+        expect(q('settings-app-version')?.textContent?.trim()).toBe(WEB_APP_VERSION);
     });
 
     it('verifiedSchool_IsReadOnly', () => {

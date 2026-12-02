@@ -62,6 +62,30 @@ $bp-narrow: 480px; // dar telefon: özet kartları sabit 2 sütun
   gap: 16px;
 }
 
+// #1381: "Continue" shelf — one horizontal row of compact cards, next card peeks on tablets.
+.continue-shelf__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.continue-shelf {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  > li {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+}
+
 // #835: "Atanmış testler" ile "Son 4 hafta" arasında bölüm boşluğu.
 .dashboard-section + .dashboard-section {
   margin-top: 20px;

@@ -50,6 +50,10 @@
       "studyNudgeHint": "After 3 days without a question you get one reminder, at most once a week.",
       "loadError": "Could not load the notification setting.",
       "saveError": "Could not save, try again."
+    },
+    "about": {
+      "title": "About",
+      "version": "App version"
     }
   }
 }

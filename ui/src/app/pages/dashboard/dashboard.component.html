@@ -52,6 +52,26 @@
 <app-coach-goals-card class="dashboard-coach-goals" />
 
 
+      <!-- Issue #1381: continue where you left off (started tests), above the assigned tests. -->
+      @if (continueTests().length > 0) {
+        <div class="dashboard-section" data-test="continue-shelf">
+          <div class="continue-shelf__head">
+            <app-section-header [title]="'dashboard.continue.title' | transloco"></app-section-header>
+            <button mat-button type="button" data-test="continue-see-all" (click)="openAllInProgress()">
+              {{ 'dashboard.continue.seeAll' | transloco }}<mat-icon iconPositionEnd>chevron_right</mat-icon>
+            </button>
+          </div>
+          <ul class="continue-shelf" role="list">
+            @for (test of continueTests(); track test.id) {
+              <li>
+                <app-compact-test-card [title]="test.name" [thumbUrl]="test.imageUrl" [progressPercent]="progressPercent(test)"
+                  (activated)="openTest(test)"></app-compact-test-card>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
       <!-- 2. Atanmış testler — kompakt kartlar -->
       <div class="dashboard-section">
         <app-section-header [title]="'dashboard.assignments.title' | transloco"></app-section-header>

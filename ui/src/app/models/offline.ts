@@ -58,6 +58,8 @@ export interface OfflineProgress {
   drawings: Record<number, SessionDrawingItem>;
   finishedAt: string | null;
   activeSeconds: number | null;
+  /** Slice 5: the id of the send in flight; kept until it succeeds so a retry is the same request to the server. */
+  syncId?: string | null;
 }
 
 export interface OfflineLocalAnswer {

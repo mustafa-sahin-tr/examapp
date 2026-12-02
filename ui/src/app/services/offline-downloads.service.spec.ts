@@ -136,4 +136,49 @@ describe('OfflineDownloadsService (#1378)', () => {
 
     expect(await service.remove(41)).toEqual({ ok: false, reason: 'unsynced' });
   });
+
+  async function finishedDownload() {
+    await download();
+    await service.updateProgress(41, (p) => {
+      p.answers[501] = { selectedAnswerId: 9, timeTaken: 12 };
+      p.finishedAt = '2026-12-02T12:00:00Z';
+      p.activeSeconds = 80;
+    }, { work: true });
+  }
+
+  it('sync_SendsTheFinishedSession_ThenDropsTheDownload', async () => {
+    await finishedDownload();
+    const done = service.sync(41);
+    const request = await req({ method: 'POST', url: '/api/exam/offline/sessions/41/sync' });
+    expect(request.request.body).toEqual(expect.objectContaining({
+      finish: true, activeSeconds: 80, answers: [{ instanceQuestionId: 501, selectedAnswerId: 9, answerPayload: null, timeTaken: 12 }],
+    }));
+    expect(request.request.body.syncId).toMatch(/^[0-9a-f-]{36}$/);
+    request.flush({ syncId: request.request.body.syncId, savedAnswers: 1, rejectedAnswers: [], drawingsSaved: false, status: 1 });
+
+    expect(await done).toEqual({ ok: true, worksheetId: 7, rejected: 0 });
+    expect(service.items()).toEqual([]);
+    expect([...store.files.keys()].some((k) => k.startsWith('offline/u5/41'))).toBe(false);
+  });
+
+  it('sync_NoNetwork_KeepsItAndRetriesWithTheSameSyncId', async () => {
+    await finishedDownload();
+    const first = service.sync(41);
+    const r1 = await req('/api/exam/offline/sessions/41/sync');
+    const id = r1.request.body.syncId;
+    r1.error(new ProgressEvent('error'), { status: 0 });
+    expect(await first).toEqual({ ok: false, reason: 'offline' });
+    expect(service.items()).toHaveLength(1);
+
+    const second = service.sync(41);
+    const r2 = await req('/api/exam/offline/sessions/41/sync');
+    expect(r2.request.body.syncId).toBe(id);
+    r2.flush({ errorCode: 'NotInProgress' }, { status: 409, statusText: 'Conflict' }); // already closed on the server
+    expect(await second).toEqual({ ok: true, worksheetId: 7, rejected: 0 });
+  });
+
+  it('sync_NotFinished_SendsNothing', async () => {
+    await download();
+    expect(await service.sync(41)).toEqual({ ok: false, reason: 'failed' });
+  });
 });

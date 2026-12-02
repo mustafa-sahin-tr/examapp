@@ -20,6 +20,9 @@ describe('DownloadsComponent (#1378)', () => {
     totalBytes: signal(0),
     load: vi.fn().mockResolvedValue(undefined),
     remove: vi.fn().mockResolvedValue({ ok: true }),
+    syncing: signal<ReadonlySet<number>>(new Set()),
+    syncFinished: vi.fn().mockResolvedValue({ sent: 0, waiting: 0 }),
+    sync: vi.fn(),
   };
   const snackBar = { open: vi.fn() };
 
@@ -74,6 +77,27 @@ describe('DownloadsComponent (#1378)', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     (fixture.nativeElement.querySelector('[data-testid="download-41"] .dl__open') as HTMLButtonElement).click();
     expect(navigate).toHaveBeenCalledWith(['/offline', 41]);
+  });
+
+  it('openFinished_SendsAndOpensTheResult', async () => {
+    service.sync.mockResolvedValue({ ok: true, worksheetId: 7, rejected: 0 });
+    const fixture = await render([item({ state: 'inProgress', finished: true })]);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await fixture.componentInstance.open(fixture.componentInstance.items()[0]);
+
+    expect(service.sync).toHaveBeenCalledWith(41);
+    expect(navigate).toHaveBeenCalledWith(['/test', 7]);
+  });
+
+  it('openFinished_Offline_SaysItWaits', async () => {
+    service.sync.mockResolvedValue({ ok: false, reason: 'offline' });
+    const fixture = await render([item({ state: 'inProgress', finished: true })]);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    snackBar.open.mockClear();
+    await fixture.componentInstance.open(fixture.componentInstance.items()[0]);
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(snackBar.open).toHaveBeenCalledTimes(1);
   });
 
   it('formatSize_UsesKbAndMb', () => {

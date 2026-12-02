@@ -1390,13 +1390,19 @@
       "downloaded": "İndirildi",
       "inProgress": "Gönderilmedi",
       "synced": "Gönderildi",
-      "finished": "Bitti, gönderilmedi"
+      "finished": "Bitti, gönderilmedi",
+      "sending": "Gönderiliyor…"
     },
     "remove": "{{name}} indirmesini sil",
     "removed": "İndirme silindi.",
     "removeUnsynced": "Cevapların gönderilmeden silinemez.",
     "removeFailed": "Silinemedi. İnternete bağlanınca tekrar dene.",
     "dismiss": "Tamam",
+    "sent": "{{count}} çevrimdışı test gönderildi.",
+    "sentOne": "Cevapların gönderildi.",
+    "sentWithRejected": "Gönderildi; {{count}} cevap kaydedilemedi.",
+    "waitingForNetwork": "Bu test bitti; internete bağlanınca cevapların gönderilecek.",
+    "sendFailed": "Gönderilemedi. Biraz sonra tekrar dene.",
     "finishedOffline": "Test bitti. İnternete bağlanınca cevapların gönderilecek.",
     "note": "Hiç açılmamış bir indirmeyi silersen hakkın geri gelir.",
     "button": {

@@ -43,7 +43,11 @@ describe('tabletRoutes (#1379)', () => {
 
   it('tabletRoutes_AddsLoginEntryAndDashboardFallbacks', () => {
     expect(tablet[0].path).toBe('tablet-login');
-    expect(tablet.find((r) => r.path === '')?.redirectTo).toBe('dashboard');
+    const root = tablet.find((r) => r.path === '')?.redirectTo as () => string;
+    expect(root()).toBe('dashboard');
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    expect(root()).toBe('downloads'); // #1378: opened offline
+    onLine.mockRestore();
     expect(tablet.at(-1)).toEqual({ path: '**', redirectTo: 'dashboard' });
   });
 

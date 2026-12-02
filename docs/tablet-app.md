@@ -184,6 +184,18 @@ Slice 5a (sending, `ui/`):
   finished row is tapped (online → the result page; offline → "sent when you are online").
 - The `syncId` is written to `progress.json` before the request and reused until a send succeeds, so a retry after a
   lost response gets the server's stored result. 409 `NotInProgress` (already closed on the server) counts as sent.
-- After a send the files and the row are removed; the result lives on the test page (Completed tab).
+- After a send the row stays as "Sent" (`synced`): it opens the result page and stays until the student deletes it (no server call).
 - Unfinished sessions are not sent yet (answers stay on the device until the student finishes).
-- Next: cold start without network and the logout warning with unsent work (5b), activities (6).
+
+### Slice 5b: offline start and sign-out
+
+- **Session survives no network.** `AuthService.refreshToken()` ends the session only when the refresh is refused
+  (`isRefreshRejected`: 400 / 401 / 403, or nothing to refresh with). No network (status 0), a timeout or a 5xx keeps
+  the access token and the stored refresh token, so an expired access token offline does not sign the student out;
+  the next request online refreshes again. Applies to the web too (a server hiccup no longer logs out).
+- **Offline start.** In the tablet router `/` redirects to Downloads when `navigator.onLine` is false (the dashboard
+  is all server data); online it stays the dashboard.
+- **Sign-out.** `AccountHubService.logout()` (Account page and menu) first sends finished tests when online. If
+  unsent work is left, or the device is offline (signing back in needs a network), a confirm dialog says so; the
+  unsent files stay on the device under that account and are sent at its next sign-in.
+- Next: activities offline (6).

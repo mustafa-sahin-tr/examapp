@@ -1403,6 +1403,13 @@
     "sentWithRejected": "Gönderildi; {{count}} cevap kaydedilemedi.",
     "waitingForNetwork": "Bu test bitti; internete bağlanınca cevapların gönderilecek.",
     "sendFailed": "Gönderilemedi. Biraz sonra tekrar dene.",
+    "logout": {
+      "title": "Çıkış yapılsın mı?",
+      "unsent": "{{count}} testin cevapları henüz gönderilmedi; bu cihazda kalır, aynı hesapla tekrar girince gönderilir.",
+      "offline": "İnternet yok; tekrar giriş yapmak için internet gerekir.",
+      "confirm": "Çıkış yap",
+      "cancel": "Vazgeç"
+    },
     "finishedOffline": "Test bitti. İnternete bağlanınca cevapların gönderilecek.",
     "note": "Hiç açılmamış bir indirmeyi silersen hakkın geri gelir.",
     "button": {

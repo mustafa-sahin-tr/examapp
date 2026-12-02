@@ -59,6 +59,10 @@ export function isTabletRoute(url: string): boolean {
   return false;
 }
 
+function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 function keep(route: Route): Route | null {
   if (route.path === '' && route.children) {
     // Layout shell (`path: ''` with children): keep it with only the allowed children.
@@ -73,8 +77,8 @@ function filterRoutes(routes: Routes): Routes {
 }
 
 /**
- * Tablet router config: the allowed student routes, the in-app login entry, and `/` + unknown paths to
- * the dashboard (its auth guard sends anonymous users to the login entry).
+ * Tablet router config: the allowed student routes, the in-app login entry, `/` to the dashboard (Downloads when
+ * offline, #1378) and unknown paths to the dashboard (its auth guard sends anonymous users to the login entry).
  */
 export function tabletRoutes(routes: Routes): Routes {
   return [
@@ -83,7 +87,8 @@ export function tabletRoutes(routes: Routes): Routes {
       loadComponent: () =>
         import('../pages/tablet-login/tablet-login.component').then((m) => m.TabletLoginComponent),
     },
-    { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    // #1378: opened without a network → Downloads (the dashboard is all server data); otherwise the dashboard.
+    { path: '', redirectTo: () => (isOffline() ? 'downloads' : 'dashboard'), pathMatch: 'full' },
     ...filterRoutes(routes),
     { path: '**', redirectTo: 'dashboard' },
   ];

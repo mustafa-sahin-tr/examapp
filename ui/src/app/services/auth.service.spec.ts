@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { Router, provideRouter } from '@angular/router';
-import { AuthService, UserProfile } from './auth.service';
+import { AuthService, UserProfile, isRefreshRejected } from './auth.service';
 import { Teacher } from '../models/teacher';
 import { teacherAccountSuspendedOf } from '../models/teacher-approval.model';
 import { ParentStatusStore } from './parent-status.store';
@@ -316,6 +316,29 @@ describe('AuthService (ui)', () => {
             req.error(new ProgressEvent('error'), { status: 401 });
         });
 
+        it('refreshToken_NoNetworkOrServerError_KeepsTheSession_issue1378', () => {
+            for (const status of [0, 503]) {
+                localStorage.setItem('auth_token', 'example.old.token');
+                let failed = false;
+                service.refreshToken().subscribe({ error: () => (failed = true) });
+                httpMock.expectOne('/api/auth/refresh-token').error(new ProgressEvent('error'), { status });
+
+                expect(failed).toBe(true);
+                expect(localStorage.getItem('auth_token')).toBe('example.old.token');
+            }
+        });
+
+        it('isRefreshRejected_OnlyRefusalsEndTheSession_issue1378', () => {
+            expect(isRefreshRejected({ status: 401 })).toBe(true);
+            expect(isRefreshRejected({ status: 400 })).toBe(true);
+            expect(isRefreshRejected(new Error('No stored refresh token'))).toBe(true);
+            expect(isRefreshRejected({ status: 0 })).toBe(false);
+            expect(isRefreshRejected({ status: 502 })).toBe(false);
+            const timeoutError = new Error('Timeout has occurred');
+            timeoutError.name = 'TimeoutError';
+            expect(isRefreshRejected(timeoutError)).toBe(false);
+        });
+
         it('refreshToken_TwoConcurrentCalls_OnlyMakesOneHttpRequest', async () => {
             let successCount = 0;
 
@@ -348,23 +371,17 @@ describe('AuthService (ui)', () => {
             requests[0].flush(payload);
         });
 
-        it('refreshToken_TimeoutAfter10Seconds_ThrowsErrorAndClearsStorage', async () => {
+        it('refreshToken_TimeoutAfter10Seconds_ThrowsAndKeepsTheSession', async () => {
+            // #1378: a hung refresh is a network problem, not a refusal: the session stays for the next attempt.
             localStorage.setItem('auth_token', 'example.old.token');
+            let failed = false;
+            service.refreshToken().subscribe({ next: () => expect.fail('should error'), error: () => (failed = true) });
 
-            service.refreshToken().subscribe({
-                next: () => expect.fail('should error'),
-                error: () => {
-                    expect(localStorage.getItem('auth_token')).toBeNull();
-                    expect(routerSpy).toHaveBeenCalled();
-                },
-            });
-
-            const req = httpMock.expectOne('/api/auth/refresh-token');
-
-            // Trigger timeout after 10 seconds
+            httpMock.expectOne('/api/auth/refresh-token');
             await vi.advanceTimersByTimeAsync(10000);
 
-            expect(localStorage.getItem('auth_token')).toBeNull();
+            expect(failed).toBe(true);
+            expect(localStorage.getItem('auth_token')).toBe('example.old.token');
         });
 
         it('refreshToken_AfterError_NewCallMakesNewRequest', async () => {

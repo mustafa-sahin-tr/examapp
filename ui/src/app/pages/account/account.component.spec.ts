@@ -32,7 +32,7 @@ describe('AccountComponent (issue #1381)', () => {
         expect(el.querySelector('[data-testid="account-row-profile"]')).not.toBeNull();
         expect(el.querySelector('[data-testid="account-version"]')?.textContent?.trim()).toBe(WEB_APP_VERSION);
 
-        const logout = vi.spyOn(hub, 'logout').mockImplementation(() => undefined);
+        const logout = vi.spyOn(hub, 'logout').mockResolvedValue(undefined);
         (el.querySelector('[data-testid="account-logout"]') as HTMLButtonElement).click();
         expect(logout).toHaveBeenCalled();
     });

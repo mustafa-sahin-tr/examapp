@@ -16,6 +16,7 @@ export const TABLET_ROUTE_PATHS: ReadonlySet<string> = new Set([
   'tests',
   'test/:testId',
   'testsolve/:testInstanceId',
+  'offline/:testInstanceId', // #1378: solve a download
   'activity/:testInstanceId',
   'student-profile',
   'student-settings',

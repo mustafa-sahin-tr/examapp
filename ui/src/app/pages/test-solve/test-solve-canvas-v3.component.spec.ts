@@ -1279,3 +1279,32 @@ describe('isTestCompletedRejection', () => {
         expect(isTimeExpiredRejection(null)).toBe(false);
     });
 });
+
+describe('TestSolveCanvasComponentv3 offline route (#1378 slice 4)', () => {
+    async function create(offline: boolean) {
+        TestBed.resetTestingModule();
+        await TestBed.configureTestingModule({
+            imports: [TestSolveCanvasComponentv3, translocoTesting],
+            providers: [
+                provideRouter([]),
+                { provide: ActivatedRoute, useValue: { paramMap: NEVER, snapshot: { data: offline ? { offline: true } : {} } } },
+                { provide: TestService, useValue: { getTestSolveSettings: () => of({ choiceDisplay: 'Separate', allowStudentSwitch: true }) } },
+            ],
+        }).compileComponents();
+        const fixture = TestBed.createComponent(TestSolveCanvasComponentv3);
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        return { fixture, navigate };
+    }
+
+    it('backToTests_GoesToDownloadsOffline_AndToTheListOnline', async () => {
+        const offline = await create(true);
+        offline.fixture.componentInstance.backToTests();
+        expect(offline.navigate).toHaveBeenCalledWith(['/downloads']);
+        offline.fixture.destroy();
+
+        const online = await create(false);
+        online.fixture.componentInstance.backToTests();
+        expect(online.navigate).toHaveBeenCalledWith(['/tests']);
+        online.fixture.destroy();
+    });
+});

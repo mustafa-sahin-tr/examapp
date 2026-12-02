@@ -520,6 +520,12 @@ export class WorksheetDetailComponent implements OnInit {
   public currentIndex = signal(0);
 
   StartTest(id: number | null) {
+    // Issue #1378: a downloaded test is solved from the device (the server refuses online answers to it).
+    const download = this.offlineEnabled && id ? this.offlineDownloads.find(id) : undefined;
+    if (download) {
+      void this.router.navigate(['/offline', download.instanceId]);
+      return;
+    }
     if (id) {
       this.testService
         .startTest(id)

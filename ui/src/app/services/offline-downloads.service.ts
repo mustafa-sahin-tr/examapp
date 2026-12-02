@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { OFFLINE_MAX_DOWNLOADS, OfflineDownload, OfflinePackage } from '../models/offline';
+import { OFFLINE_MAX_DOWNLOADS, OfflineDownload, OfflinePackage, OfflineProgress, emptyOfflineProgress } from '../models/offline';
 import { OFFLINE_STORE } from '../platform/offline-store';
 import { storageImageKey } from '../shared/utils/storage-image-url.util';
 import { AuthService } from './auth.service';
@@ -30,6 +30,7 @@ export class OfflineDownloadsService {
   private readonly itemsSignal = signal<OfflineDownload[]>([]);
   private readonly downloadingSignal = signal<ReadonlySet<number>>(new Set());
   private loadedFor: number | null = null;
+  private progressQueue: Promise<unknown> = Promise.resolve();
 
   readonly items = this.itemsSignal.asReadonly();
   /** Worksheet ids being downloaded right now. */
@@ -150,6 +151,55 @@ export class OfflineDownloadsService {
     if (userId === null) return null;
     const raw = await this.store.readText(`${this.itemPath(userId, instanceId)}/package.json`);
     return raw ? (JSON.parse(raw) as OfflinePackage) : null;
+  }
+
+  /** Slice 4: the local progress of a download (empty before the first offline open). */
+  async readProgress(instanceId: number): Promise<OfflineProgress> {
+    const userId = this.userId();
+    const raw = userId === null ? null : await this.store.readText(this.progressPath(userId, instanceId));
+    return raw ? { ...emptyOfflineProgress(), ...(JSON.parse(raw) as OfflineProgress) } : emptyOfflineProgress();
+  }
+
+  /**
+   * Slice 4: changes the local progress. Writes run one after another (answers, drawings and finish can overlap).
+   * `work: true` (an answer, a drawing, finishing) marks the download `inProgress`: it holds unsent work and cannot be
+   * deleted until sync. Opening alone (the start time) does not.
+   */
+  updateProgress(instanceId: number, change: (progress: OfflineProgress) => void, options: { work: boolean }): Promise<OfflineProgress> {
+    const run = this.progressQueue.then(async () => {
+      const userId = this.userId();
+      if (userId === null) throw new Error('No user');
+      const progress = await this.readProgress(instanceId);
+      change(progress);
+      await this.store.writeText(this.progressPath(userId, instanceId), JSON.stringify(progress));
+      if (options.work) await this.markWork(userId, instanceId, progress.finishedAt !== null);
+      return progress;
+    });
+    this.progressQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  /** Slice 4: device URLs of the stored images, by storage key (`/img/...` without signature). */
+  async localImageUrls(instanceId: number): Promise<Record<string, string>> {
+    const userId = this.userId();
+    const item = this.itemsSignal().find((i) => i.instanceId === instanceId);
+    if (userId === null || !item) return {};
+    const urls: Record<string, string> = {};
+    for (const [key, file] of Object.entries(item.images)) {
+      urls[key] = await this.store.displayUrl(`${this.itemPath(userId, instanceId)}/img/${file}`);
+    }
+    return urls;
+  }
+
+  private async markWork(userId: number, instanceId: number, finished: boolean): Promise<void> {
+    const items = this.itemsSignal();
+    const item = items.find((i) => i.instanceId === instanceId);
+    if (!item || (item.state === 'inProgress' && !!item.finished === finished)) return;
+    await this.save(userId, items.map((i) => (i.instanceId === instanceId ? { ...i, state: 'inProgress' as const, finished } : i)));
+  }
+
+  private progressPath(userId: number, instanceId: number): string {
+    return `${this.itemPath(userId, instanceId)}/progress.json`;
   }
 
   private async save(userId: number, items: OfflineDownload[]): Promise<void> {

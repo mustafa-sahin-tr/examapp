@@ -30,7 +30,7 @@
                 {{ t('questions', { count: item.questionCount }) }} · {{ size(item) }} · {{ item.downloadedAt | date: 'd MMM' }}
               </span>
             </span>
-            <span class="dl__chip dl__chip--{{ item.state }}">{{ t('state.' + item.state) }}</span>
+            <span class="dl__chip dl__chip--{{ item.state }}">{{ t(item.finished && item.state === 'inProgress' ? 'state.finished' : 'state.' + item.state) }}</span>
           </button>
           <button mat-icon-button type="button" class="dl__remove" [attr.data-testid]="'download-remove-' + item.instanceId"
             [disabled]="removing() !== null || item.state === 'inProgress'" [attr.aria-label]="t('remove', { name: item.name })"

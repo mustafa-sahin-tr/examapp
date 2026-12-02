@@ -1389,13 +1389,15 @@
     "state": {
       "downloaded": "Downloaded",
       "inProgress": "Not sent",
-      "synced": "Sent"
+      "synced": "Sent",
+      "finished": "Finished, not sent"
     },
     "remove": "Delete download {{name}}",
     "removed": "Download deleted.",
     "removeUnsynced": "It can't be deleted before your answers are sent.",
     "removeFailed": "Couldn't delete it. Try again when you're online.",
     "dismiss": "OK",
+    "finishedOffline": "Test finished. Your answers are sent when you are online.",
     "note": "Deleting a download you never opened gives the use back.",
     "button": {
       "download": "Download",

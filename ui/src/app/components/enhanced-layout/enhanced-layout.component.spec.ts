@@ -10,7 +10,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router, Routes } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { BehaviorSubject, NEVER, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, map, NEVER, of, Subject, throwError } from 'rxjs';
 
 import { EnhancedLayoutComponent } from './enhanced-layout.component';
 import { AuthService, UserProfile } from '../../services/auth.service';
@@ -1521,5 +1521,48 @@ describe('EnhancedLayoutComponent header (issue #720)', () => {
         // #846: fotoğraf yüklenemezse baş harfler.
         expect((fixture.nativeElement as HTMLElement).querySelector('.preview-image')).toBeNull();
         expect((fixture.nativeElement as HTMLElement).querySelector('.user-initials')).not.toBeNull();
+    });
+});
+
+/** Issue #1381: tablet portrait width collapses the sidenav to icons; growing past it expands it again. */
+describe('EnhancedLayoutComponent narrow desktop sidenav (issue #1381)', () => {
+    afterEach(() => localStorage.removeItem('user'));
+
+    function render(narrow: BehaviorSubject<boolean>, collapsedBefore = false): ComponentFixture<EnhancedLayoutComponent> {
+        TestBed.configureTestingModule({
+            imports: [EnhancedLayoutComponent, NoopAnimationsModule, translocoTestingModule()],
+            providers: [
+                ...renderedLayoutProviders(['Student'], false),
+                {
+                    provide: BreakpointObserver,
+                    useValue: {
+                        observe: (queries: string[]) =>
+                            queries[0].includes('min-width: 769px')
+                                ? narrow.pipe(map((matches) => ({ matches, breakpoints: {} })))
+                                : of({ matches: false, breakpoints: {} }),
+                    },
+                },
+            ],
+        });
+        TestBed.inject(SidenavService).setSidenavCollapsed(collapsedBefore);
+        const fixture = TestBed.createComponent(EnhancedLayoutComponent);
+        fixture.detectChanges();
+        return fixture;
+    }
+
+    it('narrowWidth_CollapsesSidenav_AndWideAgainExpandsIt', () => {
+        const narrow = new BehaviorSubject(true);
+        const fixture = render(narrow);
+        expect(fixture.componentInstance.isSidenavCollapsed()).toBe(true);
+        expect(fixture.componentInstance.sidenavContentOffsetPx()).toBe(72);
+
+        narrow.next(false);
+        expect(fixture.componentInstance.isSidenavCollapsed()).toBe(false);
+        expect(fixture.componentInstance.sidenavContentOffsetPx()).toBe(280);
+    });
+
+    it('wideAtStart_KeepsTheUsersChoice', () => {
+        const fixture = render(new BehaviorSubject(false), true);
+        expect(fixture.componentInstance.isSidenavCollapsed()).toBe(true);
     });
 });

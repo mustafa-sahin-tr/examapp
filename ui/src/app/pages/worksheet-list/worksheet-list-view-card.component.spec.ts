@@ -3,6 +3,9 @@ import { provideRouter } from '@angular/router';
 
 import { WorksheetListViewCardComponent } from './worksheet-list-view-card.component';
 import { ActivityLauncherService } from '../../services/activity-launcher.service';
+import { TestService } from '../../services/test.service';
+import { Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
 import { Test, WorksheetTeacherSharing } from '../../models/test-instance';
 import { AssignedWorksheet } from '../../models/assignment';
 
@@ -28,11 +31,13 @@ const translocoTesting = TranslocoTestingModule.forRoot({
 describe('WorksheetListViewCardComponent', () => {
     let component: WorksheetListViewCardComponent;
     const launcher = { open: vi.fn() };
+    const testService = { startTest: vi.fn() };
 
     beforeEach(() => {
         TestBed.configureTestingModule({
             imports: [WorksheetListViewCardComponent, translocoTesting],
-            providers: [provideRouter([]), { provide: ActivityLauncherService, useValue: launcher }],
+            providers: [provideRouter([]), { provide: ActivityLauncherService, useValue: launcher },
+                { provide: TestService, useValue: testService }],
         });
 
         component = TestBed.createComponent(WorksheetListViewCardComponent).componentInstance;
@@ -250,8 +255,8 @@ describe('WorksheetListViewCardComponent', () => {
             expect(el.querySelector('[data-testid="card-retaking"]')?.textContent?.trim()).toBe('Yeniden çözüyor');
             expect(el.textContent).not.toContain('Devam ediyor');
             expect(el.textContent).not.toContain('Öğretmenin atadı');
-            const primary = el.querySelector('.wcard__actions button') as HTMLButtonElement;
-            expect(primary.textContent?.trim()).toBe('Devam et');
+            const primary = el.querySelector('[data-testid="card-play"]') as HTMLButtonElement;
+            expect(primary.getAttribute('aria-label')).toContain('Devam et');
 
             primary.click();
             expect(launcher.open).toHaveBeenCalledWith(35);
@@ -270,7 +275,7 @@ describe('WorksheetListViewCardComponent', () => {
 
             expect(el.querySelector('[data-testid="card-retaking"]')?.textContent?.trim()).toBe('Yeniden çözüyor');
             expect(el.textContent).not.toContain('Devam ediyor');
-            (el.querySelector('.wcard__actions button') as HTMLButtonElement).click();
+            (el.querySelector('[data-testid="card-play"]') as HTMLButtonElement).click();
             expect(launcher.open).toHaveBeenCalledWith(37);
         });
 
@@ -340,6 +345,45 @@ describe('WorksheetListViewCardComponent', () => {
             const el = render({});
             const link = el.querySelector('.wcard__title a.wcard__stretch') as HTMLAnchorElement;
             expect(link.getAttribute('href')).toBe('/test/1');
+        });
+    });
+
+    describe('play button', () => {
+        function render(partial: Partial<Test>, teacher = false): HTMLElement {
+            const fixture = TestBed.createComponent(WorksheetListViewCardComponent);
+            fixture.componentInstance.course = { id: 9, name: 'W', questionCount: 8, ...partial } as Test;
+            fixture.componentInstance.isTeacher = teacher;
+            fixture.detectChanges();
+            return fixture.nativeElement as HTMLElement;
+        }
+
+        beforeEach(() => testService.startTest.mockReset());
+
+        it('notStartedTest_PlayStartsItAndOpensTheSolveScreen_NoBigButton', () => {
+            testService.startTest.mockReturnValue(of({ success: true, instanceId: 77 }));
+            const el = render({});
+            const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+            expect(el.querySelector('.wcard__btn')).toBeNull();
+            (el.querySelector('[data-testid="card-play"]') as HTMLButtonElement).click();
+
+            expect(testService.startTest).toHaveBeenCalledWith(9);
+            expect(navigate).toHaveBeenCalledWith(['/testsolve', 77], { state: { worksheetId: 9 } });
+        });
+
+        it('startFails_FallsBackToTheDetail', () => {
+            testService.startTest.mockReturnValue(throwError(() => new Error('x')));
+            const el = render({ instance: { status: 0 } as Test['instance'] });
+            const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+            (el.querySelector('[data-testid="card-play"]') as HTMLButtonElement).click();
+
+            expect(navigate).toHaveBeenCalledWith(['/test', 9]);
+        });
+
+        it('completedTest_OrTeacher_NoPlayButton', () => {
+            expect(render({ instance: { status: 1 } as Test['instance'] }).querySelector('[data-testid="card-play"]')).toBeNull();
+            expect(render({}, true).querySelector('[data-testid="card-play"]')).toBeNull();
         });
     });
 });

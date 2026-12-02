@@ -416,15 +416,50 @@
 }
 .wcard__kebab,
 .wcard__actions,
-.wcard__cover {
-  position: relative;
+.wcard__play {
   z-index: 2;
 }
+.wcard__kebab,
+.wcard__actions {
+  position: relative;
+}
 
-// Grid card (#1378 follow-up, option A): a student taps the card — no action button; the cover carries the duration
-// and the progress bar, so the body drops them. The list row keeps its button and body progress.
+// Play button (students): starts or continues the test right away; the rest of the card opens the detail.
+.wcard__play {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, white 92%, transparent);
+  color: var(--wcard-subject, var(--ms-subject-default));
+  box-shadow: 0 2px 8px color-mix(in srgb, black 30%, transparent);
+  cursor: pointer;
+  transition: transform 120ms ease;
+
+  mat-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 30px;
+  }
+
+  &:hover {
+    transform: scale(1.08);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--ms-action-background);
+    outline-offset: 2px;
+  }
+}
+
+// Grid card: the cover carries the duration and the progress bar, so the body drops them; the list row keeps its body
+// progress. Students have no action buttons (play button on the cover).
 .wcard:not(.wcard--list) {
-  .wcard__actions--student,
   .wcard__progress,
   .wcard__meta-time {
     display: none;
@@ -435,5 +470,17 @@
   .wcard__corner,
   .wcard__coverbar {
     display: none;
+  }
+}
+
+// List row: small thumbnail — the play button sits in its middle.
+.wcard--list .wcard__play {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+
+  &:hover {
+    transform: translate(-50%, -50%) scale(1.08);
   }
 }

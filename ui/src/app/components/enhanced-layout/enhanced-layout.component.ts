@@ -121,6 +121,8 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private static readonly MOBILE_LAYOUT_QUERY =
     '(max-width: 768px), ((max-height: 500px) and (orientation: landscape))';
+  /** Desktop layout but too narrow for the expanded sidenav (tablet portrait); see the observer in the constructor. */
+  private static readonly NARROW_DESKTOP_QUERY = '(min-width: 769px) and (max-width: 1023.98px)';
   /** `.enhanced-sidenav { width }` ile aynı tutulmalı (enhanced-layout.component.scss). */
   private static readonly SIDENAV_WIDTH_EXPANDED = 280;
   /** `.enhanced-sidenav.collapsed { width }` ile aynı tutulmalı (enhanced-layout.component.scss). */
@@ -802,6 +804,22 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
         if (!state.matches) {
           this.isMobileSidenavOpen.set(false);
         }
+      });
+
+    // Tablet portrait width (iPad 820–834px, #1381): the 280px sidenav left ~540px for the page, so cards and the
+    // header search overflowed. Collapse it to icons on entering this range; expand again when the window grows
+    // past it (rotation to landscape). The first emission only collapses, so a choice made on a wide screen stays.
+    let wasNarrow: boolean | null = null;
+    this.breakpointObserver
+      .observe([EnhancedLayoutComponent.NARROW_DESKTOP_QUERY])
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((state) => {
+        if (state.matches) {
+          this.sidenavService.setSidenavCollapsed(true);
+        } else if (wasNarrow) {
+          this.sidenavService.setSidenavCollapsed(false);
+        }
+        wasNarrow = state.matches;
       });
 
     var profile = localStorage.getItem('user_role');

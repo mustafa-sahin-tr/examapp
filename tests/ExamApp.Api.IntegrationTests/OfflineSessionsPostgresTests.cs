@@ -7,6 +7,8 @@ using ExamApp.Api.Models.Dtos;
 using ExamApp.Api.Models.Dtos.Offline;
 using ExamApp.Api.Services.Entitlements;
 using ExamApp.Api.Services.Worksheets;
+using ExamApp.Foundation.Contracts;
+using ExamApp.Foundation.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -194,12 +196,10 @@ public class OfflineSessionsPostgresTests(IntegrationApiFactory factory) : Integ
         var client = await StudentAsync(seed);
         var package = (await (await client.PostAsync($"/api/offline/worksheets/{seed.WorksheetId}", null))
             .Content.ReadFromJsonAsync<OfflinePackageDto>(Json))!;
-        (await client.PostAsJsonAsync("/api/worksheet/save-answer", new SaveAnswerDto
+        (await client.PostAsJsonAsync($"/api/offline/sessions/{package.InstanceId}/sync", new OfflineSyncRequestDto
         {
-            TestInstanceId = package.InstanceId,
-            TestQuestionId = package.Session.TestInstanceQuestions[0].Id,
-            SelectedAnswerId = seed.CorrectAnswerId,
-            TimeTaken = 3,
+            SyncId = Guid.NewGuid(),
+            Answers = [new OfflineAnswerDto { InstanceQuestionId = package.Session.TestInstanceQuestions[0].Id, SelectedAnswerId = seed.CorrectAnswerId, TimeTaken = 3 }],
         })).StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var response = await client.DeleteAsync($"/api/offline/sessions/{package.InstanceId}");
@@ -225,6 +225,145 @@ public class OfflineSessionsPostgresTests(IntegrationApiFactory factory) : Integ
         var online = (await (await otherClient.PostAsync($"/api/worksheet/start-test/{other.WorksheetId}", null))
             .Content.ReadFromJsonAsync<TestStartResultDto>(Json))!;
         var response = await otherClient.GetAsync($"/api/offline/sessions/{online.InstanceId}/package");
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await ErrorCodeAsync(response)).ShouldBe(OfflineErrorCodes.NotOffline);
+    }
+
+    // ---------- slice 2: sync ----------
+
+    private async Task<(Seed Seed, HttpClient Client, OfflinePackageDto Package)> DownloadedAsync(int? limit = Limit)
+    {
+        var seed = await SeedAsync(limit);
+        var client = await StudentAsync(seed);
+        var package = (await (await client.PostAsync($"/api/offline/worksheets/{seed.WorksheetId}", null))
+            .Content.ReadFromJsonAsync<OfflinePackageDto>(Json))!;
+        return (seed, client, package);
+    }
+
+    private Task<int> AnswerEventCountAsync(int instanceId) => WithDbAsync(async db =>
+    {
+        var type = OutboxEventRegistry.NameFor<AnswerSubmittedEvent>();
+        return (await db.OutboxMessages.AsNoTracking().Where(m => m.Type == type).Select(m => m.Content).ToListAsync())
+            .Select(c => JsonSerializer.Deserialize<AnswerSubmittedEvent>(c)!)
+            .Count(e => e.TestInstanceId == instanceId);
+    });
+
+    private static OfflineSyncRequestDto Sync(OfflinePackageDto package, int answerId, bool finish, Guid? syncId = null) => new()
+    {
+        SyncId = syncId ?? Guid.NewGuid(),
+        Answers = [new OfflineAnswerDto { InstanceQuestionId = package.Session.TestInstanceQuestions[0].Id, SelectedAnswerId = answerId, TimeTaken = 12 }],
+        Finish = finish,
+    };
+
+    [Fact]
+    public async Task Online_save_answer_is_refused_for_an_offline_session()
+    {
+        var (seed, client, package) = await DownloadedAsync();
+
+        var response = await client.PostAsJsonAsync("/api/worksheet/save-answer", new SaveAnswerDto
+        {
+            TestInstanceId = package.InstanceId, TestQuestionId = package.Session.TestInstanceQuestions[0].Id,
+            SelectedAnswerId = seed.CorrectAnswerId, TimeTaken = 3,
+        });
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await response.Content.ReadFromJsonAsync<TestSessionResultDto>(Json))!.ErrorCode.ShouldBe(TestSessionErrorCodes.OfflineSession);
+        (await WithDbAsync(db => db.TestInstanceQuestions.AsNoTracking().FirstAsync(q => q.WorksheetInstanceId == package.InstanceId)))
+            .SelectedAnswerId.ShouldBeNull();
+        (await AnswerEventCountAsync(package.InstanceId)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Sync_saves_answers_and_finishes_and_a_retry_writes_nothing_twice()
+    {
+        var (seed, client, package) = await DownloadedAsync();
+        var request = Sync(package, seed.CorrectAnswerId, finish: true);
+
+        var first = await client.PostAsJsonAsync($"/api/offline/sessions/{package.InstanceId}/sync", request);
+
+        first.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var result = (await first.Content.ReadFromJsonAsync<OfflineSyncResultDto>(Json))!;
+        result.SavedAnswers.ShouldBe(1);
+        result.RejectedAnswers.ShouldBeEmpty();
+        result.Status.ShouldBe(WorksheetInstanceStatus.Completed);
+        var tiq = await WithDbAsync(db => db.TestInstanceQuestions.AsNoTracking().FirstAsync(q => q.WorksheetInstanceId == package.InstanceId));
+        tiq.SelectedAnswerId.ShouldBe(seed.CorrectAnswerId);
+        tiq.IsCorrect.ShouldBeTrue();
+        tiq.TimeTaken.ShouldBe(12);
+        (await AnswerEventCountAsync(package.InstanceId)).ShouldBe(1);
+
+        // Same sync id again (lost response): same result, nothing written.
+        var retry = await client.PostAsJsonAsync($"/api/offline/sessions/{package.InstanceId}/sync", request);
+        retry.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var again = (await retry.Content.ReadFromJsonAsync<OfflineSyncResultDto>(Json))!;
+        again.SavedAnswers.ShouldBe(1);
+        again.Status.ShouldBe(WorksheetInstanceStatus.Completed);
+        (await AnswerEventCountAsync(package.InstanceId)).ShouldBe(1);
+        (await WithDbAsync(db => db.TestInstanceQuestions.AsNoTracking().FirstAsync(q => q.Id == tiq.Id))).AnswerRevision.ShouldBe(tiq.AnswerRevision);
+
+        // A new batch after the finish has nowhere to go.
+        var late = await client.PostAsJsonAsync($"/api/offline/sessions/{package.InstanceId}/sync", Sync(package, seed.WrongAnswerId, finish: false));
+        late.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await ErrorCodeAsync(late)).ShouldBe(OfflineErrorCodes.NotInProgress);
+
+        // The result page works as for an online test.
+        (await client.GetAsync($"/api/worksheet/test-canvas-instance-result/{package.InstanceId}")).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Parallel_syncs_with_the_same_id_write_the_answer_once()
+    {
+        var (seed, client, package) = await DownloadedAsync();
+        var request = Sync(package, seed.CorrectAnswerId, finish: false);
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 5)
+            .Select(_ => client.PostAsJsonAsync($"/api/offline/sessions/{package.InstanceId}/sync", request)));
+
+        responses.ShouldContain(r => r.StatusCode == HttpStatusCode.OK);
+        foreach (var r in responses.Where(r => r.StatusCode != HttpStatusCode.OK))
+        {
+            r.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+            (await ErrorCodeAsync(r)).ShouldBe(OfflineErrorCodes.SyncInProgress);
+        }
+        (await AnswerEventCountAsync(package.InstanceId)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Sync_rejects_duplicate_items_and_reports_unknown_ones()
+    {
+        var (seed, client, package) = await DownloadedAsync(limit: null);
+        var itemId = package.Session.TestInstanceQuestions[0].Id;
+
+        var duplicate = await client.PostAsJsonAsync($"/api/offline/sessions/{package.InstanceId}/sync", new OfflineSyncRequestDto
+        {
+            SyncId = Guid.NewGuid(),
+            Answers = [new OfflineAnswerDto { InstanceQuestionId = itemId, SelectedAnswerId = seed.CorrectAnswerId }, new OfflineAnswerDto { InstanceQuestionId = itemId, SelectedAnswerId = seed.WrongAnswerId }],
+        });
+        duplicate.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await ErrorCodeAsync(duplicate)).ShouldBe(OfflineErrorCodes.DuplicateItem);
+
+        var mixed = await client.PostAsJsonAsync($"/api/offline/sessions/{package.InstanceId}/sync", new OfflineSyncRequestDto
+        {
+            SyncId = Guid.NewGuid(),
+            Answers = [new OfflineAnswerDto { InstanceQuestionId = itemId, SelectedAnswerId = seed.WrongAnswerId }, new OfflineAnswerDto { InstanceQuestionId = int.MaxValue, SelectedAnswerId = seed.WrongAnswerId }],
+        });
+        mixed.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var result = (await mixed.Content.ReadFromJsonAsync<OfflineSyncResultDto>(Json))!;
+        result.SavedAnswers.ShouldBe(1);
+        result.RejectedAnswers.ShouldBe([new OfflineRejectedAnswerDto(int.MaxValue, OfflineErrorCodes.UnknownItem)]);
+        result.Status.ShouldBe(WorksheetInstanceStatus.Started);
+    }
+
+    [Fact]
+    public async Task Sync_of_an_online_session_is_refused()
+    {
+        var seed = await SeedAsync(limit: null);
+        var client = await StudentAsync(seed);
+        var start = (await (await client.PostAsync($"/api/worksheet/start-test/{seed.WorksheetId}", null))
+            .Content.ReadFromJsonAsync<TestStartResultDto>(Json))!;
+
+        var response = await client.PostAsJsonAsync($"/api/offline/sessions/{start.InstanceId}/sync", new OfflineSyncRequestDto { SyncId = Guid.NewGuid() });
+
         response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await ErrorCodeAsync(response)).ShouldBe(OfflineErrorCodes.NotOffline);
     }

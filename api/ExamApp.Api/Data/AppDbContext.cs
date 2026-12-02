@@ -253,6 +253,7 @@ public class AppDbContext : DbContext
     public DbSet<SubscriptionPlanChangeAudit> SubscriptionPlanChangeAudits { get; set; } // issue #1086
     public DbSet<SubscriptionPlanAssignmentAudit> SubscriptionPlanAssignmentAudits { get; set; } // issue #1030
     public DbSet<EntitlementUsage> EntitlementUsages { get; set; }
+    public DbSet<OfflineSync> OfflineSyncs { get; set; } // #1378
     public DbSet<SchoolLicense> SchoolLicenses { get; set; } // issue #1092
     public DbSet<SchoolSection> SchoolSections { get; set; } // issue #1279
     public DbSet<SchoolSectionMembership> SchoolSectionMemberships { get; set; } // issue #1279
@@ -1240,6 +1241,14 @@ public class AppDbContext : DbContext
             e.Property(d => d.Ink).HasColumnType("jsonb");
             e.Property(d => d.ScratchStrokes).HasColumnType("jsonb");
             e.Property(d => d.ScratchText).HasMaxLength(2000);
+        });
+
+        // Issue #1378: offline sync claims — one row per (session, client sync id).
+        modelBuilder.Entity<OfflineSync>(e =>
+        {
+            e.HasIndex(x => new { x.WorksheetInstanceId, x.SyncId }).IsUnique();
+            e.Property(x => x.Response).HasColumnType("jsonb");
+            e.HasOne<WorksheetInstance>().WithMany().HasForeignKey(x => x.WorksheetInstanceId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // issue #367 (security review): tekrar çözüm yok — öğrenci başına worksheet başına tek canlı instance. Tamamlanmış

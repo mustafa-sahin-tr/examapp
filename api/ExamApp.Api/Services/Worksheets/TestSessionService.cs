@@ -687,7 +687,14 @@ public class TestSessionService : ITestSessionService
             .OrderBy(tiq => tiq.Order)
             .ThenBy(tiq => tiq.Id);
 
-    public async Task<TestSessionResultDto> SaveAnswer(SaveAnswerDto dto, UserProfileDto user, CancellationToken ct = default)
+    public Task<TestSessionResultDto> SaveAnswer(SaveAnswerDto dto, UserProfileDto user, CancellationToken ct = default) =>
+        SaveAnswerCore(dto, user, offlineSync: false, ct);
+
+    /// <inheritdoc />
+    public Task<TestSessionResultDto> SaveOfflineAnswer(SaveAnswerDto dto, UserProfileDto user, CancellationToken ct = default) =>
+        SaveAnswerCore(dto, user, offlineSync: true, ct);
+
+    private async Task<TestSessionResultDto> SaveAnswerCore(SaveAnswerDto dto, UserProfileDto user, bool offlineSync, CancellationToken ct)
     {
         // issue #279 review (critical fix): exam API's AppDbContext is registered via Aspire's
         // AddNpgsqlDbContext, which enables Npgsql retry-on-failure by default (NpgsqlRetryingExecutionStrategy,
@@ -758,7 +765,7 @@ public class TestSessionService : ITestSessionService
             // issue #279 review: see the AnswerRevision comment below for why the transaction exists at all.
             await using var transaction = await _context.Database.BeginTransactionAsync(ct);
 
-            var rejected = await LockStartedInstanceAsync(testInstanceQuestion.WorksheetInstanceId, user.Id, transaction, ct);
+            var rejected = await LockStartedInstanceAsync(testInstanceQuestion.WorksheetInstanceId, user.Id, transaction, ct, offlineSync);
             if (rejected != null)
                 return rejected;
 
@@ -882,8 +889,11 @@ public class TestSessionService : ITestSessionService
     /// and applies the server-side time limit. null = still Started, the caller holds the row lock and may write; otherwise the
     /// transaction is already rolled back (not Started) or committed (Expired write) and the 409 result is returned.
     /// </summary>
+    /// Issue #1378: an offline session (downloaded to the tablet app) takes answers only through its sync
+    /// (<paramref name="offlineSync"/>): online writes would bypass the device timer. Checked in the same locked UPDATE.
     private async Task<TestSessionResultDto?> LockStartedInstanceAsync(
-        int instanceId, int actingUserId, Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction, CancellationToken ct)
+        int instanceId, int actingUserId, Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction, CancellationToken ct,
+        bool offlineSync = false)
     {
         // issue #367: the instance must still be Started — otherwise a student could finish the test, read the
         // correct answers (only exposed once Completed) and rewrite wrong answers into right ones, each rewrite
@@ -898,7 +908,8 @@ public class TestSessionService : ITestSessionService
         // A plain SELECT of Status here would not lock and could read Started just before EndTest commits.
         var stillInProgress = await _context.TestInstances
             .Where(ti => ti.Id == instanceId
-                && ti.Status == WorksheetInstanceStatus.Started)
+                && ti.Status == WorksheetInstanceStatus.Started
+                && (offlineSync || !ti.IsOffline))
             .ExecuteUpdateAsync(s => s.SetProperty(ti => ti.Status, ti => ti.Status), ct);
 
         if (stillInProgress == 0)
@@ -909,8 +920,10 @@ public class TestSessionService : ITestSessionService
             var finishedAs = await _context.TestInstances
                 .AsNoTracking()
                 .Where(ti => ti.Id == instanceId)
-                .Select(ti => new { ti.Status, ti.StartTime, ti.MaxDurationSeconds })
+                .Select(ti => new { ti.Status, ti.StartTime, ti.MaxDurationSeconds, ti.IsOffline })
                 .FirstOrDefaultAsync(ct);
+            if (finishedAs is { Status: WorksheetInstanceStatus.Started, IsOffline: true } && !offlineSync)
+                return OfflineSessionAnswer();
             return NotInProgressAnswer(timeExpired: finishedAs != null
                 && IsTimeUp(finishedAs.Status, finishedAs.StartTime, finishedAs.MaxDurationSeconds));
         }
@@ -980,6 +993,15 @@ public class TestSessionService : ITestSessionService
     };
 
     /// <param name="timeExpired">issue #396: oturum süre sınırıyla Expired — ayrı mesaj + <see cref="TestSessionRejectReasons.TimeExpired"/>.</param>
+    /// <summary>Issue #1378: 409 — the session is solved offline in the tablet app; answers come only through its sync.</summary>
+    private TestSessionResultDto OfflineSessionAnswer() => new()
+    {
+        Success = false,
+        Conflict = true,
+        ErrorCode = TestSessionErrorCodes.OfflineSession,
+        Message = _localizer["worksheets.session.answerRejectedOffline"]
+    };
+
     private TestSessionResultDto NotInProgressAnswer(bool timeExpired) => new()
     {
         Success = false,

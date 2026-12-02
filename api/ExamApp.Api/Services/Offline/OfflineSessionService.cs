@@ -1,14 +1,16 @@
 using ExamApp.Api.Data;
 using ExamApp.Api.Models.Dtos;
 using ExamApp.Api.Models.Dtos.Offline;
+using System.Text.Json;
 using ExamApp.Api.Services.Entitlements;
 using ExamApp.Api.Services.Worksheets;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace ExamApp.Api.Services.Offline;
 
-public enum OfflineOutcome { Ok, NotFound, Conflict }
+public enum OfflineOutcome { Ok, NotFound, Conflict, BadRequest }
 
 public sealed record OfflineResult(OfflineOutcome Outcome, OfflinePackageDto? Package = null, string? ErrorCode = null)
 {
@@ -16,6 +18,14 @@ public sealed record OfflineResult(OfflineOutcome Outcome, OfflinePackageDto? Pa
     public static readonly OfflineResult Done = new(OfflineOutcome.Ok);
     public static readonly OfflineResult Missing = new(OfflineOutcome.NotFound);
     public static OfflineResult Refused(string code) => new(OfflineOutcome.Conflict, ErrorCode: code);
+}
+
+public sealed record OfflineSyncResult(OfflineOutcome Outcome, OfflineSyncResultDto? Result = null, string? ErrorCode = null)
+{
+    public static OfflineSyncResult Done(OfflineSyncResultDto result) => new(OfflineOutcome.Ok, result);
+    public static readonly OfflineSyncResult Missing = new(OfflineOutcome.NotFound);
+    public static OfflineSyncResult Refused(string code) => new(OfflineOutcome.Conflict, ErrorCode: code);
+    public static OfflineSyncResult Invalid(string code) => new(OfflineOutcome.BadRequest, ErrorCode: code);
 }
 
 public interface IOfflineSessionService
@@ -31,6 +41,12 @@ public interface IOfflineSessionService
 
     /// <summary>Removes a downloaded session that has no answer yet and gives back the plan use it took.</summary>
     Task<OfflineResult> CancelAsync(int instanceId, int userId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Writes what the app collected offline: answers (same grading, lock and events as save-answer), drawings, then
+    /// finish. Idempotent per client sync id: a repeated id returns the first result and writes nothing.
+    /// </summary>
+    Task<OfflineSyncResult> SyncAsync(int instanceId, UserProfileDto user, OfflineSyncRequestDto request, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -40,9 +56,12 @@ public interface IOfflineSessionService
 public sealed class OfflineSessionService(
     AppDbContext context,
     ITestSessionService sessions,
+    ISessionDrawingService drawings,
     IOptions<TestSolveOptions> solveOptions,
     TimeProvider? clock = null) : IOfflineSessionService
 {
+    private static readonly JsonSerializerOptions ResponseJson = new(JsonSerializerDefaults.Web);
+
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
     public async Task<OfflineResult> DownloadAsync(int worksheetId, StudentProfileDto student, int userId, CancellationToken ct = default)
@@ -192,6 +211,122 @@ public sealed class OfflineSessionService(
         });
 
         return removed ? OfflineResult.Done : OfflineResult.Refused(OfflineErrorCodes.AlreadyAnswered);
+    }
+
+    public async Task<OfflineSyncResult> SyncAsync(int instanceId, UserProfileDto user, OfflineSyncRequestDto request, CancellationToken ct = default)
+    {
+        if (request.SyncId == Guid.Empty)
+            return OfflineSyncResult.Invalid(nameof(request.SyncId));
+        if (request.Answers.Select(a => a.InstanceQuestionId).Distinct().Count() != request.Answers.Count)
+            return OfflineSyncResult.Invalid(OfflineErrorCodes.DuplicateItem);
+
+        var row = await context.TestInstances.AsNoTracking()
+            .Where(ti => ti.Id == instanceId && ti.Student.UserId == user.Id)
+            .Select(ti => new { ti.IsOffline })
+            .FirstOrDefaultAsync(ct);
+        if (row is null)
+            return OfflineSyncResult.Missing;
+        if (!row.IsOffline)
+            return OfflineSyncResult.Refused(OfflineErrorCodes.NotOffline);
+
+        var claim = await ClaimAsync(instanceId, user.Id, request.SyncId, ct);
+        if (claim.Stored is { } stored)
+            return OfflineSyncResult.Done(stored);
+        if (claim.Id is not { } claimId)
+            return OfflineSyncResult.Refused(OfflineErrorCodes.SyncInProgress);
+
+        var status = await StatusAsync(instanceId, ct);
+        if (status != WorksheetInstanceStatus.Started)
+        {
+            // Finished by an earlier sync (or reset): nothing to write. The claim is dropped so the id stays reusable.
+            await context.OfflineSyncs.Where(x => x.Id == claimId).ExecuteDeleteAsync(ct);
+            return OfflineSyncResult.Refused(OfflineErrorCodes.NotInProgress);
+        }
+
+        var result = new OfflineSyncResultDto { SyncId = request.SyncId };
+        var closed = false;
+        foreach (var answer in request.Answers)
+        {
+            if (closed)
+            {
+                result.RejectedAnswers.Add(new(answer.InstanceQuestionId, OfflineErrorCodes.NotInProgress));
+                continue;
+            }
+
+            var saved = await sessions.SaveOfflineAnswer(new SaveAnswerDto
+            {
+                TestInstanceId = instanceId,
+                TestQuestionId = answer.InstanceQuestionId,
+                SelectedAnswerId = answer.SelectedAnswerId ?? 0,
+                AnswerPayload = answer.AnswerPayload,
+                TimeTaken = answer.TimeTaken,
+            }, user, ct);
+
+            if (saved.Success)
+                result.SavedAnswers++;
+            else if (saved.Conflict)
+            {
+                closed = true;
+                result.RejectedAnswers.Add(new(answer.InstanceQuestionId, OfflineErrorCodes.NotInProgress));
+            }
+            else
+                result.RejectedAnswers.Add(new(answer.InstanceQuestionId,
+                    saved.InvalidInput ? TestSessionErrorCodes.InvalidAnswerPayload : OfflineErrorCodes.UnknownItem));
+        }
+
+        if (request.Drawings is { Count: > 0 } items)
+            result.DrawingsSaved = await drawings.SaveAsync(instanceId, user.Id, new SaveSessionDrawingsDto { Items = items }, ct)
+                == SaveSessionDrawingsResult.Saved;
+
+        if (request.Finish && !closed)
+            await sessions.EndTest(instanceId, user.Id, new EndTestRequestDto { ActiveSeconds = request.ActiveSeconds }, user.KeycloakId, ct);
+
+        result.Status = await StatusAsync(instanceId, ct);
+
+        var now = _clock.GetUtcNow().UtcDateTime;
+        await context.OfflineSyncs.Where(x => x.Id == claimId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Response, JsonSerializer.Serialize(result, ResponseJson))
+                .SetProperty(x => x.CompletedAt, (DateTime?)now), ct);
+        return OfflineSyncResult.Done(result);
+    }
+
+    private Task<WorksheetInstanceStatus> StatusAsync(int instanceId, CancellationToken ct) =>
+        context.TestInstances.AsNoTracking().IgnoreQueryFilters()
+            .Where(ti => ti.Id == instanceId).Select(ti => ti.Status).FirstAsync(ct);
+
+    private sealed record Claim(long? Id, OfflineSyncResultDto? Stored);
+
+    /// <summary>
+    /// Takes the (session, sync id) row. Already processed → its stored response. Being processed by another request →
+    /// neither (caller answers 409 SyncInProgress). A claim left by a crashed request (no response after
+    /// <see cref="OfflineSyncLimits.StaleClaim"/>) is taken over.
+    /// </summary>
+    private async Task<Claim> ClaimAsync(int instanceId, int userId, Guid syncId, CancellationToken ct)
+    {
+        var now = _clock.GetUtcNow().UtcDateTime;
+        var entity = new OfflineSync { WorksheetInstanceId = instanceId, SyncId = syncId, UserId = userId, ClaimedAt = now };
+        context.OfflineSyncs.Add(entity);
+        try
+        {
+            await context.SaveChangesAsync(ct);
+            return new Claim(entity.Id, null);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            context.Entry(entity).State = EntityState.Detached;
+        }
+
+        var existing = await context.OfflineSyncs.AsNoTracking()
+            .FirstAsync(x => x.WorksheetInstanceId == instanceId && x.SyncId == syncId, ct);
+        if (existing.Response is { } response)
+            return new Claim(null, JsonSerializer.Deserialize<OfflineSyncResultDto>(response, ResponseJson));
+
+        var staleBefore = now - OfflineSyncLimits.StaleClaim;
+        var retaken = await context.OfflineSyncs
+            .Where(x => x.Id == existing.Id && x.Response == null && x.ClaimedAt < staleBefore)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ClaimedAt, now), ct);
+        return retaken == 1 ? new Claim(existing.Id, null) : new Claim(null, null);
     }
 
     /// <summary>

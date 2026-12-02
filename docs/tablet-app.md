@@ -130,5 +130,19 @@ Slice 1 (backend, exam API, gateway `/api/exam/offline/*`, students only):
 - **`DELETE offline/sessions/{instanceId}`** soft-deletes a download with no answer (and no activity check) and
   deletes its self-study plan use (`{practice|self-activity}:worksheet:{id}:{userId}`), so the student gets it back;
   409 `AlreadyAnswered` otherwise. The conditional update shares the row with SaveAnswer, so a parallel answer wins.
-- Next slices: batch sync with a client sync id (2), download manager (3), offline solve (4), sync and cold start (5),
-  activities (6).
+
+Slice 2 (sync):
+
+- **Only sync writes an offline session.** Online `save-answer` and the activity check answer 409 `OfflineSession`
+  (checked in the same locked UPDATE as the Started check), so a timed test taken offline cannot be finished on the
+  web without its limit. `end-test` and drawings stay open.
+- **`POST offline/sessions/{instanceId}/sync`** `{ syncId, answers: [{ instanceQuestionId, selectedAnswerId,
+  answerPayload, timeTaken }], drawings, finish, activeSeconds }`: each answer goes through the normal save path
+  (grading, row lock, `AnswerSubmittedEvent`), then drawings, then `end-test` when `finish`. Response: saved count,
+  rejected answers (`UnknownItem`, `InvalidAnswerPayload`, `NotInProgress`) and the session status.
+- **Idempotent per `syncId`.** The `OfflineSyncs` row (unique (session, sync id)) is claimed before anything is written
+  and keeps the response: a retry returns it and writes nothing; a parallel request with the same id gets 409
+  `SyncInProgress`; a claim left without a response for 2 minutes (crashed request) is taken over. A new id after the
+  session is finished: 409 `NotInProgress` (the app then reads the result). Duplicate item in one batch: 400.
+- The device timer is not checked on the server (client time is not trusted either way).
+- Next slices: download manager (3), offline solve (4), sync and cold start (5), activities (6).

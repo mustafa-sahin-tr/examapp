@@ -2,7 +2,7 @@
   <mat-sidenav-container class="layout-container" [hasBackdrop]="isMobile()">
     <!-- Enhanced Sidebar (sınav çözme ekranında masaüstü/mobil fark etmeksizin kapalı: tam odak) -->
     <mat-sidenav [mode]="isMobile() ? 'over' : 'side'"
-      [opened]="isExamRoute() ? false : (isMobile() ? isMobileSidenavOpen() : true)"
+      [opened]="isExamRoute() || topTabs() ? false : (isMobile() ? isMobileSidenavOpen() : true)"
       [fixedInViewport]="isMobile()" class="enhanced-sidenav" [class.collapsed]="isSidenavCollapsed()">
       <!-- Sidebar Header -->
       <div class="sidebar-header">
@@ -103,7 +103,7 @@
 
     <!-- Main Content Area -->
     <!-- margin-left tek kaynaktan (sidenavContentOffsetPx) gelir; SCSS'te durum bazlı override yoktur -->
-    <mat-sidenav-content class="main-content-wrapper" [class.no-bottom-nav]="isExamRoute()"
+    <mat-sidenav-content class="main-content-wrapper" [class.no-bottom-nav]="isExamRoute()" [class.with-top-tabs]="topTabs()"
       [style.margin-left.px]="sidenavContentOffsetPx()">
       @if (isMobile() && !isFullScreen() && !isExamRoute()) {
         <mat-toolbar color="primary" class="mobile-toolbar">
@@ -123,9 +123,38 @@
 
       <!-- #846: kenar çubuğu daraltılınca üst çubuk (arama, zil, kullanıcı) kaybolmaz. -->
       @if (!isMobile() && !isFullScreen() && !isQuestionCanvasRoute()) {
-        <mat-toolbar color="primary">
+        <mat-toolbar color="primary" [class.has-top-tabs]="topTabs()">
+          @if (topTabs()) {
+            <!-- Issue #1381: tablet app tab bar (replaces the sidenav). -->
+            <nav class="top-tabs" data-testid="top-tabs" [attr.aria-label]="t('topTabs.label')">
+              @for (item of topTabItems(); track item.id) {
+                <a class="top-tab" [class.is-active]="item.id === activeMenuItem()" [routerLink]="item.route"
+                  [attr.aria-current]="item.id === activeMenuItem() ? 'page' : null" [attr.data-testid]="'top-tab-' + item.id">
+                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon><span>{{ t(item.labelKey) }}</span>
+                </a>
+              }
+              @if (moreMenuItems().length) {
+                <button type="button" class="top-tab" [class.is-active]="moreMenuActive()" [matMenuTriggerFor]="moreMenu"
+                  data-testid="top-tab-more">
+                  <mat-icon aria-hidden="true">menu</mat-icon><span>{{ t('topTabs.more') }}</span>
+                </button>
+              }
+            </nav>
+            <mat-menu #moreMenu="matMenu" class="ms-menu-panel">
+              @for (item of moreMenuItems(); track item.id) {
+                <button mat-menu-item [class.is-active]="item.id === activeMenuItem()" (click)="navigateTo(item.route)"
+                  [attr.data-testid]="'more-' + item.id">
+                  <mat-icon>{{ item.icon }}</mat-icon>
+                  <span>{{ t(item.labelKey) }}</span>
+                  @if (menuBadgeCount(item.id) > 0) {
+                    <span class="um-count">{{ menuBadgeCount(item.id) > 99 ? '99+' : menuBadgeCount(item.id) }}</span>
+                  }
+                </button>
+              }
+            </mat-menu>
+          }
           <div class="section-nav">
-            @if (showGlobalSearch) {
+            @if (showGlobalSearch && !topTabs()) {
               <div class="search-box" data-test="toolbar-search">
                 <mat-icon class="search-icon">search</mat-icon>
                 <input matInput [formControl]="globalSearchControl" (keyup.enter)="onGlobalSearch()"

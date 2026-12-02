@@ -164,6 +164,10 @@
       "dark": "Dark",
       "light": "Light",
       "language": "Language"
+    },
+    "topTabs": {
+      "label": "Main sections",
+      "more": "More"
     }
   },
   "shared": {

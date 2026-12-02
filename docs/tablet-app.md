@@ -74,6 +74,13 @@ npm run tablet:android       # … and open Android Studio
   and `@capacitor/status-bar` with `overlaysWebView: false`, so the WebView starts below the bar;
   `TabletStatusBarService` colors the bar after the app theme (`--ms-surface`, light text on dark). Android was
   not affected.
+- **Navigation: top tab bar instead of the sidenav (#1381).** In the tablet app at tablet widths (≥ 769px) the
+  sidenav is hidden and the top bar shows centered tabs — the bottom bar's primary items (student: Home, Tests,
+  Practice, My Plan) plus **More** with the rest of the menu (My Target, Private Lessons, Messages, Badges,
+  Settings). The global search box is hidden there. Phones keep the bottom bar. Preview it on the web with
+  `localStorage['hedefokul.topTabs'] = '1'` and a reload.
+- **App version:** Settings → About shows the store version and build (`1.0 (2)`, `@capacitor/app`), the web shows
+  the web version.
 - Simulator test without the login UI: run the app's PKCE login for a demo student from a script, then
   `xcrun simctl spawn <sim> defaults write com.mtafasahin.hedefokul CapacitorStorage.hedefokul.refresh_token <token>`
   and launch; the app restores the session from that token.

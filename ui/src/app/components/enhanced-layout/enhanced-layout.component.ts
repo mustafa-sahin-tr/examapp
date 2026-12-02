@@ -163,6 +163,20 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   });
   isMobile = signal(false);
   isMobileSidenavOpen = signal(false);
+  /**
+   * Issue #1381: the tablet app (tablet widths, ≥ 769px) uses a centered tab bar in the top bar instead of the
+   * sidenav — like native iPad apps — so the page gets the full width in both orientations. Phones keep the bottom
+   * bar. `localStorage['hedefokul.topTabs'] = '1'` previews it in a web browser.
+   */
+  private readonly topTabsEnabled = isTabletApp() || readTopTabsPreview();
+  readonly topTabs = computed(() => this.topTabsEnabled && !this.isMobile());
+  /** Tabs = the bottom bar's primary items; the rest of the menu goes under "More". */
+  readonly topTabItems = computed(() => this.visibleBottomNavItems());
+  readonly moreMenuItems = computed(() => {
+    const tabRoutes = new Set(this.topTabItems().map((item) => item.route));
+    return this.visibleMenuItems().filter((item) => item.type === 'menu' && !!item.route && !tabRoutes.has(item.route));
+  });
+  readonly moreMenuActive = computed(() => this.moreMenuItems().some((item) => item.id === this.activeMenuItem()));
   isSidenavCollapsed = computed(() => !this.isMobile() && this.sidenavService.isSidenavCollapsed());
   isFullScreen = computed(() => this.sidenavService.isFullScreen());
   /** Issue #507: uygulama içi asistan; test çözme / etkinlik / tam ekranda gizli. */
@@ -181,7 +195,7 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
    * Değerler `.enhanced-sidenav` (280px) ve `.enhanced-sidenav.collapsed` (72px) ile birebir aynıdır.
    */
   readonly sidenavContentOffsetPx = computed(() => {
-    if (this.isMobile() || this.isExamRoute()) {
+    if (this.isMobile() || this.isExamRoute() || this.topTabs()) {
       return 0;
     }
     return this.isSidenavCollapsed()
@@ -1036,5 +1050,14 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+}
+
+/** Web preview switch for the tablet tab bar (#1381); storage may be blocked. */
+function readTopTabsPreview(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem('hedefokul.topTabs') === '1';
+  } catch {
+    return false;
   }
 }

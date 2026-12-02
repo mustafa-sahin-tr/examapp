@@ -164,6 +164,10 @@
       "dark": "Koyu",
       "light": "Açık",
       "language": "Dil"
+    },
+    "topTabs": {
+      "label": "Ana bölümler",
+      "more": "Daha fazla"
     }
   },
   "shared": {

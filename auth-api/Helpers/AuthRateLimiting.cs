@@ -20,6 +20,15 @@ public static class AuthRateLimiting
 {
     public const string AuthAttemptsPolicy = "auth-attempts";
 
+    /// <summary>
+    /// Issue #1380: tablet app refresh / logout (<c>/api/auth/app/*</c>). Much higher than login attempts: a classroom
+    /// of tablets behind one NAT IP refreshes every few minutes; it only bounds unauthenticated Keycloak calls.
+    /// Config: <c>RateLimiting:AppToken:PermitLimit</c> (per minute, default 300).
+    /// </summary>
+    public const string AppTokenPolicy = "app-token";
+
+    public const int DefaultAppTokenPermitLimit = 300;
+
     /// <summary>Pencere başına izin verilen deneme sayısı (varsayılan 10).</summary>
     public const int DefaultPermitLimit = 10;
 
@@ -67,6 +76,18 @@ public static class AuthRateLimiting
                         PermitLimit = permitLimit,
                         Window = window,
                         QueueLimit = 0, // fazlası beklemez, anında 429
+                        AutoReplenishment = true
+                    }));
+
+            var appTokenLimit = configuration.GetValue("RateLimiting:AppToken:PermitLimit", DefaultAppTokenPermitLimit);
+            options.AddPolicy(AppTokenPolicy, httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: ClientKey(httpContext),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = Math.Max(1, appTokenLimit),
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
                         AutoReplenishment = true
                     }));
         });

@@ -23,6 +23,9 @@ const AUTH_EXCLUDED_PATHS: ReadonlySet<string> = new Set([
   // Giriş/kod takası oturum AÇMADAN önce çağrılır: token olmaması normaldir, logout tetiklenmemeli.
   '/api/auth/login',
   '/api/auth/exchange',
+  // Tablet app (#1380): refresh token in the body; the app logout revokes it.
+  '/api/auth/app/refresh-token',
+  '/api/auth/app/logout',
   // `logout()` yerel oturumu önce temizler ve Authorization başlığını kendisi ekler; interceptor
   // token bulamayıp yeniden `logout()` çağırırsa sonsuz döngü olur.
   '/api/exam/auth/logout',

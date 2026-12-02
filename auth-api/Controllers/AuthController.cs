@@ -33,6 +33,13 @@ namespace ExamApp.Api.Controllers
         /// </summary>
         private const int AttemptedIdentifierMaxLength = 256;
 
+        /// <summary>Issue #1380: 403 body code of an app login by a non-student; the app shows "use the website".</summary>
+        public const string AppStudentsOnlyCode = "app.studentsOnly";
+
+        /// <summary>Issue #1380: same rule as the app (<c>isStudentAccount</c>): Student and neither Teacher nor Admin.</summary>
+        public static bool IsAppStudent(IReadOnlyCollection<string> roles) =>
+            PickAppRole(roles) == "Student";
+
         protected readonly AppDbContext _context;
         private readonly KeycloakSettings _keycloakSettings;
         private readonly IKeycloakService _keycloakService;
@@ -334,14 +341,76 @@ namespace ExamApp.Api.Controllers
         }
 
 
+        /// <summary>
+        /// Issue #1380: tablet app token refresh. The refresh token comes in the body (the app stores it natively)
+        /// and the rotated one goes back in the body; no cookies. 401 when Keycloak rejects it (expired / revoked).
+        /// Own generous per-IP limit (<see cref="AuthRateLimiting.AppTokenPolicy"/>): a classroom of tablets shares one NAT IP.
+        /// </summary>
+        [HttpPost("app/refresh-token")]
+        [EnableRateLimiting(AuthRateLimiting.AppTokenPolicy)]
+        public async Task<IActionResult> RefreshAppToken(AppRefreshTokenDto dto)
+        {
+            TokenResponseDto tokenData;
+            try
+            {
+                tokenData = await _keycloakService.RefreshTokenAsync(dto.RefreshToken, HttpContext.RequestAborted);
+            }
+            catch (KeycloakException ex)
+            {
+                var failure = KeycloakTokenFailureResult(ex, "app refresh token", "auth.refresh.invalidToken");
+                if (failure is null)
+                {
+                    throw;
+                }
+                return failure;
+            }
+
+            return Ok(new
+            {
+                accessToken = tokenData.AccessToken,
+                expiresIn = tokenData.ExpiresIn,
+                // Keycloak may keep the same refresh token (no rotation); the app then keeps its current one.
+                refreshToken = string.IsNullOrEmpty(tokenData.RefreshToken) ? dto.RefreshToken : tokenData.RefreshToken,
+                refreshExpiresIn = tokenData.RefreshExpiresIn
+            });
+        }
+
+        /// <summary>
+        /// Issue #1380: tablet app logout. Revokes the app's refresh / offline token at Keycloak (an offline session
+        /// outlives the admin "log out user" call). Always 204: the app clears its storage regardless.
+        /// </summary>
+        [HttpPost("app/logout")]
+        [EnableRateLimiting(AuthRateLimiting.AppTokenPolicy)]
+        public async Task<IActionResult> LogoutApp(AppRefreshTokenDto dto)
+        {
+            try
+            {
+                await _keycloakService.RevokeRefreshTokenAsync(dto.RefreshToken, HttpContext.RequestAborted);
+            }
+            catch (Exception ex) when (ex is KeycloakException or HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogWarning(ex, "App logout: token revocation failed");
+            }
+            return NoContent();
+        }
+
         [HttpPost("exchange")]
         [EnableRateLimiting(AuthRateLimiting.AuthAttemptsPolicy)]
         public async Task<IActionResult> EchangeCode(CodeDto dto)
         {
+            // Issue #1380: a redirect URI in the body marks a native tablet app login; only exact allowlisted values.
+            var isAppLogin = !string.IsNullOrEmpty(dto.RedirectUri);
+            if (isAppLogin && !_keycloakSettings.AppRedirectUris.Contains(dto.RedirectUri!, StringComparer.Ordinal))
+            {
+                return BadRequest(new { message = _localizer["auth.exchange.invalidCode"].Value });
+            }
+
             TokenResponseDto tokenDto;
             try
             {
-                tokenDto = await _keycloakService.ExchangeTokenAsync(dto.Code, dto.CodeVerifier, HttpContext.RequestAborted);
+                tokenDto = isAppLogin
+                    ? await _keycloakService.ExchangeAppTokenAsync(dto.Code, dto.CodeVerifier, dto.RedirectUri!, HttpContext.RequestAborted)
+                    : await _keycloakService.ExchangeTokenAsync(dto.Code, dto.CodeVerifier, HttpContext.RequestAborted);
             }
             catch (KeycloakException ex)
             {
@@ -383,6 +452,21 @@ namespace ExamApp.Api.Controllers
                 }
             }
 
+            // Issue #1380: the tablet app is for students only, enforced here and not just in the app: otherwise any
+            // role could obtain a long-lived offline token through the app redirect. The token is revoked at once.
+            if (isAppLogin && !IsAppStudent(roles))
+            {
+                try
+                {
+                    await _keycloakService.RevokeRefreshTokenAsync(tokenDto.RefreshToken, HttpContext.RequestAborted);
+                }
+                catch (Exception ex) when (ex is KeycloakException or HttpRequestException or TaskCanceledException)
+                {
+                    _logger.LogWarning(ex, "App login of a non-student: token revocation failed");
+                }
+                return StatusCode(StatusCodes.Status403Forbidden, new { code = AppStudentsOnlyCode });
+            }
+
             // Provision our local Users row on first login (Keycloak-native
             // registration is the only sign-up path, #1009). Also keeps the
             // stored role in sync once the user picks one via profile completion.
@@ -392,6 +476,18 @@ namespace ExamApp.Api.Controllers
                 keycloakUserId: sub,
                 role: PickAppRole(roles) ?? roles.FirstOrDefault() ?? "Unknown",
                 success: true);
+
+            if (isAppLogin)
+            {
+                // The app keeps the refresh token in native storage; no cookie (cross-origin WebView never sends it).
+                return Ok(new AppTokenResponseDto
+                {
+                    Token = tokenDto.AccessToken,
+                    Roles = roles,
+                    RefreshToken = tokenDto.RefreshToken,
+                    RefreshExpiresIn = tokenDto.RefreshExpiresIn
+                });
+            }
 
             Response.Cookies.Append("refresh_token", tokenDto.RefreshToken, new CookieOptions
             {

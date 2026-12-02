@@ -17,10 +17,39 @@ display name **Hedef Okul**, iPadOS 16+ (iPad only), Android 10+ (API 29).
 - **Routes.** `tabletRoutes()` (`src/app/platform/tablet-routes.ts`) keeps only `TABLET_ROUTE_PATHS` (student
   screens). Teacher / admin / parent / coach screens, registration, plans and purchases, tutoring and video
   lessons are not in the app router. `/` and unknown paths go to the dashboard.
-- **Login.** Anonymous users go to the in-app entry `/tablet-login`; the real login (system browser + deep
-  link) is #1380. Logout clears the session through `AuthService.logout()`.
+- **Login.** Anonymous users go to the in-app entry `/tablet-login`; login is described below (#1380).
 - **Icon and splash.** `ui/scripts/tablet-assets.sh` redraws every native icon / splash image from the brand
   mark (white "school" glyph on the `--brand-mark-gradient`); needs `rsvg-convert`.
+
+## Login and session (#1380)
+
+- **Flow.** The "Sign in" button makes `state` + PKCE S256 in the app (`src/app/platform/app-auth.ts`), keeps them in
+  `localStorage` (`tablet_login_flow`, 30 min) and opens Keycloak `…/realms/exam-realm/protocol/openid-connect/auth`
+  on the API origin in the system browser (`@capacitor/browser`: SFSafariViewController / Custom Tabs; no login
+  inside the WebView). Keycloak redirects to **`com.mtafasahin.hedefokul:/oauth/callback`**, registered natively
+  (iOS `CFBundleURLTypes` in `Info.plist`, Android intent filter in `AndroidManifest.xml`); `@capacitor/app`
+  `appUrlOpen` (or the launch URL on a cold start) hands it to `TabletLoginFlowService`, which checks `state` and
+  posts `/api/auth/exchange` with `redirectUri`.
+- **auth-api.** A `redirectUri` in the exchange body must exactly match `Keycloak:AppRedirectUris`
+  (`appsettings.json`), else 400 before Keycloak is called. The app branch returns `refreshToken` in the body and sets
+  no cookie. **Students only, enforced here:** any other role gets 403 `app.studentsOnly` and its token is revoked at
+  once. `POST /api/auth/app/refresh-token` and `POST /api/auth/app/logout` take the refresh token in the body (own
+  per-IP limit `RateLimiting:AppToken:PermitLimit`, default 300/min: a classroom of tablets shares one IP). App logout
+  revokes only that token (Keycloak `revoke`); the web logout ends all of the user's sessions and is not used.
+- **Custom scheme.** Another app can register the same scheme. Mitigations: PKCE + `state` made in the app, and
+  `prompt=login` so a code is never issued silently from the browser's SSO session. Claimed https links
+  (Universal Links / App Links) would remove the risk; not done yet.
+- **Keycloak.** The redirect URI is in the `exam-client` redirect URIs (dev `realm-export.json`, demo
+  `demo-init.py`). Running Keycloaks are not re-imported: add it by hand (admin console → Clients → exam-client →
+  Valid redirect URIs, or `kcadm.sh update clients/<id> -r exam-realm -s 'redirectUris=[…]'` keeping the existing
+  values).
+- **Session.** Scope `openid offline_access`: the refresh token is an offline token (no 30-minute SSO idle limit;
+  realm offline idle timeout 30 days, offline max lifespan 60 days: after that the student logs in again). Refresh
+  token rotation stays off realm-wide: turning it on would also log out web users who refresh in two tabs at once. It is stored with `@capacitor/preferences` (app sandbox; Android
+  `allowBackup=false`), not in the WebView `localStorage`, which the OS may purge. At start-up the app initializer
+  restores the access token from it when `localStorage` lost it; `AuthService.refreshToken()` uses the app endpoint.
+- **Students only.** An account whose roles are not Student (or that also has Teacher / Admin) sees "use the
+  website" with a "sign in with another account" button (the server already revoked the token). Registration stays on the web.
 
 ## Build and run
 
@@ -39,5 +68,27 @@ npm run tablet:android       # … and open Android Studio
   `buildToolsVersion = '36.0.0'` for every module (root `build.gradle`); otherwise AGP asks for 35.0.0 and tries
   to install it into that SDK. Don't accept licences or install packages into the Unity SDK (the games use it).
   It has no emulator / system images: run on the real tablet (#1381).
+- **iOS WebView mode and status bar (#1381).** iPadOS opens a WebView in *desktop* mode by default (Mac user agent,
+  `env(safe-area-inset-*)` = 0): pages ran under the status bar (white strip in light mode, top bar of every page
+  hidden) and wide layouts were cut on the right. `capacitor.config.ts` sets `ios.preferredContentMode: 'mobile'`
+  and `@capacitor/status-bar` with `overlaysWebView: false`, so the WebView starts below the bar;
+  `TabletStatusBarService` colors the bar after the app theme (`--ms-surface`, light text on dark). Android was
+  not affected.
+- Simulator test without the login UI: run the app's PKCE login for a demo student from a script, then
+  `xcrun simctl spawn <sim> defaults write com.mtafasahin.hedefokul CapacitorStorage.hedefokul.refresh_token <token>`
+  and launch; the app restores the session from that token.
 - Native projects (`ui/ios`, `ui/android`) are committed; build outputs are git-ignored. Release builds, signing
   and TestFlight / Play internal testing: #1382.
+
+## Store records and test builds (#1382)
+
+- **Apple:** App ID `com.mtafasahin.hedefokul` (ASC API), App Store Connect app **Hedef Okul** (id 6841796689, SKU
+  `hedefokul-tablet`, Turkish). TestFlight internal group **Sahip** (all builds). Signing: the portfolio's local
+  "Apple Distribution" certificate + the app's App Store profile "Hedef Okul App Store" (cloud signing is not allowed for
+  the API key). Upload: Release archive, then `xcodebuild -exportArchive` with `method app-store-connect`,
+  `destination upload`, manual signing and the profile; `ITSAppUsesNonExemptEncryption=false` in `Info.plist`.
+  Bump `CURRENT_PROJECT_VERSION` per upload. Archives go to `/Volumes/Mustafas HDD/Builds/examapp/tablet/ios/`.
+- **Google Play:** app **Hedef Okul** (app id 4975754075509513043, free, tr-TR). `ui/scripts/tablet-release-android.sh`
+  builds and signs the AAB with the shared Play upload key (`~/Unity/keystores`, keychain password) into
+  `/Volumes/Mustafas HDD/Builds/examapp/tablet/android/`; upload with the Play Developer API (portfolio service account)
+  to the `internal` track. Internal testers: the "internal tester" email list. Bump `versionCode` per upload.

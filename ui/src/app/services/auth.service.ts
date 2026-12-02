@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, catchError, finalize, map, Observable, of, shareReplay, tap, throwError, timeout } from 'rxjs';
+import { BehaviorSubject, catchError, finalize, from, map, Observable, of, shareReplay, tap, throwError, timeout } from 'rxjs';
 import { CheckStudentResponse } from '../models/check-student-response';
 import { Router } from '@angular/router';
 import { CheckkTeacherResponse } from '../models/check-teacher-response';
@@ -9,7 +9,8 @@ import { Student } from '../models/student';
 import { Teacher } from '../models/teacher';
 import { LocaleService } from './locale.service';
 import { TEACHER_APPROVAL_PENDING_URL, teacherAccountApprovalOf } from '../models/teacher-approval.model';
-import { loginUrl } from '../platform/platform-urls';
+import { isTabletApp, loginUrl } from '../platform/platform-urls';
+import { TabletSessionService } from '../platform/tablet-session.service';
 import { ParentStatusStore } from './parent-status.store';
 
 export interface UserProfile {
@@ -47,6 +48,8 @@ export class AuthService {
   private readonly localeService = inject(LocaleService);
   /** Issue #440/#441: refresh yanıtındaki `student.parentStatus` buraya yazılır (bağımlılıksız store; döngü yok). */
   private readonly parentStatusStore = inject(ParentStatusStore);
+  /** Tablet app (#1380): refresh token in native storage instead of the cookie. Unused on the web. */
+  private readonly tabletSession = inject(TabletSessionService);
   private tokenKey = 'auth_token';
   private roleKey = 'user_role';
   private avatarKey = 'user_avatar';
@@ -182,7 +185,25 @@ export class AuthService {
     this.goLogin();
   }
 
+  /**
+   * Tablet app (#1380): writes the session of an app login (or a restored one). Only students use the app, so the
+   * stored app role is always Student; the caller has checked the roles.
+   */
+  applyAppSession(token: string): void {
+    this.clearCachedUser();
+    localStorage.setItem(this.tokenKey, token);
+    localStorage.setItem(this.roleKey, 'Student');
+    this.isAuthenticatedSubject.next(true);
+  }
+
   logout(): void {
+    if (isTabletApp()) {
+      // Tablet app (#1380): revoke only this device's offline token. The web logout ends ALL Keycloak sessions of
+      // the user (admin logout), which would also sign the student out of the website.
+      this.clearSession();
+      void this.tabletSession.logout().finally(() => this.goLogin());
+      return;
+    }
     // Token temizlikten ÖNCE alınır: istek interceptor'dan muaf olduğu için Authorization
     // başlığını elle taşımak zorundayız, aksi halde backend 401 döner ve Keycloak oturumu kapanmaz.
     const token = this.getToken();
@@ -389,8 +410,10 @@ export class AuthService {
    */
   refreshToken(): Observable<string> {
     if (!this.refreshInFlight$) {
-      this.refreshInFlight$ = this.http
-        .post<{ accessToken: string }>('/api/auth/refresh-token', {}, { withCredentials: true })
+      const request$: Observable<{ accessToken: string }> = isTabletApp()
+        ? from(this.tabletSession.refresh()).pipe(map((accessToken) => ({ accessToken })))
+        : this.http.post<{ accessToken: string }>('/api/auth/refresh-token', {}, { withCredentials: true });
+      this.refreshInFlight$ = request$
         .pipe(
           map((res) => {
             // Boş token da başarısızlıktır: temizlik aşağıdaki catchError'da, paylaşılan akışta bir kez yapılır.

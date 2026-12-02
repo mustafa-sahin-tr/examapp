@@ -1,4 +1,8 @@
 {
   "subtitle": "Öğrenci uygulaması",
-  "comingSoon": "Uygulama içinden giriş yakında açılacak."
+  "login": "Giriş yap",
+  "working": "Giriş yapılıyor",
+  "failed": "Giriş tamamlanamadı. Lütfen tekrar deneyin.",
+  "notStudent": "Bu uygulama öğrenciler içindir. Öğretmen, veli ve yönetici hesapları için hedefokul.com adresini kullanın.",
+  "switchAccount": "Başka hesapla giriş yap"
 }

@@ -22,12 +22,10 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
-import { CompactTestCardComponent } from '../../shared/components/compact-test-card/compact-test-card.component';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { AssignedWorksheet } from '../../models/assignment';
 import { Paged, Test } from '../../models/test-instance';
-import { testProgressPercent } from '../../models/test-progress';
 import { Subject } from '../../models/subject';
 import {
   DURATION_BUCKET_RANGES,
@@ -91,7 +89,6 @@ interface GradeOption {
     PaginationComponent,
     ActivityListComponent,
     WorksheetListViewCardComponent,
-    CompactTestCardComponent,
     TranslocoDirective
 ],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -133,6 +130,12 @@ export class WorksheetListComponent implements OnInit {
   readonly openActivityCount = signal(0);
   readonly viewMode = signal<'grid' | 'list'>('grid');
   readonly tab = signal<WorksheetListTab>('discover');
+  /**
+   * #1381: compact student header (web and tablet): the title block is visually hidden (the section tab names the
+   * page). The old "Pick up where you left off" strip was removed: the home "Continue" shelf and the In Progress
+   * tab cover it, and it pushed the list below the fold.
+   */
+  readonly compactStudentHeader = this.isStudent;
   /** #834: kullanıcı bir sekmeye bastı mı (varsayılan "Bana atananlar" geçişi yalnız ilk açılışta). */
   private tabChosen = false;
   readonly sortBy = signal<WorksheetSortBy>('newest');
@@ -240,9 +243,6 @@ export class WorksheetListComponent implements OnInit {
     }
     return map;
   });
-
-  /** "Kaldığın yerden devam et" şeridi = devam eden testler (worksheet listesinden, instance.status===0). */
-  readonly resumeItems = computed<Test[]>(() => this.inProgressTests());
 
   readonly assignedCount = computed(() => this.assignments().length);
   readonly inProgressCount = computed(() => this.inProgressTests().length);
@@ -903,16 +903,6 @@ export class WorksheetListComponent implements OnInit {
   goToWorksheet(worksheetId: number): void {
     this.router.navigate(['/test', worksheetId]);
   }
-
-  /**
-   * "Kaldığın yerden devam et" kartındaki ilerleme rozeti (issue #188).
-   * Hesap `worksheet-list-view-card` ile aynı: (doğru + yanlış) / toplam soru.
-   * Instance yoksa null → rozet render edilmez; toplam soru bilinmiyorsa %0.
-   */
-  resumeProgressPercent(test: Test): number | null {
-    return testProgressPercent(test);
-  }
-
 
   private mapAssignmentToTest(a: AssignedWorksheet): Test {
     return {

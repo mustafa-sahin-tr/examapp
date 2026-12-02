@@ -244,43 +244,13 @@ describe('WorksheetListComponent', () => {
             router.navigate.mockClear();
         });
 
-        it('resumeStrip_InProgressTests_RendersCompactCardsWithProgressBadge', () => {
-            component.inProgressTests.set([
-                {
-                    id: 5,
-                    name: 'Devam Eden',
-                    questionCount: 10,
-                    instance: { correctAnswers: 2, wrongAnswers: 2, totalQuestions: 10, status: 0 },
-                } as Test,
-            ]);
-            fixture.detectChanges();
-
-            const strip = fixture.nativeElement.querySelector('.wl__strip') as HTMLElement;
-            const cards = compactCards(strip);
-
-            expect(cards.length).toBe(1);
-            expect(cards[0].querySelector('.ctc__title')?.textContent?.trim()).toBe('Devam Eden');
-            expect(cards[0].querySelector('.ctc__progress')?.textContent?.trim()).toBe('%40');
-            expect(strip.querySelector('.wl__strip-card')).toBeNull();
-        });
-
-        it('resumeStrip_CardActivated_NavigatesToWorksheet', () => {
+        it('discover_StudentHasNoResumeStrip_AndAVisuallyHiddenTitle_issue1381', () => {
             component.inProgressTests.set([{ id: 5, name: 'Devam Eden', instance: { status: 0 } } as Test]);
             fixture.detectChanges();
 
-            compactCards(fixture.nativeElement.querySelector('.wl__strip'))[0].click();
-
-            expect(router.navigate).toHaveBeenCalledTimes(1);
-
-            expect(router.navigate).toHaveBeenCalledWith(['/test', 5]);
-        });
-
-        it('resumeProgressPercent_NoInstance_ReturnsNull', () => {
-            expect(component.resumeProgressPercent({ id: 1, name: 'x' } as Test)).toBeNull();
-        });
-
-        it('resumeProgressPercent_InstanceWithoutTotal_ReturnsZero', () => {
-            expect(component.resumeProgressPercent({ id: 1, name: 'x', instance: { status: 0 } } as Test)).toBe(0);
+            const el = fixture.nativeElement as HTMLElement;
+            expect(el.querySelector('.wl__strip')).toBeNull();
+            expect(el.querySelector('section.wl')?.classList.contains('wl--compact')).toBe(true);
         });
 
         it('discover_ShowsOnlyExploreTests_AssignedLiveInTheirOwnTab_issue834', () => {

@@ -14,9 +14,6 @@
     "inprogress": "In Progress",
     "completed": "Completed"
   },
-  "resume": {
-    "title": "Pick up where you left off"
-  },
   "filters": {
     "title": "Filters",
     "close": "Close",

@@ -666,3 +666,107 @@ button.profile-menu {
         margin-right: 4px;
     }
 }
+
+// ===== Issue #1381: tablet app tab bar (replaces the sidenav) =====
+// No sidenav → no gap next to it.
+.main-content-wrapper.with-top-tabs {
+    padding-left: 0;
+
+    .main-content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+.has-top-tabs {
+    .section-nav {
+        display: none;
+    }
+
+    .top-tabs {
+        margin: 0 auto;
+    }
+
+    // Portrait iPad: the name makes the bar wrap; the avatar is enough.
+    @media (max-width: 1100px) {
+        .username {
+            display: none;
+        }
+    }
+}
+
+.top-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--ms-surface-medium);
+    border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.top-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--mat-sys-on-surface-variant);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    mat-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
+    }
+
+    &:hover {
+        color: var(--mat-sys-on-surface);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--mat-sys-primary);
+        outline-offset: 2px;
+    }
+
+    &.is-active {
+        background: var(--mat-sys-surface-container-highest);
+        color: var(--mat-sys-on-surface);
+    }
+
+    .top-tab__avatar {
+        display: inline-grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--mat-sys-primary);
+        color: var(--mat-sys-on-primary);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .top-tab__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--mat-sys-error);
+    }
+
+    // Portrait iPad (820–1024px): labels stay, icons go.
+    @media (max-width: 1100px) {
+        padding: 0 12px;
+
+        mat-icon {
+            display: none;
+        }
+    }
+}

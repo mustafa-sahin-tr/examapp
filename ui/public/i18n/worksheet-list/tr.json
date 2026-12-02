@@ -14,9 +14,6 @@
     "inprogress": "Devam Edenler",
     "completed": "Tamamlananlar"
   },
-  "resume": {
-    "title": "Kaldığın yerden devam et"
-  },
   "filters": {
     "title": "Filtreler",
     "close": "Kapat",

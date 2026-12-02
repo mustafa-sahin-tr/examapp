@@ -1,0 +1,117 @@
+<div class="srch" *transloco="let t; prefix: 'search'">
+  <h1 class="srch__title">{{ t('title') }}</h1>
+
+  <div class="srch__box">
+    <mat-icon class="srch__box-icon" aria-hidden="true">search</mat-icon>
+    <input type="search" class="srch__input" data-testid="search-input" [formControl]="queryControl"
+      [placeholder]="t('placeholder')" [attr.aria-label]="t('placeholder')" enterkeyhint="search" autocomplete="off" />
+    @if (queryControl.value) {
+      <button mat-icon-button type="button" class="srch__clear" data-testid="search-clear" [attr.aria-label]="t('clear')" (click)="clear()">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </div>
+
+  @if (!searching()) {
+    @if (recent().length) {
+      <div class="srch__recent-head">
+        <h2 class="srch__group">{{ t('recent') }}</h2>
+        <button mat-button type="button" data-testid="search-recent-clear" (click)="clearRecent()">{{ t('clearRecent') }}</button>
+      </div>
+      <ul class="srch__recent" role="list">
+        @for (r of recent(); track r) {
+          <li>
+            <button type="button" class="srch__recent-item" [attr.data-testid]="'search-recent-' + $index" (click)="useRecent(r)">
+              <mat-icon aria-hidden="true">history</mat-icon><span>{{ r }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="srch__state" data-testid="search-intro">
+        <mat-icon aria-hidden="true">manage_search</mat-icon>
+        <p class="srch__state-title">{{ t('introTitle') }}</p>
+        <p>{{ t('introText') }}</p>
+      </div>
+    }
+  } @else {
+    <nav class="srch__tabs" role="tablist" [attr.aria-label]="t('tabsLabel')">
+      @for (k of ['all', 'tests', 'activities']; track k) {
+        <button type="button" role="tab" class="srch__tab" [class.is-active]="tab() === k" [attr.aria-selected]="tab() === k"
+          [attr.data-testid]="'search-tab-' + k" (click)="setTab($any(k))">
+          {{ t('tabs.' + k) }}
+          @if (!loading()) {
+            <span class="srch__count">{{ k === 'all' ? totalCount() : k === 'tests' ? tests().total : activities().total }}</span>
+          }
+        </button>
+      }
+    </nav>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    } @else if (error()) {
+      <p class="srch__error" role="alert">{{ t('error') }}</p>
+    } @else if (noResults()) {
+      <div class="srch__state" data-testid="search-empty">
+        <mat-icon aria-hidden="true">search_off</mat-icon>
+        <p class="srch__state-title">{{ t('emptyTitle', { q: query() }) }}</p>
+        <p>{{ t('emptyText') }}</p>
+        <a mat-flat-button routerLink="/tests">{{ t('explore') }}</a>
+      </div>
+    } @else {
+      @if (tab() !== 'activities' && tests().items.length) {
+        @if (tab() === 'all') {
+          <div class="srch__section-head">
+            <h2 class="srch__group">{{ t('tabs.tests') }}</h2>
+            @if (tests().total > allTabRows) {
+              <button mat-button type="button" (click)="setTab('tests')">{{ t('seeAll', { count: tests().total }) }}</button>
+            }
+          </div>
+        }
+        <ng-container *ngTemplateOutlet="rows; context: { $implicit: tab() === 'all' ? tests().items.slice(0, allTabRows) : tests().items }" />
+      }
+      @if (tab() !== 'tests' && activities().items.length) {
+        @if (tab() === 'all') {
+          <div class="srch__section-head">
+            <h2 class="srch__group">{{ t('tabs.activities') }}</h2>
+            @if (activities().total > allTabRows) {
+              <button mat-button type="button" (click)="setTab('activities')">{{ t('seeAll', { count: activities().total }) }}</button>
+            }
+          </div>
+        }
+        <ng-container *ngTemplateOutlet="rows; context: { $implicit: tab() === 'all' ? activities().items.slice(0, allTabRows) : activities().items }" />
+      }
+      @if (tab() === 'tests' && !tests().items.length || tab() === 'activities' && !activities().items.length) {
+        <p class="srch__none">{{ t('noneInTab') }}</p>
+      }
+    }
+  }
+
+  <ng-template #rows let-items>
+    <ul class="srch__list" role="list">
+      @for (item of items; track item.id) {
+        <li>
+          <a class="srch__row" [routerLink]="['/test', item.id]" [attr.data-testid]="'search-result-' + item.id">
+            @if (item.imageUrl) {
+              <img class="srch__thumb" [src]="item.imageUrl" alt="" loading="lazy" />
+            } @else {
+              <span class="srch__thumb srch__thumb--icon" aria-hidden="true"><mat-icon>description</mat-icon></span>
+            }
+            <span class="srch__text">
+              <span class="srch__name">{{ item.name }}</span>
+              <span class="srch__meta">
+                @if (subjectName(item)) {
+                  <span>{{ subjectName(item) }}</span>
+                }
+                @if (item.questionCount) {
+                  <span>{{ t('questions', { count: item.questionCount }) }}</span>
+                }
+              </span>
+            </span>
+            <mat-icon class="srch__chevron" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        </li>
+      }
+    </ul>
+  </ng-template>
+</div>

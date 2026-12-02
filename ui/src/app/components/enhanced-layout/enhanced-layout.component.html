@@ -2,7 +2,7 @@
   <mat-sidenav-container class="layout-container" [hasBackdrop]="isMobile()">
     <!-- Enhanced Sidebar (sınav çözme ekranında masaüstü/mobil fark etmeksizin kapalı: tam odak) -->
     <mat-sidenav [mode]="isMobile() ? 'over' : 'side'"
-      [opened]="isExamRoute() ? false : (isMobile() ? isMobileSidenavOpen() : true)"
+      [opened]="isExamRoute() || topTabs() ? false : (isMobile() ? isMobileSidenavOpen() : true)"
       [fixedInViewport]="isMobile()" class="enhanced-sidenav" [class.collapsed]="isSidenavCollapsed()">
       <!-- Sidebar Header -->
       <div class="sidebar-header">
@@ -103,7 +103,7 @@
 
     <!-- Main Content Area -->
     <!-- margin-left tek kaynaktan (sidenavContentOffsetPx) gelir; SCSS'te durum bazlı override yoktur -->
-    <mat-sidenav-content class="main-content-wrapper" [class.no-bottom-nav]="isExamRoute()"
+    <mat-sidenav-content class="main-content-wrapper" [class.no-bottom-nav]="isExamRoute()" [class.with-top-tabs]="topTabs()"
       [style.margin-left.px]="sidenavContentOffsetPx()">
       @if (isMobile() && !isFullScreen() && !isExamRoute()) {
         <mat-toolbar color="primary" class="mobile-toolbar">
@@ -123,9 +123,27 @@
 
       <!-- #846: kenar çubuğu daraltılınca üst çubuk (arama, zil, kullanıcı) kaybolmaz. -->
       @if (!isMobile() && !isFullScreen() && !isQuestionCanvasRoute()) {
-        <mat-toolbar color="primary">
+        <mat-toolbar color="primary" [class.has-top-tabs]="topTabs()">
+          @if (topTabs()) {
+            <!-- Issue #1381: tablet app tab bar (replaces the sidenav). -->
+            <nav class="top-tabs" data-testid="top-tabs" [attr.aria-label]="t('topTabs.label')">
+              @for (item of topTabItems(); track item.id) {
+                <a class="top-tab" [class.is-active]="item.id === activeMenuItem()" [routerLink]="item.route"
+                  [attr.aria-current]="item.id === activeMenuItem() ? 'page' : null" [attr.data-testid]="'top-tab-' + item.id">
+                  <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon><span>{{ t(item.labelKey) }}</span>
+                </a>
+              }
+              <a class="top-tab" [class.is-active]="accountTabActive()" routerLink="/account"
+                [attr.aria-current]="accountTabActive() ? 'page' : null" data-testid="top-tab-account">
+                <span class="top-tab__avatar" aria-hidden="true">{{ userInitials() }}</span><span>{{ t('topTabs.account') }}</span>
+                @if (moreMenuBadgeCount() > 0) {
+                  <span class="top-tab__dot" aria-hidden="true"></span>
+                }
+              </a>
+            </nav>
+          }
           <div class="section-nav">
-            @if (showGlobalSearch) {
+            @if (showGlobalSearch && !topTabs()) {
               <div class="search-box" data-test="toolbar-search">
                 <mat-icon class="search-icon">search</mat-icon>
                 <input matInput [formControl]="globalSearchControl" (keyup.enter)="onGlobalSearch()"
@@ -147,17 +165,27 @@
                   <mat-icon>auto_awesome</mat-icon>{{ t('toolbar.assistant') }}
                 </button>
               }
+              @if (topTabs() && isStudentUser) {
+                <!-- #1381: the tab bar has no search box; this opens the search screen. -->
+                <a mat-icon-button routerLink="/search" class="toolbar-search-btn" data-testid="toolbar-search-button"
+                  [attr.aria-label]="t('topTabs.search')" [matTooltip]="t('topTabs.search')">
+                  <mat-icon>search</mat-icon>
+                </a>
+              }
               <ng-container *ngTemplateOutlet="notificationBell; context: { $implicit: 'toolbar-notifications' }" />
-              <button type="button" class="profile-menu" data-testid="user-menu-trigger" [matMenuTriggerFor]="profileMenu"
-                [attr.aria-label]="t('profile.menuLabel', { name: userName() })">
-                @if (userAvatarUrl()) {
-                  <img [src]="userAvatarUrl()" class="preview-image" [alt]="t('profile.avatarAlt')" (error)="userAvatarUrl.set('')" />
-                } @else {
-                  <span class="user-initials" aria-hidden="true">{{ userInitials() }}</span>
-                }
-                <span class="username">{{ userName() }}</span>
-                <mat-icon class="profile-menu__caret" aria-hidden="true">expand_more</mat-icon>
-              </button>
+              <!-- #1381: in the tablet tab bar the Account tab replaces the profile button. -->
+              @if (!topTabs()) {
+                <button type="button" class="profile-menu" data-testid="user-menu-trigger" [matMenuTriggerFor]="profileMenu"
+                  [attr.aria-label]="t('profile.menuLabel', { name: userName() })">
+                  @if (userAvatarUrl()) {
+                    <img [src]="userAvatarUrl()" class="preview-image" [alt]="t('profile.avatarAlt')" (error)="userAvatarUrl.set('')" />
+                  } @else {
+                    <span class="user-initials" aria-hidden="true">{{ userInitials() }}</span>
+                  }
+                  <span class="username">{{ userName() }}</span>
+                  <mat-icon class="profile-menu__caret" aria-hidden="true">expand_more</mat-icon>
+                </button>
+              }
               <!-- #846: kim olduğunu gösteren, ayarları toplayan menü. Issue #375: yalnız çalışan sayfaya giden öğeler. -->
               <mat-menu #profileMenu="matMenu" class="ms-menu-panel user-menu-panel" xPosition="before">
                 <div class="um-who" data-testid="user-menu-who">

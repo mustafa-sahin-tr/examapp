@@ -164,6 +164,12 @@
       "dark": "Koyu",
       "light": "Açık",
       "language": "Dil"
+    },
+    "topTabs": {
+      "label": "Ana bölümler",
+      "more": "Daha fazla",
+      "account": "Hesabım",
+      "search": "Ara"
     }
   },
   "shared": {
@@ -1361,5 +1367,36 @@
       "title": "Veli Bilgileri",
       "restricted": "Veliniz hesabını aktive edene kadar özel ders talebi, mesajlaşma, yorum ve liderlik tablosu kapalı kalır."
     }
+  },
+  "accountHub": {
+    "title": "Hesabım",
+    "version": "Uygulama sürümü",
+    "groups": {
+      "sections": "Diğer bölümler",
+      "account": "Hesabım",
+      "about": "Hakkında"
+    }
+  },
+  "search": {
+    "title": "Ara",
+    "placeholder": "Test ve etkinlik ara",
+    "clear": "Temizle",
+    "recent": "Son aramalar",
+    "clearRecent": "Temizle",
+    "introTitle": "Bir test ya da etkinlik bul",
+    "introText": "Ada, kitaba ya da konuya göre ara.",
+    "tabsLabel": "Sonuç türleri",
+    "tabs": {
+      "all": "Tümü",
+      "tests": "Testler",
+      "activities": "Etkinlikler"
+    },
+    "error": "Arama yapılamadı. Bağlantını kontrol edip tekrar dene.",
+    "emptyTitle": "“{{q}}” için sonuç yok",
+    "emptyText": "Başka bir kelime dene ya da testlere göz at.",
+    "explore": "Testlere göz at",
+    "seeAll": "{{count}} sonucun tümü",
+    "noneInTab": "Bu aramada burada sonuç yok.",
+    "questions": "{{count}} soru"
   }
 }

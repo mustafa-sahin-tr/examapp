@@ -164,6 +164,12 @@
       "dark": "Dark",
       "light": "Light",
       "language": "Language"
+    },
+    "topTabs": {
+      "label": "Main sections",
+      "more": "More",
+      "account": "Account",
+      "search": "Search"
     }
   },
   "shared": {
@@ -1361,5 +1367,36 @@
       "title": "Parent details",
       "restricted": "Until your parent activates their account, private lesson requests, messaging, comments and the leaderboard stay off."
     }
+  },
+  "accountHub": {
+    "title": "Account",
+    "version": "App version",
+    "groups": {
+      "sections": "More",
+      "account": "My account",
+      "about": "About"
+    }
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search tests and activities",
+    "clear": "Clear",
+    "recent": "Recent searches",
+    "clearRecent": "Clear",
+    "introTitle": "Find a test or an activity",
+    "introText": "Search by name, book or topic.",
+    "tabsLabel": "Result types",
+    "tabs": {
+      "all": "All",
+      "tests": "Tests",
+      "activities": "Activities"
+    },
+    "error": "Search failed. Check your connection and try again.",
+    "emptyTitle": "No results for “{{q}}”",
+    "emptyText": "Try another word, or browse the tests.",
+    "explore": "Browse tests",
+    "seeAll": "See all {{count}}",
+    "noneInTab": "Nothing here for this search.",
+    "questions": "{{count}} questions"
   }
 }

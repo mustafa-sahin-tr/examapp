@@ -160,26 +160,21 @@
   }
 }
 
-/* ---------- continue strip ---------- */
-.wl__strip {
-  h2 {
-    margin: 0 0 10px;
-    font-family: var(--mainFontFamily);
-    font-weight: 800;
-    font-size: 16px;
-    color: var(--ms-text-strong);
+/* ---------- layout ---------- */
+.wl--compact {
+  gap: 12px;
+
+  // Kept for screen readers (the page's h1), not drawn.
+  > app-page-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
-/* Kartlar ortak `app-compact-test-card` (issue #188); burada yalnızca yatay kaydırma yerleşimi. */
-.wl__strip-scroll {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  padding: 2px 0 4px;
-}
-
-/* ---------- layout ---------- */
 .wl__layout {
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);

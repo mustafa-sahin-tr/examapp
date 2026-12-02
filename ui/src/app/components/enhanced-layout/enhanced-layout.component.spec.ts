@@ -1,5 +1,6 @@
 import { BookingService } from '../../services/booking.service';
 import { OpenTextReviewService } from '../../services/open-text-review.service';
+import { AccountHubService } from '../../services/account-hub.service';
 import { SidenavService } from '../../services/sidenav.service';
 import type { Mock } from "vitest";
 import { Component, WritableSignal, signal, ChangeDetectionStrategy } from '@angular/core';
@@ -1566,3 +1567,52 @@ describe('EnhancedLayoutComponent narrow desktop sidenav (issue #1381)', () => {
         expect(fixture.componentInstance.isSidenavCollapsed()).toBe(true);
     });
 });
+
+describe('EnhancedLayoutComponent tablet top tabs (issue #1381)', () => {
+    afterEach(() => {
+        localStorage.removeItem('user');
+        localStorage.removeItem('hedefokul.topTabs');
+    });
+
+    function render(preview: boolean): ComponentFixture<EnhancedLayoutComponent> {
+        if (preview) {
+            localStorage.setItem('hedefokul.topTabs', '1');
+        }
+        TestBed.configureTestingModule({
+            imports: [EnhancedLayoutComponent, NoopAnimationsModule, translocoTestingModule()],
+            providers: [
+                ...renderedLayoutProviders(['Student'], false),
+                { provide: BreakpointObserver, useValue: { observe: () => of({ matches: false, breakpoints: {} }) } },
+            ],
+        });
+        const fixture = TestBed.createComponent(EnhancedLayoutComponent);
+        fixture.detectChanges();
+        return fixture;
+    }
+
+    it('tabletApp_ShowsTabBar_WithoutSidenav_AndRestUnderMore', () => {
+        const fixture = render(true);
+        const c = fixture.componentInstance;
+        const el: HTMLElement = fixture.nativeElement;
+        expect(c.topTabs()).toBe(true);
+        expect(c.sidenavContentOffsetPx()).toBe(0);
+        expect(el.querySelector('[data-testid="top-tabs"]')).not.toBeNull();
+        const tabIds = c.topTabItems().map((i) => i.id);
+        expect(tabIds).toEqual(['dashboard', 'exams', 'practice', 'my-calendar']);
+        const moreIds = c.moreMenuItems().map((i) => i.id);
+        expect(moreIds).toContain('settings');
+        expect(moreIds.some((id) => tabIds.includes(id))).toBe(false);
+        expect(el.querySelector('[data-test="toolbar-search"]')).toBeNull();
+        // The Account tab replaces the profile button; its page lists the "more" items (#1381).
+        expect(el.querySelector('[data-testid="top-tab-account"]')).not.toBeNull();
+        expect(el.querySelector('[data-testid="user-menu-trigger"]')).toBeNull();
+        expect(TestBed.inject(AccountHubService).rows().map((r) => r.id)).toEqual(moreIds);
+    });
+
+    it('web_KeepsSidenav', () => {
+        const fixture = render(false);
+        expect(fixture.componentInstance.topTabs()).toBe(false);
+        expect(fixture.nativeElement.querySelector('[data-testid="top-tabs"]')).toBeNull();
+    });
+});
+

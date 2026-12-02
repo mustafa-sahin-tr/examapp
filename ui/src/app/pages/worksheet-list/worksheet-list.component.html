@@ -1,4 +1,5 @@
-<section class="wl" *transloco="let t; prefix: 'worksheet-list'">
+<!-- #1381: student — no page title block, no resume strip (see compactStudentHeader). -->
+<section class="wl" [class.wl--compact]="compactStudentHeader" *transloco="let t; prefix: 'worksheet-list'">
   <!-- ============ HEADER ============ -->
   <app-page-header [title]="headerTitle()" [description]="headerSubtitle()">
     @if (isTeacher) {
@@ -68,24 +69,6 @@
       }
     }
   </mat-menu>
-
-  <!-- ============ CONTINUE STRIP (student, discover) ============ -->
-  @if (isStudent && tab() === 'discover' && resumeItems().length) {
-    <div class="wl__strip">
-      <h2>{{ t('resume.title') }}</h2>
-      <!-- Kompakt kart (issue #188): thumb + başlık + ilerleme rozeti; tüm kart "Devam Et" hedefine gider -->
-      <div class="wl__strip-scroll">
-        @for (item of resumeItems(); track trackTest($index, item)) {
-          <app-compact-test-card
-            [title]="item.name"
-            [thumbUrl]="item.imageUrl"
-            [progressPercent]="resumeProgressPercent(item)"
-            (activated)="goToWorksheet(item.id || 0)"
-          ></app-compact-test-card>
-        }
-      </div>
-    </div>
-  }
 
   <div class="wl__layout">
     <!-- ============ FILTER RAIL ============ -->

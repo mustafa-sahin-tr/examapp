@@ -16,7 +16,8 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { AuthService } from '../../services/auth.service';
-import { isTabletApp } from '../../platform/platform-urls';
+import { usesTabletLayout } from '../../platform/tablet-ui';
+import { AccountHubService } from '../../services/account-hub.service';
 import { AdminPendingService } from '../../services/admin-pending.service';
 import { SchoolAdminService } from '../../services/school-admin.service';
 import { UserThemeService } from '../../services/user-theme.service';
@@ -163,6 +164,47 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   });
   isMobile = signal(false);
   isMobileSidenavOpen = signal(false);
+  /**
+   * Issue #1381: the tablet app (tablet widths, ≥ 769px) uses a centered tab bar in the top bar instead of the
+   * sidenav — like native iPad apps — so the page gets the full width in both orientations. Phones keep the bottom
+   * bar. `localStorage['hedefokul.topTabs'] = '1'` previews it in a web browser.
+   */
+  private readonly topTabsEnabled = usesTabletLayout();
+  readonly topTabs = computed(() => this.topTabsEnabled && !this.isMobile());
+  /** Tabs = the bottom bar's primary items; the rest of the menu goes under "More". */
+  readonly topTabItems = computed(() => this.visibleBottomNavItems());
+  readonly moreMenuItems = computed(() => {
+    const tabRoutes = new Set(this.topTabItems().map((item) => item.route));
+    return this.visibleMenuItems().filter((item) => item.type === 'menu' && !!item.route && !tabRoutes.has(item.route));
+  });
+  readonly moreMenuActive = computed(() => this.moreMenuItems().some((item) => item.id === this.activeMenuItem()));
+  /** The Account tab (last tab) holds the rest of the menu: active on /account and on any page listed there. */
+  readonly accountTabActive = computed(
+    () => this.currentUrl().split(/[?#]/)[0] === '/account' || this.moreMenuActive()
+  );
+  readonly moreMenuBadgeCount = computed(() =>
+    this.moreMenuItems().reduce((sum, item) => sum + this.menuBadgeCount(item.id), 0)
+  );
+  private readonly accountHub = inject(AccountHubService);
+  /** Account page rows = the menu items that are not tabs, with their badges; plus the header (#1381). */
+  private readonly publishAccountHub = effect(() => {
+    this.accountHub.rows.set(
+      this.moreMenuItems().map((item) => ({
+        id: item.id,
+        labelKey: item.labelKey,
+        icon: item.icon,
+        route: item.route,
+        badge: this.menuBadgeCount(item.id),
+      }))
+    );
+    this.accountHub.profile.set({
+      name: this.userName(),
+      initials: this.userInitials(),
+      avatarUrl: this.userAvatarUrl(),
+      roleKey: this.userRoleKey,
+      gradeName: this.userGradeName(),
+    });
+  });
   isSidenavCollapsed = computed(() => !this.isMobile() && this.sidenavService.isSidenavCollapsed());
   isFullScreen = computed(() => this.sidenavService.isFullScreen());
   /** Issue #507: uygulama içi asistan; test çözme / etkinlik / tam ekranda gizli. */
@@ -181,7 +223,7 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
    * Değerler `.enhanced-sidenav` (280px) ve `.enhanced-sidenav.collapsed` (72px) ile birebir aynıdır.
    */
   readonly sidenavContentOffsetPx = computed(() => {
-    if (this.isMobile() || this.isExamRoute()) {
+    if (this.isMobile() || this.isExamRoute() || this.topTabs()) {
       return 0;
     }
     return this.isSidenavCollapsed()
@@ -976,11 +1018,7 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
 
   logout() {
     // Tablet uygulamasında auth-ui yok (#1379): yerel oturum + sunucu logout'u AuthService yapar.
-    if (isTabletApp()) {
-      this.authService.logout();
-      return;
-    }
-    window.location.href = '/app/logout';
+    this.accountHub.logout();
   }
 
   // Profile menu actions

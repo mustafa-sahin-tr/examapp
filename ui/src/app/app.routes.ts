@@ -191,6 +191,18 @@ export const routes: Routes = [
       // Issue #373: yalnız öğrenci verisiyle çalışır; öğretmen/admin boş sayfa + 500 görüyordu → /dashboard'a yönlendirilir.
       { path: 'student-profile', component: StudentProfileComponent, canActivate: [authGuard, studentGuard] },
       {
+        // #1381: one search screen (tests + activities); the tablet tab bar's search button opens it.
+        path: 'search',
+        canActivate: [authGuard, studentGuard],
+        loadComponent: () => import('./pages/search/search.component').then((m) => m.SearchComponent),
+      },
+      {
+        // #1381: Account page — the tablet app's last tab (menu items that are not tabs, account, version, sign out).
+        path: 'account',
+        canActivate: [authGuard],
+        loadComponent: () => import('./pages/account/account.component').then((m) => m.AccountComponent),
+      },
+      {
         // #847: öğrencinin ayarları (sınıf, tema, hesap, veliler) profilden ayrı.
         path: 'student-settings',
         canActivate: [authGuard, studentGuard],

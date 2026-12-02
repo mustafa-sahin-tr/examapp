@@ -1,0 +1,74 @@
+<div class="acc" *transloco="let t">
+  <h1 class="acc__title">{{ t('accountHub.title') }}</h1>
+
+  @if (profile(); as p) {
+    <div class="acc__who" data-testid="account-who">
+      @if (p.avatarUrl) {
+        <img class="acc__avatar" [src]="p.avatarUrl" [alt]="t('layout.profile.avatarAlt')" />
+      } @else {
+        <span class="acc__avatar acc__avatar--initials" aria-hidden="true">{{ p.initials }}</span>
+      }
+      <div>
+        <div class="acc__name">{{ p.name }}</div>
+        @if (p.roleKey) {
+          <div class="acc__role">
+            {{ p.gradeName ? t('layout.profile.role.' + p.roleKey) + ' · ' + p.gradeName : t('layout.profile.role.' + p.roleKey) }}
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (rows().length) {
+    <h2 class="acc__group">{{ t('accountHub.groups.sections') }}</h2>
+    <nav class="acc__list" [attr.aria-label]="t('accountHub.groups.sections')">
+      @for (row of rows(); track row.id) {
+        <a class="acc__row" [routerLink]="row.route" [attr.data-testid]="'account-row-' + row.id">
+          <mat-icon class="acc__icon" aria-hidden="true">{{ row.icon }}</mat-icon>
+          <span class="acc__label">{{ t('layout.' + row.labelKey) }}</span>
+          @if (row.badge > 0) {
+            <span class="acc__badge">{{ row.badge > 99 ? '99+' : row.badge }}</span>
+          }
+          <mat-icon class="acc__chevron" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </nav>
+  }
+
+  <h2 class="acc__group">{{ t('accountHub.groups.account') }}</h2>
+  <nav class="acc__list" [attr.aria-label]="t('accountHub.groups.account')">
+    @if (isStudent) {
+      <a class="acc__row" routerLink="/student-profile" data-testid="account-row-profile">
+        <mat-icon class="acc__icon" aria-hidden="true">person</mat-icon>
+        <span class="acc__label">{{ t('layout.profile.myProfile') }}</span>
+        <mat-icon class="acc__chevron" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    }
+    <a class="acc__row" routerLink="/subscription" data-testid="account-row-subscription">
+      <mat-icon class="acc__icon" aria-hidden="true">workspace_premium</mat-icon>
+      <span class="acc__label">{{ t('layout.profile.mySubscription') }}</span>
+      <mat-icon class="acc__chevron" aria-hidden="true">chevron_right</mat-icon>
+    </a>
+    <a class="acc__row" routerLink="/notifications" data-testid="account-row-notifications">
+      <mat-icon class="acc__icon" aria-hidden="true">notifications</mat-icon>
+      <span class="acc__label">{{ t('layout.profile.notifications') }}</span>
+      <mat-icon class="acc__chevron" aria-hidden="true">chevron_right</mat-icon>
+    </a>
+  </nav>
+
+  <h2 class="acc__group">{{ t('accountHub.groups.about') }}</h2>
+  <div class="acc__list">
+    <div class="acc__row acc__row--static">
+      <mat-icon class="acc__icon" aria-hidden="true">info</mat-icon>
+      <span class="acc__label">{{ t('accountHub.version') }}</span>
+      <span class="acc__value" data-testid="account-version">{{ appVersion() }}</span>
+    </div>
+  </div>
+
+  <div class="acc__list acc__list--danger">
+    <button type="button" class="acc__row" data-testid="account-logout" (click)="logout()">
+      <mat-icon class="acc__icon" aria-hidden="true">logout</mat-icon>
+      <span class="acc__label">{{ t('layout.profile.logout') }}</span>
+    </button>
+  </div>
+</div>

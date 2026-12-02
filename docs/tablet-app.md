@@ -74,6 +74,23 @@ npm run tablet:android       # … and open Android Studio
   and `@capacitor/status-bar` with `overlaysWebView: false`, so the WebView starts below the bar;
   `TabletStatusBarService` colors the bar after the app theme (`--ms-surface`, light text on dark). Android was
   not affected.
+- **Navigation: top tab bar instead of the sidenav (#1381).** In the tablet app at tablet widths (≥ 769px) the
+  sidenav is hidden and the top bar shows centered tabs — the bottom bar's primary items (student: Home, Tests,
+  Practice, My Plan) plus **Account**. The Account page (`/account`) is an iOS-style grouped list: who is signed
+  in, the menu items that are not tabs (My Target, Private Lessons, Messages, Badges, Settings — the layout
+  publishes them through `AccountHubService`, so role / plan filtering stays in one place), My profile /
+  subscription / notifications, app version and sign out. The Account tab is also active on those pages. The
+  profile button and the global search box are hidden there. Phones keep the bottom bar. Preview it on the web with
+  `localStorage['hedefokul.topTabs'] = '1'` and a reload.
+- **Search (`/search`, students).** The tab bar's search button opens one search screen: tests and activities
+  (`GET worksheets?search=&kind=`), All / Tests / Activities tabs with counts (All shows 5 rows per kind), one-column
+  rows, recent searches on the device (`localStorage['hedefokul.recentSearches']`, only searches that found
+  something). The query is in `?q=`.
+- **Split test detail.** The student start view of a test / activity (`/test/:id`) is split at tablet widths:
+  cover, title, stats, Start / Continue and rules in a sticky left column, the detail cards in one column on the
+  right. The switch is `usesTabletLayout()` (`platform/tablet-ui.ts`), shared with the tab bar.
+- **App version:** Settings → About shows the store version and build (`1.0 (2)`, `@capacitor/app`), the web shows
+  the web version.
 - Simulator test without the login UI: run the app's PKCE login for a demo student from a script, then
   `xcrun simctl spawn <sim> defaults write com.mtafasahin.hedefokul CapacitorStorage.hedefokul.refresh_token <token>`
   and launch; the app restores the session from that token.

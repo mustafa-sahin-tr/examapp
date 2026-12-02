@@ -1,12 +1,28 @@
 <article *transloco="let t; prefix: 'worksheet-list'" class="wcard" [class.wcard--list]="viewMode === 'list'" [attr.aria-label]="t('card.aria')">
   <a
     class="wcard__cover"
-    [class.wcard__cover--plain]="!coverUrl"
+    [class.wcard__cover--art]="!coverUrl"
     [routerLink]="['/test', course.id]"
     [attr.aria-label]="t('card.openAria', { name: course.name })"
     [style.backgroundImage]="coverUrl ? 'url(' + coverUrl + ')' : null"
     [style.--wcard-subject]="subjectColor"
+    [attr.data-seed]="coverSeed"
   >
+    @if (!coverUrl) {
+      <span class="wcard__art" aria-hidden="true"><i></i><i></i><mat-icon>{{ coverIcon }}</mat-icon></span>
+    }
+    @if (isActivity || durationMinutes > 0) {
+      <span class="wcard__corner" aria-hidden="true">
+        @if (isActivity) {
+          {{ t('card.itemCount', { count: course.questionCount || 0 }) }}
+        } @else {
+          {{ t('card.durationMinutes', { minutes: durationMinutes }) }}
+        }
+      </span>
+    }
+    @if (!isTeacher && status === 'inprogress' && progressPercent > 0) {
+      <span class="wcard__coverbar" aria-hidden="true"><span [style.width.%]="progressPercent"></span></span>
+    }
     @if (isActivity) {
       <span class="wcard__tag wcard__tag--info" data-testid="activity-tag">{{ t('card.tagActivity') }}</span>
     } @else if (course.isPracticeTest) {
@@ -29,7 +45,7 @@
   <div class="wcard__body">
     <div class="wcard__headline">
       <h3 class="wcard__title">
-        <a [routerLink]="['/test', course.id]">{{ course.name }}</a>
+        <a class="wcard__stretch" [routerLink]="['/test', course.id]">{{ course.name }}</a>
       </h3>
 
       <button
@@ -89,8 +105,8 @@
         <span>{{ t('card.itemCount', { count: course.questionCount || 0 }) }}</span>
       } @else {
         <span>{{ t('card.questionCount', { count: course.questionCount || 0 }) }}</span>
-        <span aria-hidden="true">·</span>
-        <span>{{ t('card.durationMinutes', { minutes: durationMinutes }) }}</span>
+        <span class="wcard__meta-time" aria-hidden="true">·</span>
+        <span class="wcard__meta-time">{{ t('card.durationMinutes', { minutes: durationMinutes }) }}</span>
       }
       <span aria-hidden="true">·</span>
       <span>{{ t('card.solvedCount', { count: course.instanceCount || 0 }) }}</span>
@@ -121,7 +137,7 @@
       <span class="wcard__due">{{ dueLabel }}</span>
     }
 
-    <div class="wcard__actions">
+    <div class="wcard__actions" [class.wcard__actions--student]="!isTeacher">
       @if (isTeacher) {
         @if (canEdit) {
           <button type="button" class="wcard__btn wcard__btn--primary" (click)="openPrimary($event)">{{ t('card.edit') }}</button>

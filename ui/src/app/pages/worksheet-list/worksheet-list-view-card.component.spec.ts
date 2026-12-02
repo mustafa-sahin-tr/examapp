@@ -298,4 +298,48 @@ describe('WorksheetListViewCardComponent', () => {
             expect(el.textContent).toContain('Devam ediyor');
         });
     });
+
+    describe('cover (card redesign)', () => {
+        function render(partial: Partial<Test>, subjectName = 'Matematik'): HTMLElement {
+            const fixture = TestBed.createComponent(WorksheetListViewCardComponent);
+            fixture.componentInstance.course = { id: 1, name: 'W', questionCount: 8, ...partial } as Test;
+            fixture.componentInstance.subjectName = subjectName;
+            fixture.detectChanges();
+            return fixture.nativeElement as HTMLElement;
+        }
+
+        it('noImage_DrawsPlaceholderArtWithTheSubjectIcon_AndDurationOnTheCover', () => {
+            const el = render({ maxDurationSeconds: 840 } as Partial<Test>, 'Fen Bilimleri');
+
+            expect(el.querySelector('.wcard__cover--art .wcard__art mat-icon')?.textContent?.trim()).toBe('science');
+            expect(el.querySelector('.wcard__corner')?.textContent).toContain('14');
+        });
+
+        it('withImage_UsesTheImage_NoPlaceholderArt', () => {
+            const el = render({ imageUrl: '/img/cover.png' });
+
+            expect(el.querySelector('.wcard__art')).toBeNull();
+            expect((el.querySelector('.wcard__cover') as HTMLElement).style.backgroundImage).toContain('/img/cover.png');
+        });
+
+        it('untimedTest_NoDurationChip', () => {
+            const el = render({ maxDurationSeconds: 0 } as Partial<Test>);
+            expect(el.querySelector('.wcard__corner')).toBeNull();
+        });
+
+        it('coverSeed_VariesByTopic_SoSameSubjectCardsDiffer', () => {
+            setCourse({ subTopicId: 5 });
+            const a = component.coverSeed;
+            setCourse({ subTopicId: 6 });
+            expect(component.coverSeed).not.toBe(a);
+            expect(component.coverSeed).toBeGreaterThanOrEqual(0);
+            expect(component.coverSeed).toBeLessThan(4);
+        });
+
+        it('title_IsTheStretchedLinkThatOpensTheDetail', () => {
+            const el = render({});
+            const link = el.querySelector('.wcard__title a.wcard__stretch') as HTMLAnchorElement;
+            expect(link.getAttribute('href')).toBe('/test/1');
+        });
+    });
 });

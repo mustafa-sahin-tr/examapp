@@ -12,4 +12,10 @@ describe('subjectColorFor', () => {
     expect(subjectColorFor('')).toBe(DEFAULT_SUBJECT_COLOR);
     expect(subjectColorFor(null)).toBe(DEFAULT_SUBJECT_COLOR);
   });
+  it('middleSchoolSubjectsGetTheirOwnColor_FenIsNotTheDefaultNextToTurkce', () => {
+    expect(subjectColorFor('Fen Bilimleri')).toBe('var(--ms-subject-green)');
+    expect(subjectColorFor('Sosyal Bilgiler')).toBe('var(--ms-subject-teal)');
+    expect(subjectColorFor('Din Kültürü ve Ahlak Bilgisi')).toBe('var(--ms-subject-amber)');
+    expect(subjectColorFor('Türkçe')).toBe('var(--ms-subject-purple)');
+  });
 });

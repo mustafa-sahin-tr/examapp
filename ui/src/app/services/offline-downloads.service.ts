@@ -14,6 +14,20 @@ export type OfflineActionResult =
   | { ok: true; item?: OfflineDownload }
   | { ok: false; reason: 'limit' | 'notInProgress' | 'mockExam' | 'timedInProgress' | 'unsynced' | 'plan' | 'failed' };
 
+/** Result of sending a finished offline session (slice 5). `offline`: no network, it waits. */
+export type OfflineSyncResult =
+  | { ok: true; worksheetId: number; rejected: number }
+  | { ok: false; reason: 'offline' | 'busy' | 'failed' };
+
+/** `OfflineSyncResultDto` of `POST offline/sessions/{id}/sync`. */
+interface OfflineSyncResponse {
+  syncId: string;
+  savedAnswers: number;
+  rejectedAnswers: { instanceQuestionId: number; errorCode: string }[];
+  drawingsSaved: boolean;
+  status: number;
+}
+
 /**
  * Issue #1378 (slice 3): sessions downloaded to the tablet app. A download starts the session on the server
  * (`POST offline/worksheets/{id}`: normal access and plan rules), stores the package and every image under
@@ -32,7 +46,11 @@ export class OfflineDownloadsService {
   private loadedFor: number | null = null;
   private progressQueue: Promise<unknown> = Promise.resolve();
 
+  private readonly syncingSignal = signal<ReadonlySet<number>>(new Set());
+
   readonly items = this.itemsSignal.asReadonly();
+  /** Instance ids being sent right now. */
+  readonly syncing = this.syncingSignal.asReadonly();
   /** Worksheet ids being downloaded right now. */
   readonly downloading = this.downloadingSignal.asReadonly();
   readonly totalBytes = computed(() => this.itemsSignal().reduce((sum, i) => sum + i.sizeBytes, 0));
@@ -153,6 +171,70 @@ export class OfflineDownloadsService {
     return raw ? (JSON.parse(raw) as OfflinePackage) : null;
   }
 
+  /**
+   * Slice 5: sends a finished offline session (`POST offline/sessions/{id}/sync`: answers, drawings, finish). The sync id
+   * is written to `progress.json` before the request and reused until it succeeds, so a retry after a lost response is
+   * answered from the server's stored result instead of saving twice. Once the server has it (or already closed the
+   * session), the files and the list row go: the result is on the test page.
+   */
+  async sync(instanceId: number): Promise<OfflineSyncResult> {
+    const item = this.itemsSignal().find((i) => i.instanceId === instanceId);
+    if (!item || !item.finished) return { ok: false, reason: 'failed' };
+    if (this.syncingSignal().has(instanceId)) return { ok: false, reason: 'busy' };
+    this.setSyncing(instanceId, true);
+    try {
+      const progress = await this.updateProgress(instanceId, (p) => (p.syncId ||= newSyncId()), { work: true });
+      const body = {
+        syncId: progress.syncId,
+        answers: Object.entries(progress.answers).map(([id, a]) => ({
+          instanceQuestionId: Number(id),
+          selectedAnswerId: a.selectedAnswerId,
+          answerPayload: a.answerPayload ?? null,
+          timeTaken: Math.min(86_400, Math.max(0, Math.round(a.timeTaken || 0))),
+        })),
+        drawings: Object.values(progress.drawings),
+        finish: progress.finishedAt !== null,
+        activeSeconds: progress.activeSeconds,
+      };
+      let rejected = 0;
+      try {
+        const result = await firstValueFrom(this.http.post<OfflineSyncResponse>(`${API}/sessions/${instanceId}/sync`, body));
+        rejected = result.rejectedAnswers?.length ?? 0;
+      } catch (error) {
+        // 409 NotInProgress: the server already closed it (an earlier send whose answer got lost) — nothing left to send.
+        if (!(error instanceof HttpErrorResponse && error.status === 409 && errorCode(error) === 'NotInProgress')) {
+          if (error instanceof HttpErrorResponse && error.status === 0) return { ok: false, reason: 'offline' };
+          if (error instanceof HttpErrorResponse && error.status === 409 && errorCode(error) === 'SyncInProgress') return { ok: false, reason: 'busy' };
+          return { ok: false, reason: 'failed' };
+        }
+      }
+      const userId = this.userId();
+      if (userId !== null) {
+        await this.store.remove(this.itemPath(userId, instanceId));
+        await this.save(userId, this.itemsSignal().filter((i) => i.instanceId !== instanceId));
+      }
+      return { ok: true, worksheetId: item.worksheetId, rejected };
+    } catch {
+      return { ok: false, reason: 'failed' };
+    } finally {
+      this.setSyncing(instanceId, false);
+    }
+  }
+
+  /** Slice 5: sends every finished session, one after another (on app start, Downloads and when the network returns). */
+  async syncFinished(): Promise<{ sent: number; waiting: number }> {
+    await this.load();
+    let sent = 0;
+    let waiting = 0;
+    for (const item of this.itemsSignal().filter((i) => i.finished && i.state === 'inProgress')) {
+      const result = await this.sync(item.instanceId);
+      if (result.ok) sent++;
+      else waiting++;
+      if (!result.ok && result.reason === 'offline') break;
+    }
+    return { sent, waiting };
+  }
+
   /** Slice 4: the local progress of a download (empty before the first offline open). */
   async readProgress(instanceId: number): Promise<OfflineProgress> {
     const userId = this.userId();
@@ -207,6 +289,15 @@ export class OfflineDownloadsService {
     this.itemsSignal.set(items);
   }
 
+  private setSyncing(instanceId: number, on: boolean): void {
+    this.syncingSignal.update((current) => {
+      const next = new Set(current);
+      if (on) next.add(instanceId);
+      else next.delete(instanceId);
+      return next;
+    });
+  }
+
   private setDownloading(worksheetId: number, on: boolean): void {
     this.downloadingSignal.update((current) => {
       const next = new Set(current);
@@ -256,4 +347,19 @@ function blobToBase64(blob: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
+}
+
+function errorCode(error: HttpErrorResponse): string | undefined {
+  const body = error.error as { errorCode?: unknown } | null;
+  return typeof body?.errorCode === 'string' ? body.errorCode : undefined;
+}
+
+function newSyncId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  // Older WebViews: RFC 4122 v4 from getRandomValues.
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }

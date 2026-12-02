@@ -50,7 +50,10 @@
     "duration": "Duration",
     "questionCount": "Question count",
     "alphabetical": "A–Z",
-    "recent": "Recently studied"
+    "recent": "Recently studied",
+    "alphabeticalDesc": "Z–A",
+    "ascAria": "Ascending (reverse)",
+    "descAria": "Descending (reverse)"
   },
   "results": {
     "filtersButton": "Filters",

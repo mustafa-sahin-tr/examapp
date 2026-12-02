@@ -177,4 +177,13 @@ Slice 4 (offline solve, `ui/`):
   "Continue" on its detail page and a Downloads row open the offline route.
 - Not yet offline: the layout's counters (notifications, badges, assistant) fail quietly; question reports need the
   network. Cold start without network and sending are slice 5.
-- Next slices: sync and cold start (5), activities (6).
+Slice 5a (sending, `ui/`):
+
+- **Finished sessions are sent** with `POST offline/sessions/{id}/sync` (all local answers, drawings, `finish: true`,
+  `activeSeconds`): on app start (layout, 1.5 s after), on the browser `online` event, when Downloads opens, and when a
+  finished row is tapped (online → the result page; offline → "sent when you are online").
+- The `syncId` is written to `progress.json` before the request and reused until a send succeeds, so a retry after a
+  lost response gets the server's stored result. 409 `NotInProgress` (already closed on the server) counts as sent.
+- After a send the files and the row are removed; the result lives on the test page (Completed tab).
+- Unfinished sessions are not sent yet (answers stay on the device until the student finishes).
+- Next: cold start without network and the logout warning with unsent work (5b), activities (6).

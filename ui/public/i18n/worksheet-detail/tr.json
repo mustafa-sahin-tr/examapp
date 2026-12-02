@@ -1,4 +1,5 @@
 {
+  "back": "Geri",
   "state": {
     "loading": "Sınav yükleniyor...",
     "retry": "Tekrar Dene"

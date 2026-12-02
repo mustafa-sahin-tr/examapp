@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import type { MockedObject } from "vitest";
 import { Component, Input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -97,6 +98,19 @@ describe('WorksheetDetailComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('goBack_ReturnsToThePreviousPage_OrToTestsWhenOpenedDirectly', () => {
+        const location = TestBed.inject(Location);
+        const back = vi.spyOn(location, 'back').mockImplementation(() => undefined);
+        (router as any).lastSuccessfulNavigation = signal({ previousNavigation: {} });
+        (component as any).goBack();
+        expect(back).toHaveBeenCalled();
+        expect(router.navigate).not.toHaveBeenCalled();
+
+        (router as any).lastSuccessfulNavigation = signal({ previousNavigation: null });
+        (component as any).goBack();
+        expect(router.navigate).toHaveBeenCalledWith(['/tests']);
     });
 
     // Detay yüklendi ama test (`exam`) henüz gelmedi: şablon ve oturum getter'ları patlamaz (TypeError 'instance').

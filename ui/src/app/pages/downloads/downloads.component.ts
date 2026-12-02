@@ -34,21 +34,45 @@ export class DownloadsComponent implements OnInit {
   readonly totalSize = computed(() => formatSize(this.downloads.totalBytes()));
   protected readonly WorksheetKind = WorksheetKind;
 
+  readonly syncing = this.downloads.syncing;
+
   async ngOnInit(): Promise<void> {
     try {
       await this.downloads.load();
     } finally {
       this.loading.set(false);
     }
+    // Slice 5: finished sessions go to the server as soon as there is a network.
+    const { sent } = await this.downloads.syncFinished();
+    if (sent > 0) this.notify('sent', { count: sent });
   }
 
   size(item: OfflineDownload): string {
     return formatSize(item.sizeBytes);
   }
 
-  /** Solve from the device (slice 4); a synced one is on the server, so its test page shows the result. */
-  open(item: OfflineDownload): void {
-    void this.router.navigate(item.state === 'synced' ? ['/test', item.worksheetId] : ['/offline', item.instanceId]);
+  /**
+   * Solve from the device (slice 4). A finished one has nothing left to solve: it is sent now (slice 5) and its result
+   * opens; without a network it waits with a message.
+   */
+  async open(item: OfflineDownload): Promise<void> {
+    if (!item.finished) {
+      void this.router.navigate(['/offline', item.instanceId]);
+      return;
+    }
+    if (this.syncing().has(item.instanceId)) return;
+    const result = await this.downloads.sync(item.instanceId);
+    if (result.ok) {
+      this.notify(result.rejected > 0 ? 'sentWithRejected' : 'sentOne', { count: result.rejected });
+      void this.router.navigate(['/test', result.worksheetId]);
+      return;
+    }
+    if (result.reason === 'busy') return;
+    this.notify(result.reason === 'offline' ? 'waitingForNetwork' : 'sendFailed');
+  }
+
+  private notify(key: string, params?: Record<string, unknown>): void {
+    this.snackBar.open(this.transloco.translate(`downloads.${key}`, params), this.transloco.translate('downloads.dismiss'), { duration: 4000 });
   }
 
   async remove(item: OfflineDownload): Promise<void> {

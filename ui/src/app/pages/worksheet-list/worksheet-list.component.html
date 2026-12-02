@@ -180,6 +180,11 @@
             <span>{{ currentSortLabel() }}</span>
             <mat-icon>expand_more</mat-icon>
           </button>
+          <!-- Ascending / descending for the chosen field (user request 2026-12-02). -->
+          <button type="button" class="wl__sort wl__sort-dir" data-testid="sort-dir" (click)="toggleSortDir()"
+            [attr.aria-label]="t(sortDir() === 'asc' ? 'sort.ascAria' : 'sort.descAria')" [attr.title]="t(sortDir() === 'asc' ? 'sort.ascAria' : 'sort.descAria')">
+            <mat-icon>{{ sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+          </button>
         </div>
       </div>
 
@@ -311,10 +316,10 @@
         @if (viewMode() === 'list') {
           <div class="wl__listhead">
             @if (isTeacher) { <span class="wl__listhead-check"></span> }
-            <button type="button" (click)="setSort('alphabetical')">{{ t('listHead.test') }}</button>
+            <button type="button" (click)="setSort('alphabetical')" [attr.aria-sort]="sortBy() === 'alphabetical' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : null">{{ t('listHead.test') }}@if (sortBy() === 'alphabetical') {<mat-icon class="wl__listhead-dir" aria-hidden="true">{{ sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>}</button>
             <span>{{ t('listHead.subjectGrade') }}</span>
-            <button type="button" (click)="setSort('questionCount')">{{ t('listHead.questions') }}</button>
-            <button type="button" (click)="setSort('duration')">{{ t('listHead.duration') }}</button>
+            <button type="button" (click)="setSort('questionCount')" [attr.aria-sort]="sortBy() === 'questionCount' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : null">{{ t('listHead.questions') }}@if (sortBy() === 'questionCount') {<mat-icon class="wl__listhead-dir" aria-hidden="true">{{ sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>}</button>
+            <button type="button" (click)="setSort('duration')" [attr.aria-sort]="sortBy() === 'duration' ? (sortDir() === 'asc' ? 'ascending' : 'descending') : null">{{ t('listHead.duration') }}@if (sortBy() === 'duration') {<mat-icon class="wl__listhead-dir" aria-hidden="true">{{ sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>}</button>
             <span>{{ t('listHead.status') }}</span>
             <span></span>
           </div>

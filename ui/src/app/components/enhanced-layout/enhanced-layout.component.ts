@@ -19,6 +19,8 @@ import { AuthService } from '../../services/auth.service';
 import { usesTabletLayout } from '../../platform/tablet-ui';
 import { isTabletApp } from '../../platform/platform-urls';
 import { isTabletRoute } from '../../platform/tablet-routes';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { OfflineDownloadsService } from '../../services/offline-downloads.service';
 import { AccountHubService } from '../../services/account-hub.service';
 import { AdminPendingService } from '../../services/admin-pending.service';
 import { SchoolAdminService } from '../../services/school-admin.service';
@@ -187,6 +189,24 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   /** Issue #1378: Downloads tab — students in the tablet app only (offline solving needs the app's file storage). */
   readonly showDownloadsTab = isTabletApp() && inject(AuthService).hasRealmRole('Student');
   readonly downloadsTabActive = computed(() => this.currentUrl().split(/[?#]/)[0] === '/downloads');
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly offlineDownloads = this.showDownloadsTab ? inject(OfflineDownloadsService) : null;
+  /** Issue #1378 (slice 5): finished offline sessions are sent on start and whenever the network comes back. */
+  private readonly offlineAutoSync = this.offlineDownloads ? this.startOfflineAutoSync(this.offlineDownloads) : undefined;
+
+  private startOfflineAutoSync(downloads: OfflineDownloadsService): void {
+    const run = async () => {
+      const { sent } = await downloads.syncFinished().catch(() => ({ sent: 0 }));
+      if (sent > 0) {
+        this.snackBar.open(this.transloco.translate('downloads.sent', { count: sent }), this.transloco.translate('downloads.dismiss'), { duration: 4000 });
+      }
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', run);
+      inject(DestroyRef).onDestroy(() => window.removeEventListener('online', run));
+    }
+    setTimeout(() => void run(), 1500);
+  }
   /** The Account tab (last tab) holds the rest of the menu: active on /account and on any page listed there. */
   readonly accountTabActive = computed(
     () => this.currentUrl().split(/[?#]/)[0] === '/account' || this.moreMenuActive()

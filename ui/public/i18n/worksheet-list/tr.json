@@ -50,7 +50,10 @@
     "duration": "Süre",
     "questionCount": "Soru sayısı",
     "alphabetical": "A–Z",
-    "recent": "Son çalıştığım"
+    "recent": "Son çalıştığım",
+    "alphabeticalDesc": "Z–A",
+    "ascAria": "Artan sıralama (tersine çevir)",
+    "descAria": "Azalan sıralama (tersine çevir)"
   },
   "results": {
     "filtersButton": "Filtreler",

@@ -1390,13 +1390,19 @@
       "downloaded": "Downloaded",
       "inProgress": "Not sent",
       "synced": "Sent",
-      "finished": "Finished, not sent"
+      "finished": "Finished, not sent",
+      "sending": "Sending…"
     },
     "remove": "Delete download {{name}}",
     "removed": "Download deleted.",
     "removeUnsynced": "It can't be deleted before your answers are sent.",
     "removeFailed": "Couldn't delete it. Try again when you're online.",
     "dismiss": "OK",
+    "sent": "{{count}} offline test(s) sent.",
+    "sentOne": "Your answers were sent.",
+    "sentWithRejected": "Sent; {{count}} answer(s) could not be saved.",
+    "waitingForNetwork": "This test is finished; your answers are sent when you are online.",
+    "sendFailed": "Could not send it. Try again in a moment.",
     "finishedOffline": "Test finished. Your answers are sent when you are online.",
     "note": "Deleting a download you never opened gives the use back.",
     "button": {

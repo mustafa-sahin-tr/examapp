@@ -36,6 +36,7 @@ import {
   WorksheetListFilter,
   WorksheetListTab,
   WorksheetSortBy,
+  WorksheetSortDir,
 } from '../../models/worksheet-list-filter';
 import { AuthService } from '../../services/auth.service';
 import { LocaleService } from '../../services/locale.service';
@@ -139,6 +140,8 @@ export class WorksheetListComponent implements OnInit {
   /** #834: kullanıcı bir sekmeye bastı mı (varsayılan "Bana atananlar" geçişi yalnız ilk açılışta). */
   private tabChosen = false;
   readonly sortBy = signal<WorksheetSortBy>('newest');
+  /** Sort direction; each field starts with its natural one ({@link defaultSortDir}) and the arrow button flips it. */
+  readonly sortDir = signal<WorksheetSortDir>('desc');
 
   // Her veri kaynağının kendi loading/error sinyali var; şablon aktif sekmeye göre birleşik okur.
   readonly discoverLoading = signal(false);
@@ -338,8 +341,10 @@ export class WorksheetListComponent implements OnInit {
       this.search.set(search);
       if (section === 'newest') {
         this.sortBy.set('newest');
+        this.sortDir.set(defaultSortDir('newest'));
       } else if (section === 'popular' || section === 'hot') {
         this.sortBy.set('popular');
+        this.sortDir.set(defaultSortDir('popular'));
       }
       this.pageNumber.set(1);
 
@@ -382,7 +387,7 @@ export class WorksheetListComponent implements OnInit {
       includeShared: this.isTeacher && this.includeShared() ? true : undefined,
       kind: this.listKind(),
       sortBy: this.sortBy(),
-      sortDir: this.sortBy() === 'alphabetical' ? 'asc' : undefined,
+      sortDir: this.sortDir(),
       pageNumber: this.pageNumber(),
       pageSize: this.pageSize(),
     };
@@ -525,11 +530,21 @@ export class WorksheetListComponent implements OnInit {
     });
   }
 
+  /** Picks a sort field with its natural direction; picking the active field again (list headers) flips the direction. */
   setSort(sort: WorksheetSortBy): void {
     if (this.sortBy() === sort) {
+      this.toggleSortDir();
       return;
     }
     this.sortBy.set(sort);
+    this.sortDir.set(defaultSortDir(sort));
+    this.pageNumber.set(1);
+    this.fetch();
+  }
+
+  /** The arrow next to the sort menu: ascending ↔ descending for the current field. */
+  toggleSortDir(): void {
+    this.sortDir.update((dir) => (dir === 'asc' ? 'desc' : 'asc'));
     this.pageNumber.set(1);
     this.fetch();
   }
@@ -541,6 +556,7 @@ export class WorksheetListComponent implements OnInit {
 
   currentSortLabel(): string {
     const active = this.sortOptions.find((o) => o.value === this.sortBy());
+    if (active?.value === 'alphabetical' && this.sortDir() === 'desc') return this.tr('sort.alphabeticalDesc');
     return active ? this.sortLabel(active.value) : this.tr('sort.fallback');
   }
 
@@ -925,4 +941,9 @@ export class WorksheetListComponent implements OnInit {
     };
   }
 
+}
+
+/** Natural first direction of a sort field: newest / popular / recently studied first, the rest smallest or A first. */
+export function defaultSortDir(sort: WorksheetSortBy): WorksheetSortDir {
+  return sort === 'newest' || sort === 'popular' || sort === 'recent' ? 'desc' : 'asc';
 }

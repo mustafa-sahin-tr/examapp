@@ -1498,3 +1498,32 @@ table {
   font-size: 11px;
   background: var(--ms-surface-medium);
 }
+
+// Back button above the detail (user request 2026-12-02).
+.wd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0 0 -8px -8px;
+  padding: 6px 12px 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ms-text-muted, var(--ms-text));
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ms-surface-medium);
+    color: var(--ms-text);
+  }
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}

@@ -13,6 +13,10 @@
   } @else if (detail()) {
    @if (detail(); as d) {
     <div class="wd-page">
+      <!-- Back to where the student came from (the list keeps its tab / filters), else to Tests (user request 2026-12-02). -->
+      <button type="button" class="wd-back" data-testid="detail-back" (click)="goBack()">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon><span>{{ t('back') }}</span>
+      </button>
       <!-- Issue #819: öğretmen rolü olmayan admin: yalnız özet (öğrenci akışı yok) + aşağıdaki paylaşım kartı. -->
       @if (view() === 'admin') {
         <section class="card admin-summary" data-testid="admin-summary">

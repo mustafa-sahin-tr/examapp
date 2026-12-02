@@ -7,6 +7,7 @@ import { of, throwError } from 'rxjs';
 import { DashboardComponent } from './dashboard.component';
 import { AssignedWorksheet } from '../../models/assignment';
 import { TestService } from '../../services/test.service';
+import { Paged, Test } from '../../models/test-instance';
 import { BadgeService, BadgeProgressItem, BadgeProgressResponse } from '../../services/badge.service';
 import { StudentResetService } from '../../services/student-reset.service';
 import { StudentService } from '../../services/student.service';
@@ -116,7 +117,8 @@ describe('DashboardComponent', () => {
         localStorage.removeItem('user');
         authUser = signal<UserProfile | null>({ id: 16 } as UserProfile);
         testServiceSpy = {
-            getActiveAssignments: vi.fn().mockName("TestService.getActiveAssignments")
+            getActiveAssignments: vi.fn().mockName("TestService.getActiveAssignments"),
+            listWorksheets: vi.fn().mockName("TestService.listWorksheets")
         } as unknown as MockedObject<TestService>;
         badgeServiceSpy = {
             getUserActivity: vi.fn().mockName("BadgeService.getUserActivity"),
@@ -127,6 +129,7 @@ describe('DashboardComponent', () => {
         } as unknown as MockedObject<StudentService>;
 
         testServiceSpy.getActiveAssignments.mockReturnValue(of([]));
+        testServiceSpy.listWorksheets.mockReturnValue(of({ items: [], totalCount: 0, pageNumber: 1, pageSize: 12 } as unknown as Paged<Test>));
         badgeServiceSpy.getUserActivity.mockReturnValue(of({ userId: 16, startDateUtc: NOW_ISO, endDateUtc: NOW_ISO, days: [] }));
         badgeServiceSpy.getUserBadgeProgress.mockReturnValue(of(badgeProgressResponse([])));
         studentServiceSpy.getLastLogin.mockReturnValue(of({ lastLoginAtUtc: null }));
@@ -172,6 +175,29 @@ describe('DashboardComponent', () => {
             vi.useRealTimers();
             clockInstalled = false;
         }
+    });
+
+    describe('continue shelf (issue #1381)', () => {
+        it('startedTests_ShowShelfWithProgress_SeeAllOpensInProgressTab', () => {
+            testServiceSpy.listWorksheets.mockReturnValue(of({
+                items: [{ id: 7, name: 'Fractions', imageUrl: '', questionCount: 10,
+                    instance: { totalQuestions: 10, correctAnswers: 3, wrongAnswers: 1 } }],
+                totalCount: 1, pageNumber: 1, pageSize: 12,
+            } as unknown as Paged<Test>));
+            const fixture = TestBed.createComponent(DashboardComponent);
+            fixture.detectChanges();
+            const el: HTMLElement = fixture.nativeElement;
+            expect(el.querySelector('[data-test="continue-shelf"]')).not.toBeNull();
+            expect(fixture.componentInstance.progressPercent(fixture.componentInstance.continueTests()[0])).toBe(40);
+            (el.querySelector('[data-test="continue-see-all"]') as HTMLButtonElement).click();
+            expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/tests'], { queryParams: { tab: 'inprogress' } });
+        });
+
+        it('noStartedTests_HidesShelf', () => {
+            const fixture = TestBed.createComponent(DashboardComponent);
+            fixture.detectChanges();
+            expect(fixture.nativeElement.querySelector('[data-test="continue-shelf"]')).toBeNull();
+        });
     });
 
     describe('lastLoginLabel', () => {

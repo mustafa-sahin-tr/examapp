@@ -27,6 +27,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
 import { PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { AssignedWorksheet } from '../../models/assignment';
 import { Paged, Test } from '../../models/test-instance';
+import { testProgressPercent } from '../../models/test-progress';
 import { Subject } from '../../models/subject';
 import {
   DURATION_BUCKET_RANGES,
@@ -355,6 +356,10 @@ export class WorksheetListComponent implements OnInit {
 
     // Atanmış testler (`assignments/active`) yalnız öğrenciye açık; öğretmende istek 403 döner (#557).
     if (this.isStudent) {
+      // #1381: home "Continue" shelf → "See all" opens the In Progress tab (`?tab=inprogress`).
+      if (this.route.snapshot.queryParamMap?.get('tab') === 'inprogress') {
+        this.setTab('inprogress');
+      }
       this.loadAssignments();
       this.loadStatusBuckets();
     }
@@ -905,17 +910,9 @@ export class WorksheetListComponent implements OnInit {
    * Instance yoksa null → rozet render edilmez; toplam soru bilinmiyorsa %0.
    */
   resumeProgressPercent(test: Test): number | null {
-    const instance = test.instance;
-    if (!instance) {
-      return null;
-    }
-    const total = instance.totalQuestions || test.questionCount || 0;
-    if (!total) {
-      return 0;
-    }
-    const answered = (instance.correctAnswers ?? 0) + (instance.wrongAnswers ?? 0);
-    return Math.min(100, Math.round((answered / total) * 100));
+    return testProgressPercent(test);
   }
+
 
   private mapAssignmentToTest(a: AssignedWorksheet): Test {
     return {

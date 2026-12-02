@@ -24,6 +24,8 @@ import { TestService } from '../../services/test.service';
 import { AuthService } from '../../services/auth.service';
 import { AssignedWorksheet } from '../../models/assignment';
 import { Test } from '../../models/test-instance';
+import { testProgressPercent } from '../../models/test-progress';
+import { WorksheetKind } from '../../models/activity';
 import {
   BadgeProgressItem,
   BadgeProgressSummary,
@@ -165,6 +167,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private readonly assignments = signal<AssignmentCardViewModel[]>([]);
+  /** #1381: "Continue where you left off" shelf — started, unfinished tests (newest first); empty → shelf hidden. */
+  readonly continueTests = signal<Test[]>([]);
+  readonly progressPercent = testProgressPercent;
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   /** #835: son 4 haftanın günleri (ızgara ve istatistik). */
@@ -316,6 +321,13 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.testService
+      .listWorksheets({ statuses: [0], pageSize: 12, sortBy: 'recent', kind: WorksheetKind.Test })
+      .subscribe({
+        next: (page) => this.continueTests.set(page?.items ?? []),
+        error: () => this.continueTests.set([]),
+      });
+
     this.testService.getActiveAssignments().subscribe({
       next: (assignments) => {
         const viewModels = assignments.map((assignment) => ({
@@ -483,6 +495,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     void this.router.navigate(['/practice']);
+  }
+
+  openTest(test: Test): void {
+    if (test.id) {
+      this.router.navigate(['/test', test.id]);
+    }
+  }
+
+  openAllInProgress(): void {
+    this.router.navigate(['/tests'], { queryParams: { tab: 'inprogress' } });
   }
 
   onFlashcardReview(): void {

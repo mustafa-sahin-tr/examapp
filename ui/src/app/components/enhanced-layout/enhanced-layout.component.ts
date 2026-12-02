@@ -24,6 +24,7 @@ import { ThemeConfigService } from '../../services/theme-config.service';
 import { EMPTY, Subject, forkJoin, fromEvent, interval, merge, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, filter, map, startWith, switchMap, takeUntil, throttleTime } from 'rxjs/operators';
 import { SidenavService } from '../../services/sidenav.service';
+import { AppVersionService } from '../../platform/app-version.service';
 import { TEACHER_APPROVAL_PENDING_URL, teacherAccountApprovalOf } from '../../models/teacher-approval.model';
 import { SignalRService } from '../../services/signalr.service';
 import { BookingService } from '../../services/booking.service';
@@ -132,6 +133,7 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly sidenavService = inject(SidenavService);
   private readonly breakpointObserver = inject(BreakpointObserver);
+  readonly appVersion = inject(AppVersionService).label;
   /** Aktif URL (redirect sonrası). NavigationEnd ile güncellenir; ilk değer mevcut URL. */
   private readonly currentUrl = toSignal(
     this.router.events.pipe(

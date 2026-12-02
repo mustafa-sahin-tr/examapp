@@ -90,4 +90,13 @@
   }
   <!-- Issue #419 / #436: bağlı veliler (salt okunur). -->
   <app-student-parents-card />
+
+  <!-- Issue #1381: app version (tablet: store version + build, for TestFlight / Play internal testers). -->
+  <section class="ss__card" aria-labelledby="ss-about">
+    <h2 id="ss-about" class="ss__title">{{ t('about.title') }}</h2>
+    <div class="ss__row">
+      <span class="ss__note">{{ t('about.version') }}</span>
+      <span class="ss__value" data-testid="settings-app-version">{{ appVersion() }}</span>
+    </div>
+  </section>
 </div>

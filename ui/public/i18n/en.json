@@ -1232,6 +1232,10 @@
       "title": "School approval pending",
       "body": "Once a teacher at your school or an administrator approves your {{ school }} membership, school assignments, the school leaderboard and in-school messaging will open up.",
       "bodyGeneric": "Once a teacher at your school or an administrator approves your school membership, school assignments, the school leaderboard and in-school messaging will open up."
+    },
+    "continue": {
+      "title": "Continue where you left off",
+      "seeAll": "See all"
     }
   },
   "myPrograms": {

@@ -1,0 +1,45 @@
+<div class="dl" *transloco="let t; prefix: 'downloads'">
+  <header class="dl__head">
+    <h1 class="dl__title">{{ t('title') }}</h1>
+    @if (items().length) {
+      <p class="dl__meta" data-testid="downloads-meta">{{ t('meta', { count: items().length, max: max, size: totalSize() }) }}</p>
+    }
+  </header>
+
+  @if (loading()) {
+    <p class="dl__state" aria-busy="true">{{ t('loading') }}</p>
+  } @else if (!items().length) {
+    <div class="dl__state" data-testid="downloads-empty">
+      <mat-icon aria-hidden="true">download_for_offline</mat-icon>
+      <p class="dl__state-title">{{ t('emptyTitle') }}</p>
+      <p>{{ t('emptyText') }}</p>
+      <a mat-flat-button routerLink="/tests">{{ t('browseTests') }}</a>
+    </div>
+  } @else {
+    <ul class="dl__list" role="list">
+      @for (item of items(); track item.instanceId) {
+        <li class="dl__row" [attr.data-testid]="'download-' + item.instanceId">
+          <button type="button" class="dl__open" (click)="open(item)">
+            <span class="dl__icon" aria-hidden="true">
+              <mat-icon>{{ item.kind === WorksheetKind.Activity ? 'extension' : 'quiz' }}</mat-icon>
+            </span>
+            <span class="dl__text">
+              <span class="dl__name">{{ item.name }}</span>
+              <span class="dl__sub">
+                @if (item.subjectName) { {{ item.subjectName }} · }
+                {{ t('questions', { count: item.questionCount }) }} · {{ size(item) }} · {{ item.downloadedAt | date: 'd MMM' }}
+              </span>
+            </span>
+            <span class="dl__chip dl__chip--{{ item.state }}">{{ t('state.' + item.state) }}</span>
+          </button>
+          <button mat-icon-button type="button" class="dl__remove" [attr.data-testid]="'download-remove-' + item.instanceId"
+            [disabled]="removing() !== null || item.state === 'inProgress'" [attr.aria-label]="t('remove', { name: item.name })"
+            (click)="remove(item)">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="dl__note">{{ t('note') }}</p>
+  }
+</div>

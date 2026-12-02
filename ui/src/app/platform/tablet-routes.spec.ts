@@ -1,7 +1,7 @@
 import { Route, Routes } from '@angular/router';
 
 import { routes } from '../app.routes';
-import { TABLET_ROUTE_PATHS, tabletRoutes } from './tablet-routes';
+import { TABLET_ROUTE_PATHS, isTabletRoute, tabletRoutes } from './tablet-routes';
 
 function allPaths(config: Routes, prefix = ''): string[] {
   return config.flatMap((route: Route) => {
@@ -18,6 +18,21 @@ describe('tabletRoutes (#1379)', () => {
     for (const path of ['dashboard', 'tests', 'testsolve/:testInstanceId', 'activity/:testInstanceId', 'practice', 'my-mock-exams']) {
       expect(paths.has(path)).toBe(true);
     }
+  });
+
+  it('tabletRoutes_KeepsEveryScreenTheTabBarOpens_issue1381', () => {
+    // Account tab, search button and Downloads tab (#1378) of the tablet top bar; a missing one fell to the dashboard.
+    for (const path of ['account', 'search', 'downloads']) {
+      expect(paths.has(path)).toBe(true);
+    }
+  });
+
+  it('isTabletRoute_MatchesStaticAndParameterPaths', () => {
+    expect(isTabletRoute('/my-target')).toBe(true);
+    expect(isTabletRoute('/flashcards/3')).toBe(true);
+    expect(isTabletRoute('/tests?tab=inprogress')).toBe(true);
+    expect(isTabletRoute('/tutors')).toBe(false);
+    expect(isTabletRoute('/teacher-messages')).toBe(false);
   });
 
   it('tabletRoutes_DropsNonStudentScreensAndPurchases', () => {

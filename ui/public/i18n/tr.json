@@ -169,6 +169,7 @@
       "label": "Ana bölümler",
       "more": "Daha fazla",
       "account": "Hesabım",
+      "downloads": "İndirilenler",
       "search": "Ara"
     }
   },
@@ -1375,6 +1376,37 @@
       "sections": "Diğer bölümler",
       "account": "Hesabım",
       "about": "Hakkında"
+    }
+  },
+  "downloads": {
+    "title": "İndirilenler",
+    "meta": "{{count}}/{{max}} · {{size}}",
+    "loading": "Yükleniyor…",
+    "emptyTitle": "Henüz indirilen yok",
+    "emptyText": "Bir testin sayfasında \"İndir\"e dokun; internet olmadan da çözebilirsin.",
+    "browseTests": "Testlere göz at",
+    "questions": "{{count}} soru",
+    "state": {
+      "downloaded": "İndirildi",
+      "inProgress": "Gönderilmedi",
+      "synced": "Gönderildi"
+    },
+    "remove": "{{name}} indirmesini sil",
+    "removed": "İndirme silindi.",
+    "removeUnsynced": "Cevapların gönderilmeden silinemez.",
+    "removeFailed": "Silinemedi. İnternete bağlanınca tekrar dene.",
+    "dismiss": "Tamam",
+    "note": "Hiç açılmamış bir indirmeyi silersen hakkın geri gelir.",
+    "button": {
+      "download": "İndir",
+      "downloading": "İndiriliyor…",
+      "downloaded": "İndirildi",
+      "done": "İndirildi. İndirilenler sekmesinden açabilirsin.",
+      "limit": "En fazla {{max}} indirme olabilir. Önce birini sil.",
+      "notInProgress": "Bu test bitmiş; indirilemez.",
+      "mockExam": "Denemeler indirilemez.",
+      "timedInProgress": "Süreli bu teste başlamışsın; internetle bitirmelisin.",
+      "failed": "İndirilemedi. Bağlantını kontrol edip tekrar dene."
     }
   },
   "search": {

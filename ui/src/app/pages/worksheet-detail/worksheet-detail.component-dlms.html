@@ -120,6 +120,16 @@
                   <mat-icon>replay</mat-icon>{{ t('activity.retake') }}
                 </button>
               }
+              <!-- Issue #1378: download for offline solving (tablet app). Not for a finished session. -->
+              @if (offlineEnabled && (!exam?.instance || instanceStarted)) {
+                @if (isDownloaded(exam.id)) {
+                  <span class="chip" data-testid="download-done"><mat-icon>download_done</mat-icon>{{ 'downloads.button.downloaded' | transloco }}</span>
+                } @else {
+                  <button class="btn btn-ghost" data-testid="download-cta" [disabled]="isDownloading(exam.id)" (click)="downloadForOffline(exam.id)">
+                    <mat-icon>download</mat-icon>{{ (isDownloading(exam.id) ? 'downloads.button.downloading' : 'downloads.button.download') | transloco }}
+                  </button>
+                }
+              }
             </div>
             <ul class="hero-rules" data-testid="start-rules">
               @if (!isActivity()) {

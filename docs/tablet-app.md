@@ -145,4 +145,20 @@ Slice 2 (sync):
   `SyncInProgress`; a claim left without a response for 2 minutes (crashed request) is taken over. A new id after the
   session is finished: 409 `NotInProgress` (the app then reads the result). Duplicate item in one batch: 400.
 - The device timer is not checked on the server (client time is not trusted either way).
-- Next slices: download manager (3), offline solve (4), sync and cold start (5), activities (6).
+Slice 3 (download manager, `ui/`, tablet app only):
+
+- **Download** on the test detail (students, not for a finished session) calls `POST offline/worksheets/{id}`, then
+  fetches every package image once and stores it with `@capacitor/filesystem` (`Directory.Data`) under
+  `offline/u<userId>/<instanceId>/` (`package.json`, `img/<n>.<ext>`). Images are keyed by their storage path without the
+  signature (`images` map in the index), so slice 4 can swap the signed URLs for local files. A failed image removes the
+  half-written folder; plan refusals (403/429) go to the global entitlement dialog.
+- **Index** `offline/u<userId>/index.json` lists the downloads (name, kind, question count, time limit, size, state
+  `downloaded | inProgress | synced`). Per user, so a shared tablet keeps each student's downloads apart. At most
+  `OFFLINE_MAX_DOWNLOADS` (20).
+- **Downloads tab** (`/downloads`, top tabs, tablet app students only): list with size and state, delete. Deleting a
+  `downloaded` session calls `DELETE offline/sessions/{id}` first (404/409 still delete the files; a network error keeps
+  them); `inProgress` (unsent answers) cannot be deleted. A row opens the test page until offline solving (slice 4).
+- Storage sits behind `OFFLINE_STORE` (`platform/offline-store.ts`), so tests use an in-memory store.
+- The tablet router now also keeps `account` and `search` (tab bar targets), and the Account page lists only rows whose
+  route exists in the tablet app (`isTabletRoute`).
+- Next slices: offline solve (4), sync and cold start (5), activities (6).

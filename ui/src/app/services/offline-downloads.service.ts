@@ -175,10 +175,11 @@ export class OfflineDownloadsService {
    * Slice 5: sends a finished offline session (`POST offline/sessions/{id}/sync`: answers, drawings, finish). The sync id
    * is written to `progress.json` before the request and reused until it succeeds, so a retry after a lost response is
    * answered from the server's stored result instead of saving twice. Once the server has it (or already closed the
-   * session), the files and the list row go: the result is on the test page.
+   * session), the row becomes `synced` ("Sent"): it opens the result and stays until the student deletes it.
    */
   async sync(instanceId: number): Promise<OfflineSyncResult> {
     const item = this.itemsSignal().find((i) => i.instanceId === instanceId);
+    if (item?.state === 'synced') return { ok: true, worksheetId: item.worksheetId, rejected: 0 };
     if (!item || !item.finished) return { ok: false, reason: 'failed' };
     if (this.syncingSignal().has(instanceId)) return { ok: false, reason: 'busy' };
     this.setSyncing(instanceId, true);
@@ -208,10 +209,10 @@ export class OfflineDownloadsService {
           return { ok: false, reason: 'failed' };
         }
       }
+      // The row stays as "Sent" (its result opens from it) until the student deletes it.
       const userId = this.userId();
       if (userId !== null) {
-        await this.store.remove(this.itemPath(userId, instanceId));
-        await this.save(userId, this.itemsSignal().filter((i) => i.instanceId !== instanceId));
+        await this.save(userId, this.itemsSignal().map((i) => (i.instanceId === instanceId ? { ...i, state: 'synced' as const } : i)));
       }
       return { ok: true, worksheetId: item.worksheetId, rejected };
     } catch {

@@ -1047,7 +1047,7 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
 
   logout() {
     // Tablet uygulamasında auth-ui yok (#1379): yerel oturum + sunucu logout'u AuthService yapar.
-    this.accountHub.logout();
+    void this.accountHub.logout();
   }
 
   // Profile menu actions

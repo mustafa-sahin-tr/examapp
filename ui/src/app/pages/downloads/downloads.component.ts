@@ -52,10 +52,14 @@ export class DownloadsComponent implements OnInit {
   }
 
   /**
-   * Solve from the device (slice 4). A finished one has nothing left to solve: it is sent now (slice 5) and its result
-   * opens; without a network it waits with a message.
+   * Solve from the device (slice 4). A sent one opens its result. A finished one has nothing left to solve: it is sent
+   * now (slice 5) and its result opens; without a network it waits with a message.
    */
   async open(item: OfflineDownload): Promise<void> {
+    if (item.state === 'synced') {
+      void this.router.navigate(['/test', item.worksheetId]);
+      return;
+    }
     if (!item.finished) {
       void this.router.navigate(['/offline', item.instanceId]);
       return;

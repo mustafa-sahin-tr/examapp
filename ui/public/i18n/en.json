@@ -1403,6 +1403,13 @@
     "sentWithRejected": "Sent; {{count}} answer(s) could not be saved.",
     "waitingForNetwork": "This test is finished; your answers are sent when you are online.",
     "sendFailed": "Could not send it. Try again in a moment.",
+    "logout": {
+      "title": "Sign out?",
+      "unsent": "The answers of {{count}} test(s) are not sent yet; they stay on this device and are sent when you sign in again with this account.",
+      "offline": "You are offline; signing back in needs the internet.",
+      "confirm": "Sign out",
+      "cancel": "Cancel"
+    },
     "finishedOffline": "Test finished. Your answers are sent when you are online.",
     "note": "Deleting a download you never opened gives the use back.",
     "button": {

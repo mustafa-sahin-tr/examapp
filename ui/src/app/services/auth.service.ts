@@ -426,8 +426,12 @@ export class AuthService {
           timeout(10_000),
           catchError((error) => {
             console.error('Token yenileme hatası:', error);
-            // clearSession isAuthenticatedSubject'i de kapatır; dil tercihi gibi oturum dışı anahtarlar korunur.
-            this.clearLocalStorage();
+            // Issue #1378: only a refusal ends the session. No network / timeout / server error keeps it, so the tablet
+            // app stays signed in offline (downloads, offline solving) and the next request online refreshes again.
+            if (isRefreshRejected(error)) {
+              // clearSession isAuthenticatedSubject'i de kapatır; dil tercihi gibi oturum dışı anahtarlar korunur.
+              this.clearLocalStorage();
+            }
             return throwError(() => new Error('Refresh failed'));
           }),
           finalize(() => (this.refreshInFlight$ = null)),
@@ -436,6 +440,16 @@ export class AuthService {
     }
     return this.refreshInFlight$;
   }
+}
+
+/**
+ * Issue #1378: whether a failed refresh means the session is over (the server refused it, or there is nothing to
+ * refresh with). Network errors (status 0), timeouts and 5xx are temporary: the session stays.
+ */
+export function isRefreshRejected(error: unknown): boolean {
+  const status = (error as { status?: unknown } | null)?.status;
+  if (typeof status === 'number') return status === 400 || status === 401 || status === 403;
+  return !(error instanceof Error && error.name === 'TimeoutError');
 }
 
 /** Issue #440/#441: önbelleğe yazılacak profilden anlık veli durumunu çıkarır. */

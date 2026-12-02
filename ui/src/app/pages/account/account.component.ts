@@ -26,6 +26,6 @@ export class AccountComponent {
   readonly appVersion = inject(AppVersionService).label;
 
   logout(): void {
-    this.hub.logout();
+    void this.hub.logout();
   }
 }

@@ -146,7 +146,7 @@ describe('OfflineDownloadsService (#1378)', () => {
     }, { work: true });
   }
 
-  it('sync_SendsTheFinishedSession_ThenDropsTheDownload', async () => {
+  it('sync_SendsTheFinishedSession_AndKeepsItAsSent', async () => {
     await finishedDownload();
     const done = service.sync(41);
     const request = await req({ method: 'POST', url: '/api/exam/offline/sessions/41/sync' });
@@ -157,8 +157,12 @@ describe('OfflineDownloadsService (#1378)', () => {
     request.flush({ syncId: request.request.body.syncId, savedAnswers: 1, rejectedAnswers: [], drawingsSaved: false, status: 1 });
 
     expect(await done).toEqual({ ok: true, worksheetId: 7, rejected: 0 });
+    expect(service.items()[0].state).toBe('synced'); // stays as "Sent" until deleted
+    expect(await service.sync(41)).toEqual({ ok: true, worksheetId: 7, rejected: 0 }); // nothing sent again
+
+    const removed = service.remove(41); // a sent one is deleted without asking the server
+    expect(await removed).toEqual({ ok: true });
     expect(service.items()).toEqual([]);
-    expect([...store.files.keys()].some((k) => k.startsWith('offline/u5/41'))).toBe(false);
   });
 
   it('sync_NoNetwork_KeepsItAndRetriesWithTheSameSyncId', async () => {

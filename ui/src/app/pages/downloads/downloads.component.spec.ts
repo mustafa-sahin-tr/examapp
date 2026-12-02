@@ -69,11 +69,11 @@ describe('DownloadsComponent (#1378)', () => {
     expect(snackBar.open).toHaveBeenCalledTimes(1);
   });
 
-  it('open_GoesToTheTestPage', async () => {
+  it('open_SolvesFromTheDevice', async () => {
     const fixture = await render([item()]);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     (fixture.nativeElement.querySelector('[data-testid="download-41"] .dl__open') as HTMLButtonElement).click();
-    expect(navigate).toHaveBeenCalledWith(['/test', 7]);
+    expect(navigate).toHaveBeenCalledWith(['/offline', 41]);
   });
 
   it('formatSize_UsesKbAndMb', () => {

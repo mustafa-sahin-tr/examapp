@@ -275,6 +275,17 @@ export class TestSolveCanvasComponentv2 implements OnInit, AfterViewInit, OnDest
   /** Sonuç sayfasına yönlendirme başladı mı (tekrarlı yönlendirme/bildirimi engeller). */
   protected redirectedToResult = false;
   protected readonly snackBar = inject(MatSnackBar);
+  /**
+   * Issue #1378 (slice 4): opened from the tablet app's Downloads on the `offline/:id` route, whose {@link TestService} reads
+   * the device package. Leaving or finishing goes back to Downloads (the test page needs the network).
+   */
+  protected readonly offline = inject(ActivatedRoute).snapshot?.data?.['offline'] === true;
+
+  /** Where leaving / the result goes: the test page, the test list without a worksheet, Downloads offline. */
+  protected exitRoute(worksheetId: number | null | undefined): unknown[] {
+    if (this.offline) return ['/downloads'];
+    return worksheetId ? ['/test', worksheetId] : ['/tests'];
+  }
 
   // YENİ: Çoklu soru görüntüleme konfigürasyonu
   public questionsPerView = signal<1 | 2 | 4>(1); // Aynı anda gösterilecek soru sayısı
@@ -565,7 +576,7 @@ export class TestSolveCanvasComponentv2 implements OnInit, AfterViewInit, OnDest
   }
 
   backToTests(): void {
-    void this.router.navigate(['/tests']);
+    void this.router.navigate(this.offline ? ['/downloads'] : ['/tests']);
   }
 
   /**
@@ -1195,6 +1206,9 @@ export class TestSolveCanvasComponentv2 implements OnInit, AfterViewInit, OnDest
       return;
     }
 
+    if (this.offline) {
+      this.snackBar.open(this.transloco.translate('downloads.finishedOffline'), this.transloco.translate('downloads.dismiss'), { duration: 5000 });
+    }
     this.navigateToResult();
   }
 
@@ -1401,11 +1415,7 @@ export class TestSolveCanvasComponentv2 implements OnInit, AfterViewInit, OnDest
     }
     this.testTimerSubscription?.unsubscribe();
     const worksheetId = this.testInstance?.worksheetId ?? this.navigationWorksheetId;
-    if (worksheetId) {
-      void this.router.navigate(['/test', worksheetId], { replaceUrl: true });
-    } else {
-      void this.router.navigate(['/tests'], { replaceUrl: true });
-    }
+    void this.router.navigate(this.exitRoute(worksheetId), { replaceUrl: true });
   }
 
   private readNavigationWorksheetId(): number | null {

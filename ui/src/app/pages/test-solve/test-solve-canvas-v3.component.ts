@@ -587,7 +587,7 @@ export class TestSolveCanvasComponentv3 extends TestSolveCanvasComponentv2 {
       if (!confirmed) return;
       this.leaveConfirmed = true;
       const worksheetId = this.testInstance?.worksheetId;
-      void this.router.navigate(worksheetId ? ['/test', worksheetId] : ['/tests']);
+      void this.router.navigate(this.exitRoute(worksheetId));
     });
   }
 

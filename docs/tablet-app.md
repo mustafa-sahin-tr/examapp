@@ -161,4 +161,20 @@ Slice 3 (download manager, `ui/`, tablet app only):
 - Storage sits behind `OFFLINE_STORE` (`platform/offline-store.ts`), so tests use an in-memory store.
 - The tablet router now also keeps `account` and `search` (tab bar targets), and the Account page lists only rows whose
   route exists in the tablet app (`isTabletRoute`).
-- Next slices: offline solve (4), sync and cold start (5), activities (6).
+Slice 4 (offline solve, `ui/`):
+
+- **`offline/:testInstanceId`** opens the normal solve screen (`TestSolveCanvasComponentv3`) with route data
+  `offline: true` and a route provider `TestService → OfflineTestService`. That subclass overrides only the network
+  methods: the session comes from `package.json` (every signed image URL swapped for the stored file by storage key,
+  local answers applied), solve settings from the package, and `saveAnswer` / `saveDrawings` / `completeTest` write
+  `progress.json` (`startedAt`, `answers` and `drawings` by instance question id, `finishedAt`, `activeSeconds`).
+  Writes are queued one after another.
+- **Timer**: `maxDurationSeconds` = the package's `timeLimitSeconds`, remaining time from the first offline open
+  (`startedAt`), so closing the app does not stop it (like online). A finished session opens as Completed and goes back.
+- **State**: the first answer, drawing or finish marks the download `inProgress` (cannot be deleted); finishing also sets
+  `finished` (chip "Finished, not sent"). Opening alone does not, so a never-answered download can still be cancelled.
+- Leaving or finishing on the offline route goes to Downloads (`exitRoute`), not the test page. A downloaded test's
+  "Continue" on its detail page and a Downloads row open the offline route.
+- Not yet offline: the layout's counters (notifications, badges, assistant) fail quietly; question reports need the
+  network. Cold start without network and sending are slice 5.
+- Next slices: sync and cold start (5), activities (6).

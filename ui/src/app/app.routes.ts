@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { TestService } from './services/test.service';
+import { OfflineTestService } from './services/offline-test.service';
 import { RegisterWizardComponent } from './pages/register/register-wizard.component';
 import { authGuard } from './shared/guards/auth.guard';
 import { adminGuard } from './shared/guards/admin.guard';
@@ -180,6 +182,15 @@ export const routes: Routes = [
           import('./pages/activity-editor/activity-editor.component').then((m) => m.ActivityEditorComponent),
       },
       { path: 'testsolve/:testInstanceId', component: TestSolveCanvasComponentv3, canActivate: [authGuard, approvedTeacherGuard], canDeactivate: [testSolveLeaveGuard] },
+      {
+        // #1378: a downloaded session solved from the device (tablet app); TestService reads the package.
+        path: 'offline/:testInstanceId',
+        component: TestSolveCanvasComponentv3,
+        canActivate: [authGuard, studentGuard],
+        canDeactivate: [testSolveLeaveGuard],
+        data: { offline: true },
+        providers: [{ provide: TestService, useClass: OfflineTestService }],
+      },
       {
         // Issue #573: etkinlik sayfası oynatıcısı (madde madde, kontrol/çözüm; puansız). Test oturumu gelirse /testsolve'a döner.
         path: 'activity/:testInstanceId',

@@ -11,7 +11,7 @@ import { WorksheetKind } from '../../models/activity';
 
 /**
  * Issue #1378 (slice 3): the tablet app's Downloads tab — sessions stored on the device for offline solving, with size,
- * state and delete. Solving from here comes with slice 4; until then a row opens the test page.
+ * state and delete. A row opens the offline solve screen (slice 4).
  */
 @Component({
   selector: 'app-downloads',
@@ -46,8 +46,9 @@ export class DownloadsComponent implements OnInit {
     return formatSize(item.sizeBytes);
   }
 
+  /** Solve from the device (slice 4); a synced one is on the server, so its test page shows the result. */
   open(item: OfflineDownload): void {
-    void this.router.navigate(['/test', item.worksheetId]);
+    void this.router.navigate(item.state === 'synced' ? ['/test', item.worksheetId] : ['/offline', item.instanceId]);
   }
 
   async remove(item: OfflineDownload): Promise<void> {

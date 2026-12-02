@@ -1,4 +1,5 @@
 import { WorksheetKind } from './activity';
+import { SessionDrawingItem } from './session-review';
 
 /** Issue #1378: package from `POST offline/worksheets/{id}` / `GET offline/sessions/{id}/package` (exam API). */
 export interface OfflinePackage {
@@ -43,6 +44,30 @@ export interface OfflineDownload {
   state: OfflineDownloadState;
   /** Storage key (`/img/...` without signature) → file name under the item's `img/` folder. */
   images: Record<string, string>;
+  /** Slice 4: finished on the device, waiting for sync. */
+  finished?: boolean;
+}
+
+/** Issue #1378 (slice 4): what the student did offline, `progress.json` next to the package; slice 5 syncs it. */
+export interface OfflineProgress {
+  /** First offline open; the device timer counts from here (like the server's start time). */
+  startedAt: string | null;
+  /** By `TestInstanceQuestion.id`. A cleared answer stays as `selectedAnswerId: 0` without payload. */
+  answers: Record<number, OfflineLocalAnswer>;
+  /** By `TestInstanceQuestion.id`; the latest drawings of each question. */
+  drawings: Record<number, SessionDrawingItem>;
+  finishedAt: string | null;
+  activeSeconds: number | null;
+}
+
+export interface OfflineLocalAnswer {
+  selectedAnswerId: number;
+  answerPayload?: string;
+  timeTaken: number;
+}
+
+export function emptyOfflineProgress(): OfflineProgress {
+  return { startedAt: null, answers: {}, drawings: {}, finishedAt: null, activeSeconds: null };
 }
 
 export const OFFLINE_MAX_DOWNLOADS = 20;

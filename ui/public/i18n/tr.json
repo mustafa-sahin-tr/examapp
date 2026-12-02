@@ -1389,13 +1389,15 @@
     "state": {
       "downloaded": "İndirildi",
       "inProgress": "Gönderilmedi",
-      "synced": "Gönderildi"
+      "synced": "Gönderildi",
+      "finished": "Bitti, gönderilmedi"
     },
     "remove": "{{name}} indirmesini sil",
     "removed": "İndirme silindi.",
     "removeUnsynced": "Cevapların gönderilmeden silinemez.",
     "removeFailed": "Silinemedi. İnternete bağlanınca tekrar dene.",
     "dismiss": "Tamam",
+    "finishedOffline": "Test bitti. İnternete bağlanınca cevapların gönderilecek.",
     "note": "Hiç açılmamış bir indirmeyi silersen hakkın geri gelir.",
     "button": {
       "download": "İndir",

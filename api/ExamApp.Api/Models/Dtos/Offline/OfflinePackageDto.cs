@@ -55,4 +55,13 @@ public static class OfflineErrorCodes
 
     /// <summary>Cancel refused: the session already has answers.</summary>
     public const string AlreadyAnswered = "AlreadyAnswered";
+
+    /// <summary>Sync: the same item appears twice in one batch.</summary>
+    public const string DuplicateItem = "DuplicateItem";
+
+    /// <summary>Sync: another request is processing the same sync id right now; retry shortly.</summary>
+    public const string SyncInProgress = "SyncInProgress";
+
+    /// <summary>Sync answer: the item is not in this session.</summary>
+    public const string UnknownItem = "UnknownItem";
 }

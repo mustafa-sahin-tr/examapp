@@ -88,6 +88,28 @@ public class OfflineSessionsController : BaseController
         return ToResult(await _offline.CancelAsync(instanceId, user.Id, ct));
     }
 
+    /// <summary>
+    /// Writes what the app collected offline (answers, drawings, finish). Idempotent per <c>syncId</c>: a retry returns
+    /// the first result. 409 <c>NotOffline</c> / <c>NotInProgress</c> / <c>SyncInProgress</c>, 400 <c>DuplicateItem</c>.
+    /// </summary>
+    [HttpPost("sessions/{instanceId:int}/sync")]
+    [RequestSizeLimit(4_000_000)]
+    [ProducesResponseType(typeof(OfflineSyncResultDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Sync(int instanceId, [FromBody] OfflineSyncRequestDto request, CancellationToken ct)
+    {
+        var user = await GetAuthenticatedUserAsync(ct);
+        if (!IsResolvedUser(user))
+            return UserNotResolved(_localizer["exam.unauthenticated"].Value);
+        var result = await _offline.SyncAsync(instanceId, user, request, ct);
+        return result.Outcome switch
+        {
+            OfflineOutcome.NotFound => NotFound(new { message = _localizer["exam.testNotFound"].Value }),
+            OfflineOutcome.Conflict => Conflict(new { errorCode = result.ErrorCode }),
+            OfflineOutcome.BadRequest => BadRequest(new { errorCode = result.ErrorCode }),
+            _ => Ok(result.Result),
+        };
+    }
+
     private IActionResult ToResult(OfflineResult result) => result.Outcome switch
     {
         OfflineOutcome.NotFound => NotFound(new { message = _localizer["exam.testNotFound"].Value }),

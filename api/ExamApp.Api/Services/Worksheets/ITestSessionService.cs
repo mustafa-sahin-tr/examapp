@@ -23,6 +23,12 @@ public interface ITestSessionService
     /// </summary>
     Task<TestSessionResultDto> SaveAnswer(SaveAnswerDto dto, UserProfileDto user, CancellationToken ct = default);
 
+    /// <summary>
+    /// Issue #1378: <see cref="SaveAnswer"/> for the offline sync — the only write path of an offline session (online
+    /// save-answer is refused with <see cref="TestSessionErrorCodes.OfflineSession"/>). Same grading, lock and events.
+    /// </summary>
+    Task<TestSessionResultDto> SaveOfflineAnswer(SaveAnswerDto dto, UserProfileDto user, CancellationToken ct = default);
+
     /// <summary>issue #367: idempotent — zaten Completed instance için de başarı döner (EndTime değişmez).</summary>
     Task<TestSessionResultDto> EndTest(int testInstanceId, int userId, CancellationToken ct = default);
 

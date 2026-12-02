@@ -9,6 +9,7 @@
       "ended": "Test başarıyla sonlandırıldı.",
       "alreadyCompleted": "Bu test zaten tamamlanmış.",
       "answerRejectedNotInProgress": "Test tamamlandığı için cevap artık kaydedilemez.",
+      "answerRejectedOffline": "Bu test tablet uygulamasında çözülüyor; cevaplar tablet eşitlenince kaydedilir.",
       "notInProgress": "Bu test artık devam etmiyor.",
       "answerRejectedTimeUp": "Test süresi dolduğu için cevap artık kaydedilemez.",
       "timeUp": "Test süresi doldu.",

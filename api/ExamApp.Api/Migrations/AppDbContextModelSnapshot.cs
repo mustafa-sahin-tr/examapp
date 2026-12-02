@@ -3054,6 +3054,40 @@ namespace ExamApp.Api.Migrations
                     b.ToTable("MockExamSessions");
                 });
 
+            modelBuilder.Entity("ExamApp.Api.Data.OfflineSync", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("ClaimedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Response")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("SyncId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("WorksheetInstanceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorksheetInstanceId", "SyncId")
+                        .IsUnique();
+
+                    b.ToTable("OfflineSyncs");
+                });
+
             modelBuilder.Entity("ExamApp.Api.Data.OpenTextReview", b =>
                 {
                     b.Property<int>("Id")
@@ -11600,6 +11634,15 @@ namespace ExamApp.Api.Migrations
                     b.Navigation("TemplateSession");
 
                     b.Navigation("Worksheet");
+                });
+
+            modelBuilder.Entity("ExamApp.Api.Data.OfflineSync", b =>
+                {
+                    b.HasOne("WorksheetInstance", null)
+                        .WithMany()
+                        .HasForeignKey("WorksheetInstanceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ExamApp.Api.Data.OpenTextReview", b =>

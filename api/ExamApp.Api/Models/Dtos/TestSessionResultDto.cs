@@ -49,6 +49,12 @@ public static class TestSessionErrorCodes
     public const string NotAnActivity = "NotAnActivity";
 
     /// <summary>
+    /// Issue #1378: 409 — the session was downloaded to the tablet app; online <c>save-answer</c> / activity check is refused
+    /// (it would bypass the device timer). Answers come through <c>POST offline/sessions/{id}/sync</c>.
+    /// </summary>
+    public const string OfflineSession = "OfflineSession";
+
+    /// <summary>
     /// issue #571: 409 — "doğru cevapları göster" en az bir kontrolden sonra açılır. issue #573: etkinlikte <c>end-test</c> de
     /// en az bir kontrol ister (oturum Started kalır, hiçbir şey yazılmaz).
     /// </summary>

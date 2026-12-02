@@ -1352,6 +1352,54 @@ table {
   display: none;
 }
 
+/* ---------- #1381: tablet app split start view ---------- */
+@media (min-width: 769px) {
+  .start-split--on {
+    display: grid;
+    grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr);
+    gap: 20px;
+    align-items: start;
+
+    > .hero {
+      position: sticky;
+      top: 12px;
+      // Taller than the screen (landscape, long title): scroll inside instead of hiding the bottom.
+      max-height: calc(100dvh - 100px);
+      overflow-y: auto;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-media {
+      width: 100%;
+      height: auto;
+
+      img {
+        max-height: 260px;
+      }
+    }
+
+    .stat-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cta-row .btn {
+      flex: 1;
+      justify-content: center;
+      min-height: 52px;
+    }
+
+    // Right side: one column of cards.
+    > .cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.start-split:not(.start-split--on) {
+  display: contents;
+}
+
 @media (max-width: 1024px) {
   .cols {
     grid-template-columns: minmax(0, 1fr);

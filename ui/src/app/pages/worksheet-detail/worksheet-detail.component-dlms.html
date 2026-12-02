@@ -47,6 +47,8 @@
 
       <!-- ================= STUDENT · START ================= -->
       @if (view() === 'start') {
+        <!-- #1381: tablet app — split view: summary + Start on the left (sticky), details on the right. -->
+        <div class="start-split" [class.start-split--on]="tabletSplit" data-testid="start-split">
         <!-- #848: kapak yoksa boş saat kutusu yerine ince bir şerit; tek "Başla"; kurallar başlığın altında. -->
         <div class="hero" [class.hero--no-cover]="!d.worksheet.imageUrl">
           @if (d.worksheet.imageUrl) {
@@ -297,6 +299,7 @@
           </div>
         </div>
 
+        </div>
       }
 
       <!-- ================= STUDENT · COMPLETED ================= -->

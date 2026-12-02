@@ -86,6 +86,9 @@ npm run tablet:android       # … and open Android Studio
   (`GET worksheets?search=&kind=`), All / Tests / Activities tabs with counts (All shows 5 rows per kind), one-column
   rows, recent searches on the device (`localStorage['hedefokul.recentSearches']`, only searches that found
   something). The query is in `?q=`.
+- **Split test detail.** The student start view of a test / activity (`/test/:id`) is split at tablet widths:
+  cover, title, stats, Start / Continue and rules in a sticky left column, the detail cards in one column on the
+  right. The switch is `usesTabletLayout()` (`platform/tablet-ui.ts`), shared with the tab bar.
 - **App version:** Settings → About shows the store version and build (`1.0 (2)`, `@capacitor/app`), the web shows
   the web version.
 - Simulator test without the login UI: run the app's PKCE login for a demo student from a script, then

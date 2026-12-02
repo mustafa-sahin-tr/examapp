@@ -16,7 +16,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { AuthService } from '../../services/auth.service';
-import { isTabletApp } from '../../platform/platform-urls';
+import { usesTabletLayout } from '../../platform/tablet-ui';
 import { AccountHubService } from '../../services/account-hub.service';
 import { AdminPendingService } from '../../services/admin-pending.service';
 import { SchoolAdminService } from '../../services/school-admin.service';
@@ -169,7 +169,7 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
    * sidenav — like native iPad apps — so the page gets the full width in both orientations. Phones keep the bottom
    * bar. `localStorage['hedefokul.topTabs'] = '1'` previews it in a web browser.
    */
-  private readonly topTabsEnabled = isTabletApp() || readTopTabsPreview();
+  private readonly topTabsEnabled = usesTabletLayout();
   readonly topTabs = computed(() => this.topTabsEnabled && !this.isMobile());
   /** Tabs = the bottom bar's primary items; the rest of the menu goes under "More". */
   readonly topTabItems = computed(() => this.visibleBottomNavItems());
@@ -1074,14 +1074,5 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
-  }
-}
-
-/** Web preview switch for the tablet tab bar (#1381); storage may be blocked. */
-function readTopTabsPreview(): boolean {
-  try {
-    return typeof localStorage !== 'undefined' && localStorage.getItem('hedefokul.topTabs') === '1';
-  } catch {
-    return false;
   }
 }

@@ -1,4 +1,5 @@
 import { CommonModule, DOCUMENT } from '@angular/common';
+import { usesTabletLayout } from '../../platform/tablet-ui';
 import {
   afterNextRender,
   Component,
@@ -138,6 +139,8 @@ import {
   styleUrls: ['./worksheet-detail.component-dlms.scss'],
 })
 export class WorksheetDetailComponent implements OnInit {
+  /** #1381: tablet app splits the student start view (summary + Start left, details right) at tablet widths. */
+  readonly tabletSplit = usesTabletLayout();
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private authService = inject(AuthService);

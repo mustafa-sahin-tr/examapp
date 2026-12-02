@@ -11,6 +11,10 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { WorksheetKind } from '../../models/activity';
 import { ActivityLauncherService } from '../../services/activity-launcher.service';
 import { subjectColorFor } from '../../shared/utils/subject-color';
+import { TestService } from '../../services/test.service';
+import { OfflineDownloadsService } from '../../services/offline-downloads.service';
+import { offlineSolveRoute } from '../../models/offline';
+import { isTabletApp } from '../../platform/platform-urls';
 
 type CardStatus = 'none' | 'inprogress' | 'completed';
 
@@ -254,12 +258,45 @@ export class WorksheetListViewCardComponent {
       this.router.navigate(['/exam', this.course.id]);
       return;
     }
-    // Issue #573: başlanmamış / devam eden etkinlik doğrudan oynatıcıda açılır.
-    if (this.isActivity && this.status !== 'completed') {
-      this.injector.get(ActivityLauncherService).open(this.course.id);
+    const worksheetId = this.course.id;
+    if (this.status === 'completed' || worksheetId == null) {
+      this.router.navigate(['/test', worksheetId]);
       return;
     }
-    this.router.navigate(['/test', this.course.id]);
+    // Issue #1378: a downloaded test is solved from the device (the server refuses online answers to it).
+    const download = isTabletApp() ? this.injector.get(OfflineDownloadsService).find(worksheetId) : undefined;
+    if (download) {
+      void this.router.navigate(offlineSolveRoute(download));
+      return;
+    }
+    // Issue #573: başlanmamış / devam eden etkinlik doğrudan oynatıcıda açılır.
+    if (this.isActivity) {
+      this.injector.get(ActivityLauncherService).open(worksheetId);
+      return;
+    }
+    // Play button: start or continue right away; anything unexpected falls back to the detail page.
+    if (this.starting) return;
+    this.starting = true;
+    this.injector.get(TestService).startTest(worksheetId).subscribe({
+      next: (response) => {
+        this.starting = false;
+        void this.router.navigate(
+          response?.success && response.instanceId ? ['/testsolve', response.instanceId] : ['/test', worksheetId],
+          { state: { worksheetId } },
+        );
+      },
+      error: () => {
+        this.starting = false;
+        void this.router.navigate(['/test', worksheetId]);
+      },
+    });
+  }
+
+  private starting = false;
+
+  /** Students get a play button on the cover for a test they can start or continue. */
+  get showPlay(): boolean {
+    return !this.isTeacher && this.status !== 'completed';
   }
 
   openDetail(): void {

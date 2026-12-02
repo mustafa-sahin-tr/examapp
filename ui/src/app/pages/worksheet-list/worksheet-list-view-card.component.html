@@ -1,9 +1,7 @@
 <article *transloco="let t; prefix: 'worksheet-list'" class="wcard" [class.wcard--list]="viewMode === 'list'" [attr.aria-label]="t('card.aria')">
-  <a
+  <div
     class="wcard__cover"
     [class.wcard__cover--art]="!coverUrl"
-    [routerLink]="['/test', course.id]"
-    [attr.aria-label]="t('card.openAria', { name: course.name })"
     [style.backgroundImage]="coverUrl ? 'url(' + coverUrl + ')' : null"
     [style.--wcard-subject]="subjectColor"
     [attr.data-seed]="coverSeed"
@@ -19,6 +17,17 @@
           {{ t('card.durationMinutes', { minutes: durationMinutes }) }}
         }
       </span>
+    }
+    @if (showPlay) {
+      <button
+        type="button"
+        class="wcard__play"
+        data-testid="card-play"
+        [attr.aria-label]="primaryLabel + ': ' + course.name"
+        (click)="openPrimary($event)"
+      >
+        <mat-icon>play_arrow</mat-icon>
+      </button>
     }
     @if (!isTeacher && status === 'inprogress' && progressPercent > 0) {
       <span class="wcard__coverbar" aria-hidden="true"><span [style.width.%]="progressPercent"></span></span>
@@ -40,7 +49,7 @@
     } @else if (!isTeacher && hasActiveAssignmentInput) {
       <span class="wcard__tag wcard__tag--assigned">{{ t('card.tagAssigned') }}</span>
     }
-  </a>
+  </div>
 
   <div class="wcard__body">
     <div class="wcard__headline">
@@ -137,8 +146,8 @@
       <span class="wcard__due">{{ dueLabel }}</span>
     }
 
-    <div class="wcard__actions" [class.wcard__actions--student]="!isTeacher">
-      @if (isTeacher) {
+    @if (isTeacher) {
+      <div class="wcard__actions">
         @if (canEdit) {
           <button type="button" class="wcard__btn wcard__btn--primary" (click)="openPrimary($event)">{{ t('card.edit') }}</button>
           @if (canAssign) {
@@ -150,23 +159,7 @@
         } @else {
           <button type="button" class="wcard__btn wcard__btn--ghost" (click)="openDetail()">{{ t('card.detailButton') }}</button>
         }
-      } @else {
-        <button
-          type="button"
-          class="wcard__btn"
-          [class.wcard__btn--primary]="status !== 'completed'"
-          [class.wcard__btn--ghost]="status === 'completed'"
-          [class.wcard__btn--success]="status === 'inprogress'"
-          (click)="openPrimary($event)"
-        >
-          {{ primaryLabel }}
-        </button>
-        @if (status === 'completed' && !isActivity) {
-          <button type="button" class="wcard__icon" (click)="openPrimary($event)" [attr.aria-label]="t('card.retryAria')">
-            <mat-icon>replay</mat-icon>
-          </button>
-        }
-      }
-    </div>
+      </div>
+    }
   </div>
 </article>

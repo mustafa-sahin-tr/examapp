@@ -28,6 +28,34 @@ describe('ActivityCheckPanelComponent (#573)', () => {
     expect(q('check-summary')).toBeNull();
   });
 
+  it('offline_OnlyInfoAndFinish_FinishOpenWithoutACheck (#1378)', () => {
+    setup({ offline: true });
+
+    expect(q('offline-info')?.textContent).toContain('İnternet yok');
+    expect(btn('check')).toBeNull();
+    expect(btn('reveal')).toBeNull();
+    expect(btn('finish')?.disabled).toBe(false);
+    expect(el().textContent).not.toContain('Bitirmeden önce cevaplarını bir kez kontrol et.');
+
+    const finish = vi.fn();
+    fixture.componentInstance.finish.subscribe(finish);
+    btn('finish')!.click();
+    expect(finish).toHaveBeenCalledTimes(1);
+  });
+
+  it('offlineBlankWarning_DoesNotOfferACheck (#1378)', () => {
+    setup({ offline: true, blankItems: ['3'] });
+    expect(q('blank-warning')?.textContent).toContain('1 maddede boş yerleştirme var (madde 3)');
+    expect(q('blank-warning')?.textContent).not.toContain('kontrol edebilirsin');
+  });
+
+  it('offlineCompact_ShowsFinishInsteadOfCheck (#1378)', () => {
+    setup({ offline: true, collapsible: true, collapsed: true });
+
+    expect(btn('check')).toBeNull();
+    expect(btn('finish')?.disabled).toBe(false);
+  });
+
   it('checkedRows_ShowCountsWithBlankApart_ListFoldedAndFillBlanksEmits (#843)', () => {
     setup({
       checkCount: 1,

@@ -515,7 +515,8 @@ export class TestSolveCanvasComponentv2 implements OnInit, AfterViewInit, OnDest
       // Issue #573: etkinlik oturumu test ekranında çözülmez; kendi oynatıcısına (kontrol/çözüm, puansız) gider.
       if (this.testInstance?.kind === WorksheetKind.Activity) {
         this.redirectedToResult = true;
-        void this.router.navigate(activityRoute(this.testInstance.id ?? testId), { replaceUrl: true });
+        const id = this.testInstance.id ?? testId;
+        void this.router.navigate(this.offline ? ['/offline-activity', id] : activityRoute(id), { replaceUrl: true });
         return;
       }
 

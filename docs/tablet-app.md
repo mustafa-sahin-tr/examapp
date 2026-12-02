@@ -198,4 +198,20 @@ Slice 5a (sending, `ui/`):
 - **Sign-out.** `AccountHubService.logout()` (Account page and menu) first sends finished tests when online. If
   unsent work is left, or the device is offline (signing back in needs a network), a confirm dialog says so; the
   unsent files stay on the device under that account and are sent at its next sign-in.
-- Next: activities offline (6).
+
+### Slice 6: activities offline
+
+- **Route.** `/offline-activity/:testInstanceId` runs the activity player (`ActivityPlayerComponent`) with the same
+  route-level `OfflineTestService`; `offlineSolveRoute(item)` picks it for an activity download (Downloads, test
+  detail), and the test solver / player hand over to each other's offline route when the kind does not match.
+- **No check or solutions offline.** Grading is on the server and the package has no key, so the check panel
+  (`offline` input) shows an info note and only "Finish", open without a check; the blank-item warning drops "you can
+  still check". "Back" and finishing go to Downloads; no next-activity or progress calls on the device.
+- **Sync checks it once (exam API).** An activity ends only after one check (#573). On a finishing sync of an
+  activity with `CheckCount = 0`, `OfflineSessionService` calls `ITestSessionService.CheckOfflineActivityAsync`: one
+  check over every item's saved answer (same grading, first-check summary, lock; allowed only on the offline session),
+  then `EndTest` — so the result page, teacher tracking and `ActivityCompletedEvent` match an online solve. The online
+  check endpoint still answers 409 for an offline session.
+- **Unclosed finish is not "Sent".** If a finishing sync comes back with status `Started` (the server could not end
+  it), the app keeps the row unsent and drops its `syncId`, so the next try is a fresh sync.
+- Activity images are the item (question) images already in the package; plans carry no image URLs.

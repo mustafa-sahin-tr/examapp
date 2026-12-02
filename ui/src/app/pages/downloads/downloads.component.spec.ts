@@ -79,6 +79,13 @@ describe('DownloadsComponent (#1378)', () => {
     expect(navigate).toHaveBeenCalledWith(['/offline', 41]);
   });
 
+  it('openActivity_OpensTheActivityPlayerOnTheDevice', async () => {
+    const fixture = await render([item({ kind: WorksheetKind.Activity })]);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    (fixture.nativeElement.querySelector('[data-testid="download-41"] .dl__open') as HTMLButtonElement).click();
+    expect(navigate).toHaveBeenCalledWith(['/offline-activity', 41]);
+  });
+
   it('openFinished_SendsAndOpensTheResult', async () => {
     service.sync.mockResolvedValue({ ok: true, worksheetId: 7, rejected: 0 });
     const fixture = await render([item({ state: 'inProgress', finished: true })]);

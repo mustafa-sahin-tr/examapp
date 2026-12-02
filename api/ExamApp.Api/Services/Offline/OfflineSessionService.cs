@@ -279,6 +279,8 @@ public sealed class OfflineSessionService(
                 == SaveSessionDrawingsResult.Saved;
 
         if (request.Finish && !closed)
+            await CheckUncheckedActivityAsync(instanceId, user.Id, ct);
+        if (request.Finish && !closed)
             await sessions.EndTest(instanceId, user.Id, new EndTestRequestDto { ActiveSeconds = request.ActiveSeconds }, user.KeycloakId, ct);
 
         result.Status = await StatusAsync(instanceId, ct);
@@ -289,6 +291,18 @@ public sealed class OfflineSessionService(
                 .SetProperty(x => x.Response, JsonSerializer.Serialize(result, ResponseJson))
                 .SetProperty(x => x.CompletedAt, (DateTime?)now), ct);
         return OfflineSyncResult.Done(result);
+    }
+
+    /// <summary>
+    /// An activity ends only after one "check answers" (#573), which is not possible offline: an unchecked activity is
+    /// checked once here over the answers just saved, so finishing it on the device ends it like an online solve.
+    /// </summary>
+    private async Task CheckUncheckedActivityAsync(int instanceId, int userId, CancellationToken ct)
+    {
+        var needsCheck = await context.TestInstances.AsNoTracking()
+            .AnyAsync(ti => ti.Id == instanceId && ti.CheckCount == 0 && ti.Worksheet.Kind == WorksheetKind.Activity, ct);
+        if (needsCheck)
+            await sessions.CheckOfflineActivityAsync(instanceId, userId, ct);
     }
 
     private Task<WorksheetInstanceStatus> StatusAsync(int instanceId, CancellationToken ct) =>

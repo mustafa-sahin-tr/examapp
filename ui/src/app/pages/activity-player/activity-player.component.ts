@@ -352,6 +352,11 @@ export class ActivityPlayerComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  /**
+   * Issue #1378: solved from a download (`/offline-activity/:id`, tablet app). The route swaps TestService for the
+   * device-backed one; checking and solutions need the server, so they wait for the result page after sync.
+   */
+  protected readonly offline = this.route.snapshot?.data?.['offline'] === true;
 
   private readonly contentRef = viewChild<ElementRef<HTMLElement>>('itemContent');
   /** Issue #575: cevap kutusu oynatıcısı (yazılıp henüz kaydedilmemiş değer kontrol / bitir öncesi alınır). */
@@ -748,7 +753,12 @@ export class ActivityPlayerComponent {
       return;
     }
     if ((instance.kind ?? WorksheetKind.Test) !== WorksheetKind.Activity) {
-      void this.router.navigate(['/testsolve', instance.id], { replaceUrl: true });
+      void this.router.navigate([this.offline ? '/offline' : '/testsolve', instance.id], { replaceUrl: true });
+      return;
+    }
+    if (this.offline && instance.status !== TestStatus.Started) {
+      // Finished on the device: nothing left to do here until it is sent (Downloads sends it).
+      void this.router.navigate(['/downloads'], { replaceUrl: true });
       return;
     }
 
@@ -1093,7 +1103,7 @@ export class ActivityPlayerComponent {
   }
 
   async runCheck(): Promise<void> {
-    if (this.checking() || this.finished()) return;
+    if (this.offline || this.checking() || this.finished()) return;
     if (this.blockOnTooLongOpenText('check')) return;
     this.flushPlayers();
     this.checking.set(true);
@@ -1169,7 +1179,7 @@ export class ActivityPlayerComponent {
   }
 
   async reveal(): Promise<void> {
-    if (this.revealing() || this.checkCount() < 1) return;
+    if (this.offline || this.revealing() || this.checkCount() < 1) return;
     if (this.solutions()) {
       this.revealed.set(true);
       return;
@@ -1232,6 +1242,17 @@ export class ActivityPlayerComponent {
         return;
       }
       // Rozet değerlendirmesi asenkron: izleme `markFinished`'in ilk okumasından önce başlar (ilk sonuç da sayılır).
+      if (this.offline) {
+        this.activeTime.stop();
+        this.clearStoredActiveSeconds();
+        this.activeInstanceId = 0;
+        this.finished.set(true);
+        this.snackBar.open(this.transloco.translate('downloads.finishedOffline'), this.transloco.translate('downloads.dismiss'), {
+          duration: 5000,
+        });
+        void this.router.navigate(['/downloads'], { replaceUrl: true });
+        return;
+      }
       this.clearProgressRefetch();
       this.progressWatch = { baseline: todayBefore, attempt: 0 };
       this.markFinished(true);
@@ -1510,6 +1531,10 @@ export class ActivityPlayerComponent {
   }
 
   backToList(): void {
+    if (this.offline) {
+      void this.router.navigate(['/downloads']);
+      return;
+    }
     void this.router.navigate(['/tests'], { queryParams: { type: 'activities' } });
   }
 

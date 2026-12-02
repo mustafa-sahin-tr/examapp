@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { OfflineDownloadsService } from '../../services/offline-downloads.service';
-import { OFFLINE_MAX_DOWNLOADS, OfflineDownload } from '../../models/offline';
+import { OFFLINE_MAX_DOWNLOADS, OfflineDownload, offlineSolveRoute } from '../../models/offline';
 import { WorksheetKind } from '../../models/activity';
 
 /**
@@ -61,7 +61,7 @@ export class DownloadsComponent implements OnInit {
       return;
     }
     if (!item.finished) {
-      void this.router.navigate(['/offline', item.instanceId]);
+      void this.router.navigate(offlineSolveRoute(item));
       return;
     }
     if (this.syncing().has(item.instanceId)) return;

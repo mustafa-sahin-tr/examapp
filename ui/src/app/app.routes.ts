@@ -192,6 +192,15 @@ export const routes: Routes = [
         providers: [{ provide: TestService, useClass: OfflineTestService }],
       },
       {
+        // #1378: a downloaded activity solved from the device; check / solutions come after sync.
+        path: 'offline-activity/:testInstanceId',
+        canActivate: [authGuard, studentGuard],
+        data: { offline: true },
+        providers: [{ provide: TestService, useClass: OfflineTestService }],
+        loadComponent: () =>
+          import('./pages/activity-player/activity-player.component').then((m) => m.ActivityPlayerComponent),
+      },
+      {
         // Issue #573: etkinlik sayfası oynatıcısı (madde madde, kontrol/çözüm; puansız). Test oturumu gelirse /testsolve'a döner.
         path: 'activity/:testInstanceId',
         canActivate: [authGuard, approvedTeacherGuard],

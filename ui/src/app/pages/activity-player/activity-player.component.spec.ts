@@ -94,6 +94,7 @@ describe('ActivityPlayerComponent (#573)', () => {
   afterEach(() => {
     testServiceAssignments = [];
     routeQuery = {};
+    routeData = {};
     summaryResponse = { today: { activityCount: 0, activeMinutes: 0, streakDays: 0 }, badges: [] };
     fixture?.destroy();
     sessionStorage.removeItem('activity.activeSeconds:42');
@@ -112,6 +113,7 @@ describe('ActivityPlayerComponent (#573)', () => {
   let testServiceAssignments: unknown[] = [];
   /** `create()` öncesi ayarlanırsa rotanın sorgu parametreleri (issue #614 `?item=`). */
   let routeQuery: Record<string, string> = {};
+  let routeData: Record<string, unknown> = {};
 
   const el = () => fixture.nativeElement as HTMLElement;
   const q = (id: string) => el().querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
@@ -158,7 +160,7 @@ describe('ActivityPlayerComponent (#573)', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(convertToParamMap({ testInstanceId: '42' })),
-            snapshot: { queryParamMap: convertToParamMap(routeQuery) },
+            snapshot: { queryParamMap: convertToParamMap(routeQuery), data: routeData },
           },
         },
       ],
@@ -534,6 +536,38 @@ describe('ActivityPlayerComponent (#573)', () => {
     expect(saveCalls().map((c) => c.selectedAnswerId)).toEqual([12, 12]);
     expect(testService['completeTest']).toHaveBeenCalledTimes(1);
     expect(q('activity-summary')).not.toBeNull();
+  });
+
+  describe('offline download (#1378)', () => {
+    beforeEach(() => (routeData = { offline: true }));
+
+    it('offline_NoCheckOrReveal_FinishWithoutCheck_GoesToDownloads', async () => {
+      await create(instance({ checkCount: 0 }));
+
+      expect(q('offline-info')).not.toBeNull();
+      expect(q('check')).toBeNull();
+      expect(q('reveal')).toBeNull();
+      await fixture.componentInstance.runCheck();
+      expect(activityService['check']).not.toHaveBeenCalled();
+
+      await fixture.componentInstance.finish();
+      await settle();
+
+      expect(testService['completeTest']).toHaveBeenCalledTimes(1);
+      expect(router.navigate).toHaveBeenCalledWith(['/downloads'], { replaceUrl: true });
+      expect(testService['get']).not.toHaveBeenCalled(); // no next-activity lookup on the device
+    });
+
+    it('offline_BackToList_GoesToDownloads', async () => {
+      await create();
+      fixture.componentInstance.backToList();
+      expect(router.navigate).toHaveBeenCalledWith(['/downloads']);
+    });
+
+    it('offline_FinishedOnTheDevice_ReturnsToDownloads', async () => {
+      await create(instance({ status: TestStatus.Completed }));
+      expect(router.navigate).toHaveBeenCalledWith(['/downloads'], { replaceUrl: true });
+    });
   });
 
   it('w1w4_FinishWhenResaveStillFails_DoesNotEndTest_SaysAnswersNotSaved', async () => {

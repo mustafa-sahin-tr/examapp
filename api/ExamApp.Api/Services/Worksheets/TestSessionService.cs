@@ -1172,8 +1172,30 @@ public class TestSessionService : ITestSessionService
     /// <c>CheckCount</c>+1, <c>FirstCheckedAt</c> (ilk kez). Outbox event'i YAZILMAZ (etkinlik tamamlama zinciri #572).
     /// Yanıt satır bazlı doğru/yanlış döner; çözümü / doğru şıkkı döndürmez.
     /// </summary>
-    public async Task<ActivityCheckResultDto> CheckActivityAsync(
-        int instanceId, ActivityCheckRequestDto request, int userId, CancellationToken ct = default)
+    public Task<ActivityCheckResultDto> CheckActivityAsync(
+        int instanceId, ActivityCheckRequestDto request, int userId, CancellationToken ct = default) =>
+        CheckActivityCore(instanceId, request, userId, offlineSync: false, ct);
+
+    public async Task<ActivityCheckResultDto> CheckOfflineActivityAsync(int instanceId, int userId, CancellationToken ct = default)
+    {
+        var answers = await _context.TestInstanceQuestions.AsNoTracking()
+            .WithRemovedWorksheetItems() // issue #684: same rows as the session read
+            .Where(t => t.WorksheetInstanceId == instanceId && t.WorksheetInstance.Student.UserId == userId)
+            .OrderBy(t => t.Order).ThenBy(t => t.Id)
+            .Select(t => new ActivityCheckAnswerDto
+            {
+                InstanceQuestionId = t.Id,
+                SelectedAnswerId = t.SelectedAnswerId,
+                AnswerPayload = t.AnswerPayload,
+            })
+            .ToListAsync(ct);
+        if (answers.Count == 0)
+            return InstanceNotFound<ActivityCheckResultDto>();
+        return await CheckActivityCore(instanceId, new ActivityCheckRequestDto { Answers = answers }, userId, offlineSync: true, ct);
+    }
+
+    private async Task<ActivityCheckResultDto> CheckActivityCore(
+        int instanceId, ActivityCheckRequestDto request, int userId, bool offlineSync, CancellationToken ct)
     {
         var answers = request?.Answers;
         if (answers == null || answers.Count == 0 || answers.Count > ActivityCheckRequestDto.MaxAnswers
@@ -1225,7 +1247,7 @@ public class TestSessionService : ITestSessionService
 
             await using var transaction = await _context.Database.BeginTransactionAsync(ct);
 
-            var rejected = await LockStartedInstanceAsync(instanceId, userId, transaction, ct);
+            var rejected = await LockStartedInstanceAsync(instanceId, userId, transaction, ct, offlineSync);
             if (rejected != null)
                 return As<ActivityCheckResultDto>(rejected);
 

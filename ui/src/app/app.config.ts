@@ -14,6 +14,7 @@ import { apiOriginInterceptor } from './platform/api-origin.interceptor';
 import { isTabletApp } from './platform/platform-urls';
 import { tabletRoutes } from './platform/tablet-routes';
 import { TabletLoginFlowService } from './platform/tablet-login-flow.service';
+import { TabletStatusBarService } from './platform/tablet-status-bar.service';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 import { provideStore } from '@ngrx/store';
@@ -115,6 +116,8 @@ export const appConfig: ApplicationConfig = {
     // Tablet app (#1380): deep-link login callback listener + session restore from the stored refresh token,
     // before the first route guard runs. No-op on the web.
     provideAppInitializer(() => (isTabletApp() ? inject(TabletLoginFlowService).init() : undefined)),
+    // Tablet app (#1381): status bar below the WebView on iOS, colored after the app's color scheme.
+    provideAppInitializer(() => (isTabletApp() ? inject(TabletStatusBarService).init() : undefined)),
     provideDateFnsAdapter(TR_DATE_FORMATS),
     // LOCALE_ID ve MAT_DATE_LOCALE tek kaynaktan (LocaleService → SUPPORTED_LOCALES) türer.
     { provide: LOCALE_ID, useFactory: () => inject(LocaleService).localeDefinition().angularLocale },

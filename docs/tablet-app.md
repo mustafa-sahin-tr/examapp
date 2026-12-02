@@ -68,6 +68,15 @@ npm run tablet:android       # … and open Android Studio
   `buildToolsVersion = '36.0.0'` for every module (root `build.gradle`); otherwise AGP asks for 35.0.0 and tries
   to install it into that SDK. Don't accept licences or install packages into the Unity SDK (the games use it).
   It has no emulator / system images: run on the real tablet (#1381).
+- **iOS WebView mode and status bar (#1381).** iPadOS opens a WebView in *desktop* mode by default (Mac user agent,
+  `env(safe-area-inset-*)` = 0): pages ran under the status bar (white strip in light mode, top bar of every page
+  hidden) and wide layouts were cut on the right. `capacitor.config.ts` sets `ios.preferredContentMode: 'mobile'`
+  and `@capacitor/status-bar` with `overlaysWebView: false`, so the WebView starts below the bar;
+  `TabletStatusBarService` colors the bar after the app theme (`--ms-surface`, light text on dark). Android was
+  not affected.
+- Simulator test without the login UI: run the app's PKCE login for a demo student from a script, then
+  `xcrun simctl spawn <sim> defaults write com.mtafasahin.hedefokul CapacitorStorage.hedefokul.refresh_token <token>`
+  and launch; the app restores the session from that token.
 - Native projects (`ui/ios`, `ui/android`) are committed; build outputs are git-ignored. Release builds, signing
   and TestFlight / Play internal testing: #1382.
 

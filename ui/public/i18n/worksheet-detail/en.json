@@ -1,4 +1,5 @@
 {
+  "back": "Back",
   "state": {
     "loading": "Loading the test...",
     "retry": "Try Again"

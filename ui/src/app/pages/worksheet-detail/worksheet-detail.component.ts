@@ -76,6 +76,7 @@ import { QuestionCanvasViewComponent } from '../../shared/components/question-ca
 import { QuestionNavigatorComponent } from '../../shared/components/question-navigator/question-navigator.component';
 import { StudyLinkSuggestionsComponent } from '../../shared/components/study-link-suggestions/study-link-suggestions.component';
 import { WorksheetAttempt, WorksheetDetail, WorksheetReminder } from '../../models/worksheet-detail';
+import { Location } from '@angular/common';
 import { TranslocoDirective, TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { createStorageImageResolver } from '../../shared/utils/storage-image-refresh.util';
 import { StorageImageRetryDirective } from '../../shared/directives/storage-image-retry.directive';
@@ -147,6 +148,7 @@ export class WorksheetDetailComponent implements OnInit {
   readonly tabletSplit = usesTabletLayout();
   /** Issue #1378: "Download" for offline solving — tablet app only (needs the app's file storage). */
   readonly offlineEnabled = isTabletApp();
+  private readonly location = inject(Location);
   private readonly offlineDownloads = inject(OfflineDownloadsService);
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
@@ -547,6 +549,15 @@ export class WorksheetDetailComponent implements OnInit {
           this.reloadWorksheet();
         }
       });
+    }
+  }
+
+  /** Back button: the previous in-app page (keeps the list's tab and filters); opened directly → the test list. */
+  protected goBack(): void {
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
+      this.location.back();
+    } else {
+      void this.router.navigate(['/tests']);
     }
   }
 

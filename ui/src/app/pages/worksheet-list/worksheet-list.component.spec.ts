@@ -515,6 +515,24 @@ describe('WorksheetListComponent', () => {
             expect(router.navigate).toHaveBeenCalledWith(['/exam'], { queryParams: { kind: 'activity' } });
         });
 
+        it('sortDirection_StartsNaturalPerField_AndFlips', () => {
+            testService.listWorksheets.mockClear();
+            component.setSort('questionCount');
+            expect(listCalls().at(-1)).toEqual(expect.objectContaining({ sortBy: 'questionCount', sortDir: 'asc' }));
+
+            component.toggleSortDir();
+            expect(listCalls().at(-1)).toEqual(expect.objectContaining({ sortBy: 'questionCount', sortDir: 'desc' }));
+
+            component.setSort('questionCount'); // list header clicked again
+            expect(listCalls().at(-1)?.sortDir).toBe('asc');
+
+            component.setSort('newest');
+            expect(listCalls().at(-1)?.sortDir).toBe('desc');
+            component.setSort('alphabetical');
+            component.toggleSortDir();
+            expect(component.currentSortLabel()).toBe('Z–A');
+        });
+
         it('setPageKind_WritesTypeQueryParam', () => {
             const router = TestBed.inject(Router) as unknown as { navigate: ReturnType<typeof vi.fn> };
 

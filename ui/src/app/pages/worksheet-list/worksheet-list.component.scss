@@ -718,3 +718,18 @@
 .wl app-page-header {
   margin-bottom: 0;
 }
+
+// Sort direction arrow next to the sort menu (2026-12-02).
+.wl__sort-dir {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+
+.wl__listhead-dir {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  vertical-align: middle;
+  margin-left: 2px;
+}

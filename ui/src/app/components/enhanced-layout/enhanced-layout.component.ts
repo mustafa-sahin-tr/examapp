@@ -191,6 +191,12 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   /** Issue #1378: Downloads tab — students in the tablet app only (offline solving needs the app's file storage). */
   readonly showDownloadsTab = isTabletApp() && inject(AuthService).hasRealmRole('Student');
   readonly downloadsTabActive = computed(() => this.currentUrl().split(/[?#]/)[0] === '/downloads');
+  /**
+   * Issue #1111: "Ask a teacher" tab for students in the tablet app. On the web it is a tab of the Messages section, which
+   * the app leaves out (#1379), so without this the app had no way to reach it; a tablet camera is where it is most useful.
+   */
+  readonly showAskTeacherTab = this.showDownloadsTab;
+  readonly askTeacherTabActive = computed(() => this.currentUrl().split(/[?#]/)[0] === '/ask-teacher');
   private readonly snackBar = inject(MatSnackBar);
   private readonly offlineDownloads = this.showDownloadsTab ? inject(OfflineDownloadsService) : null;
   /** Issue #1378 (slice 5): finished offline sessions are sent on start and whenever the network comes back. */

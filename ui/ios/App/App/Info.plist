@@ -79,5 +79,9 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Çözemediğin sorunun fotoğrafını çekip öğretmenine göndermek için kamera kullanılır.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Çözemediğin sorunun fotoğrafını galeriden seçip öğretmenine göndermek için fotoğraflarına erişilir.</string>
 </dict>
 </plist>

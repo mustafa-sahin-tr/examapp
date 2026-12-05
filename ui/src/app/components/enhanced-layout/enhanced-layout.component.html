@@ -139,6 +139,12 @@
                   <mat-icon aria-hidden="true">download_for_offline</mat-icon><span>{{ t('topTabs.downloads') }}</span>
                 </a>
               }
+              @if (showAskTeacherTab) {
+                <a class="top-tab" [class.is-active]="askTeacherTabActive()" routerLink="/ask-teacher"
+                  [attr.aria-current]="askTeacherTabActive() ? 'page' : null" data-testid="top-tab-ask-teacher">
+                  <mat-icon aria-hidden="true">add_a_photo</mat-icon><span>{{ t('topTabs.askTeacher') }}</span>
+                </a>
+              }
               <a class="top-tab" [class.is-active]="accountTabActive()" routerLink="/account"
                 [attr.aria-current]="accountTabActive() ? 'page' : null" data-testid="top-tab-account">
                 <span class="top-tab__avatar" aria-hidden="true">{{ userInitials() }}</span><span>{{ t('topTabs.account') }}</span>

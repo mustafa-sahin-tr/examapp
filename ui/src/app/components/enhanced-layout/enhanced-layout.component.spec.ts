@@ -1597,6 +1597,13 @@ describe('EnhancedLayoutComponent tablet top tabs (issue #1381)', () => {
         expect(fixture.nativeElement.querySelector('[data-testid="top-tabs"]')).not.toBeNull();
     });
 
+    it('web_StudentHasNoAppOnlyTabs_DownloadsAndAskTeacher', () => {
+        // #1378 / #1111: these tabs exist only in the tablet app (APP_TARGET tablet); on the web they stay in their sections.
+        const el: HTMLElement = render(false).nativeElement;
+        expect(el.querySelector('[data-testid="top-tab-downloads"]')).toBeNull();
+        expect(el.querySelector('[data-testid="top-tab-ask-teacher"]')).toBeNull();
+    });
+
     it('web_TeacherKeepsSidenav', () => {
         const fixture = render(false, ['Teacher']);
         expect(fixture.componentInstance.topTabs()).toBe(false);

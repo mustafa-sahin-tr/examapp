@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { catchError, throwError, switchMap } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { isCrossOriginUrl, isStorageImageUrl, pathnameOf } from '../utils/request-url.util';
+import { isLoginSessionError } from './login-session.interceptor';
 
 /**
  * 401'de token yenilemesi DENENMEYECEK uçlar — yol (pathname) tam eşleşmesiyle (issue #241).
@@ -24,6 +25,7 @@ const REFRESH_EXCLUDED_PATHS: ReadonlySet<string> = new Set([
   '/api/auth/app/logout',
   // Logout yerel oturumu zaten temizleyip login'e yönlendiriyor.
   '/api/exam/auth/logout',
+  '/api/auth/logout-session', // #1372: this device only
 ]);
 
 export function isRefreshExcluded(req: HttpRequest<unknown>): boolean {
@@ -45,7 +47,8 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error) => {
-      if (error?.status !== 401 || isCrossOrigin(req) || isRefreshExcluded(req)) {
+      // #1372: a newer login replaced this one — a fresh token would be refused too; loginSessionInterceptor handles it.
+      if (error?.status !== 401 || isCrossOrigin(req) || isRefreshExcluded(req) || isLoginSessionError(error)) {
         return throwError(() => error);
       }
 

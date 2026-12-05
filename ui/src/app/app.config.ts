@@ -21,6 +21,8 @@ import { provideStore } from '@ngrx/store';
 import { reducers } from './state/app.state';
 import { ReactiveFormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
+import { loginSessionInterceptor } from './shared/interceptors/login-session.interceptor';
+import { LoginSessionHeartbeatService } from './services/login-session-heartbeat.service';
 import { authInterceptor } from './shared/interceptors/auth.interceptor';
 import { authErrorInterceptor } from './shared/interceptors/auth-error.interceptor';
 import { teacherNotApprovedInterceptor } from './shared/interceptors/teacher-not-approved.interceptor';
@@ -71,6 +73,8 @@ export const appConfig: ApplicationConfig = {
         localeInterceptor,
         authInterceptor,
         authErrorInterceptor,
+        // Issue #1372: one login per student — 401 sessionReplaced / 409 loginBlockedByActiveTest → notice + sign out here.
+        loginSessionInterceptor,
         // Issue #287: 403 TeacherNotApproved → başvuru durumu sayfası + profil yenileme.
         teacherNotApprovedInterceptor,
         // Issue #440/#441: 403 ParentRequired → "veli bilgisi ekle" ekranı; ParentActivationRequired → kısıtlı mod bilgisi.
@@ -118,6 +122,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => (isTabletApp() ? inject(TabletLoginFlowService).init() : undefined)),
     // Tablet app (#1381): status bar below the WebView on iOS, colored after the app's color scheme.
     provideAppInitializer(() => (isTabletApp() ? inject(TabletStatusBarService).init() : undefined)),
+    // Issue #1372: solve pages report the open test so another device cannot sign in meanwhile.
+    provideAppInitializer(() => inject(LoginSessionHeartbeatService).init()),
     provideDateFnsAdapter(TR_DATE_FORMATS),
     // LOCALE_ID ve MAT_DATE_LOCALE tek kaynaktan (LocaleService → SUPPORTED_LOCALES) türer.
     { provide: LOCALE_ID, useFactory: () => inject(LocaleService).localeDefinition().angularLocale },

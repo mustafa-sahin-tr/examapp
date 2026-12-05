@@ -29,6 +29,8 @@ const AUTH_EXCLUDED_PATHS: ReadonlySet<string> = new Set([
   // `logout()` yerel oturumu önce temizler ve Authorization başlığını kendisi ekler; interceptor
   // token bulamayıp yeniden `logout()` çağırırsa sonsuz döngü olur.
   '/api/exam/auth/logout',
+  // #1372: `logoutThisDevice()` likewise clears first and sends the header itself.
+  '/api/auth/logout-session',
 ]);
 
 function isAuthExcluded(req: HttpRequest<unknown>): boolean {

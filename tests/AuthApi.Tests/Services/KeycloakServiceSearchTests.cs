@@ -127,6 +127,24 @@ public class KeycloakServiceSearchTests
             .ShouldBe(["/admin/realms/exam-realm/users/kc-ok", "/admin/realms/exam-realm/users/kc-gone", "/admin/realms/exam-realm/users/kc-forbidden"]);
     }
 
+    [Fact]
+    public async Task EndUserSession_ends_only_a_session_of_that_user_issue_1372()
+    {
+        var (service, handler) = Build(req =>
+        {
+            if (req.Method == HttpMethod.Get && req.RequestUri!.AbsolutePath == "/admin/realms/exam-realm/users/kc-1/sessions")
+                return Json(HttpStatusCode.OK, """[{"id":"sid-old"},{"id":"sid-new"}]""");
+            if (req.Method == HttpMethod.Delete && req.RequestUri!.AbsolutePath == "/admin/realms/exam-realm/sessions/sid-old")
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+            return null;
+        });
+
+        (await service.EndUserSessionAsync("kc-1", "sid-old")).ShouldBeTrue();
+        (await service.EndUserSessionAsync("kc-1", "sid-of-someone-else")).ShouldBeFalse();
+        handler.Requests.Where(r => r.Method == HttpMethod.Delete).Select(r => r.RequestUri!.AbsolutePath)
+            .ShouldBe(["/admin/realms/exam-realm/sessions/sid-old"]);
+    }
+
     // ---- yetim adoptasyonu / parola onarımı ----
 
     [Fact]

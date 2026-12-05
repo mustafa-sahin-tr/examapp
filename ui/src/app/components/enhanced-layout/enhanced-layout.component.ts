@@ -1,4 +1,5 @@
 import { Component, signal, OnInit, OnDestroy, computed, inject, DOCUMENT, ChangeDetectionStrategy, DestroyRef, Injector, effect } from '@angular/core';
+import { isLoginSessionError } from '../../shared/interceptors/login-session.interceptor';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -946,6 +947,8 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
           }
         },
         error: (err) => {
+          // #1372: one-login refusal — loginSessionInterceptor shows the notice and signs out after it.
+          if (isLoginSessionError(err)) return;
           console.error('Error refreshing token:', err);
           // Handle error (e.g., redirect to login)
           this.authService.goLogin();

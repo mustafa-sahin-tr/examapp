@@ -196,6 +196,7 @@ if (rabbitMqEnabled)
     builder.Services.AddMassTransit(x =>
     {
         x.AddConsumer<ExamApp.Api.Consumers.UserRoleChangedConsumer, ExamApp.Api.Consumers.UserRoleChangedConsumerDefinition>();
+        x.AddConsumer<ExamApp.Api.Consumers.StudentLoginReplacedConsumer, ExamApp.Api.Consumers.StudentLoginReplacedConsumerDefinition>(); // issue #1372
 
         x.UsingRabbitMq((context, cfg) =>
         {
@@ -212,6 +213,7 @@ if (rabbitMqEnabled)
                 e.PublishFaults = false;
 
                 e.ConfigureConsumer<ExamApp.Api.Consumers.UserRoleChangedConsumer>(context);
+                e.ConfigureConsumer<ExamApp.Api.Consumers.StudentLoginReplacedConsumer>(context); // issue #1372
             });
         });
     });

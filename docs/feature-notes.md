@@ -816,3 +816,24 @@ düğmeler, `imageUrlV2` kökü) yerinde durur.
 - Telefonda dikey: harf satırı sorunun altında. Yan çevrilmiş telefonda (yükseklik < 500 px, en/boy ≥ 1.4) harfler sorunun
   sağında yukarıdan aşağı; öğrenci soru soru dilediği yönde çözer.
 
+
+## Öğrenci tek cihazda giriş (#1372)
+
+Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test sürerken yeni giriş reddedilir.
+
+- **Kayıt:** exam API `StudentLoginSessions` (öğrenci başına bir satır: Keycloak oturumu `sid`, `auth_time`, cihaz etiketi,
+  çözülen oturum + son çözme sinyali). `StudentLoginSessionMiddleware` her öğrenci isteğinde `StudentLoginSessionGuard`'a
+  sorar (izinli `sid` 20 sn bellekte). Öğretmen / yönetici / veli rolü olanlar, `sid` / `auth_time` taşımayan tokenlar kapsam dışı.
+- **Karar:** aynı `sid` → geç. Daha eski giriş (`auth_time` ≤ kayıtlı) → 401 `{code:"sessionReplaced"}`. Daha yeni giriş:
+  diğer cihazda test sürüyorsa 409 `{code:"loginBlockedByActiveTest", testName, deviceLabel, lastActivityAt}`, sürmüyorsa
+  yeni giriş kaydı alır ve `StudentLoginReplacedEvent` outbox'a yazılır → auth-api `StudentLoginReplacedConsumer` eski Keycloak
+  oturumunu kapatır (oturum o kullanıcınınsa).
+- **"Test sürüyor":** son çözme sinyali `LoginSession:SolveWindowSeconds` (180) içinde ve oturum `Started`, çevrimdışı değil,
+  süresi dolmamış. Sinyal: UI `/testsolve/:id` ve `/activity/:id` açıkken açılışta + dakikada bir
+  `POST /api/exam/login-session/heartbeat {testInstanceId}` (`LoginSessionHeartbeatService`). Tablet çevrimdışı sayfaları
+  sinyal göndermez. Testi açıp unutan ya da oturumu düşen cihaz 3 dakika sonra engel olmaktan çıkar.
+- **UI:** `loginSessionInterceptor` iki cevapta bir kez uyarı penceresi açar, kapanınca `AuthService.logoutThisDevice()`
+  yalnız bu cihazın Keycloak oturumunu kapatır (auth-api `POST /api/auth/logout-session`; web'deki `logout` kullanıcının tüm
+  oturumlarını kapatır, diğer cihazı da düşürürdü).
+- `LoginSession:Enabled=false` kuralı kapatır. RabbitMQ izni: `exam_outbox_pub` yazar, `auth_api` okur (definitions.json,
+  rabbitmq-init.sh, k8s).

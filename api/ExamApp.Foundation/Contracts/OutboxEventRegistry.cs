@@ -59,6 +59,7 @@ public static class OutboxEventRegistry
         typeof(AskTeacherNoticeEvent), // issue #1111
         typeof(AnnouncementPublishedEvent), // issue #1281
         typeof(StudentProgressResetEvent), // issue #505 (exam API → AssistantService)
+        typeof(StudentLoginReplacedEvent), // issue #1372 (exam API → auth-api)
     };
 
     private static readonly Dictionary<string, Type> ByFullName =

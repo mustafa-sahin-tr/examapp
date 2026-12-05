@@ -1,14 +1,9 @@
 <article *transloco="let t; prefix: 'worksheet-list'" class="wcard" [class.wcard--list]="viewMode === 'list'" [attr.aria-label]="t('card.aria')">
   <div
     class="wcard__cover"
-    [class.wcard__cover--art]="!coverUrl"
-    [style.backgroundImage]="coverUrl ? 'url(' + coverUrl + ')' : null"
+    [style.backgroundImage]="'url(' + coverUrl + ')'"
     [style.--wcard-subject]="subjectColor"
-    [attr.data-seed]="coverSeed"
   >
-    @if (!coverUrl) {
-      <span class="wcard__art" aria-hidden="true"><i></i><i></i><mat-icon>{{ coverIcon }}</mat-icon></span>
-    }
     @if (isActivity || durationMinutes > 0) {
       <span class="wcard__corner" aria-hidden="true">
         @if (isActivity) {

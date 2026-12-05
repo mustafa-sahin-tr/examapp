@@ -1411,7 +1411,7 @@
     "logout": {
       "title": "Sign out?",
       "unsent": "The answers of {{count}} test(s) are not sent yet; they stay on this device and are sent when you sign in again with this account.",
-      "offline": "You are offline; signing back in needs the internet.",
+      "offline": "{{ brand.name }} cannot be reached right now; signing back in needs a connection.",
       "confirm": "Sign out",
       "cancel": "Cancel"
     },
@@ -1461,5 +1461,14 @@
     "blockedDevice": "Device: {{device}}.",
     "blockedHint": "Finish or close the test on that device; you can sign in here again a few minutes later.",
     "ok": "OK"
+  },
+  "connection": {
+    "noInternetTitle": "You have no internet connection",
+    "noInternetText": "You can solve your downloaded tests; your answers stay on this device and are sent when you are online.",
+    "serverDownTitle": "{{ brand.name }} cannot be reached right now",
+    "serverDownText": "You have internet, but we cannot connect to our server. You can solve your downloaded tests; your answers are sent when the connection is back.",
+    "downloads": "Downloads",
+    "retry": "Try again",
+    "checking": "Checking…"
   }
 }

@@ -1,3 +1,6 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { ServerReachabilityService } from './server-reachability.service';
 import { Route, Routes } from '@angular/router';
 import { PARENT_REQUIRED_PATH } from '../models/parent-status.model';
 import { TABLET_LOGIN_PATH } from './platform-urls';
@@ -60,9 +63,12 @@ export function isTabletRoute(url: string): boolean {
   return false;
 }
 
-function isOffline(): boolean {
-  return typeof navigator !== 'undefined' && navigator.onLine === false;
-}
+/** Issue #1404: the start route asks the server (short ping) and opens Downloads when it cannot be reached. */
+export const tabletStartGuard: CanActivateFn = async () => {
+  const router = inject(Router);
+  const state = await inject(ServerReachabilityService).probe();
+  return router.parseUrl(state === 'online' ? '/dashboard' : '/downloads');
+};
 
 function keep(route: Route): Route | null {
   if (route.path === '' && route.children) {
@@ -88,8 +94,9 @@ export function tabletRoutes(routes: Routes): Routes {
       loadComponent: () =>
         import('../pages/tablet-login/tablet-login.component').then((m) => m.TabletLoginComponent),
     },
-    // #1378: opened without a network → Downloads (the dashboard is all server data); otherwise the dashboard.
-    { path: '', redirectTo: () => (isOffline() ? 'downloads' : 'dashboard'), pathMatch: 'full' },
+    // #1378 / #1404: opened without a network, or with the server unreachable → Downloads (the dashboard is all server
+    // data); otherwise the dashboard.
+    { path: '', pathMatch: 'full', canActivate: [tabletStartGuard], children: [] },
     ...filterRoutes(routes),
     { path: '**', redirectTo: 'dashboard' },
   ];

@@ -1,4 +1,5 @@
 import { inject, Injectable, Injector, signal } from '@angular/core';
+import { ServerReachabilityService } from '../platform/server-reachability.service';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
@@ -49,7 +50,8 @@ export class AccountHubService {
       window.location.href = '/app/logout';
       return;
     }
-    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    // #1404: no internet or the server cannot be reached — either way signing back in is not possible right now.
+    const offline = (await this.injector.get(ServerReachabilityService).probe()) !== 'online';
     const downloads = this.injector.get(OfflineDownloadsService);
     let unsent = 0;
     try {

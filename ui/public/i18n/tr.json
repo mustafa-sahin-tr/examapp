@@ -1411,7 +1411,7 @@
     "logout": {
       "title": "Çıkış yapılsın mı?",
       "unsent": "{{count}} testin cevapları henüz gönderilmedi; bu cihazda kalır, aynı hesapla tekrar girince gönderilir.",
-      "offline": "İnternet yok; tekrar giriş yapmak için internet gerekir.",
+      "offline": "Şu an {{ brand.name }}'a bağlanılamıyor; tekrar giriş yapmak için bağlantı gerekir.",
       "confirm": "Çıkış yap",
       "cancel": "Vazgeç"
     },
@@ -1461,5 +1461,14 @@
     "blockedDevice": "Cihaz: {{device}}.",
     "blockedHint": "Testi o cihazda bitir ya da kapat; birkaç dakika sonra buradan yeniden giriş yapabilirsin.",
     "ok": "Tamam"
+  },
+  "connection": {
+    "noInternetTitle": "İnternet bağlantın yok",
+    "noInternetText": "İndirdiğin testleri çözebilirsin; cevapların bu cihazda saklanır, internet gelince gönderilir.",
+    "serverDownTitle": "{{ brand.name }}'a şu an ulaşılamıyor",
+    "serverDownText": "İnternetin var ama sunucumuza bağlanamıyoruz. İndirdiğin testleri çözebilirsin; bağlantı gelince cevapların gönderilir.",
+    "downloads": "İndirilenler",
+    "retry": "Tekrar dene",
+    "checking": "Bakılıyor…"
   }
 }

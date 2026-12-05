@@ -23,6 +23,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { loginSessionInterceptor } from './shared/interceptors/login-session.interceptor';
 import { LoginSessionHeartbeatService } from './services/login-session-heartbeat.service';
+import { serverReachabilityInterceptor } from './platform/server-reachability.interceptor';
 import { authInterceptor } from './shared/interceptors/auth.interceptor';
 import { authErrorInterceptor } from './shared/interceptors/auth-error.interceptor';
 import { teacherNotApprovedInterceptor } from './shared/interceptors/teacher-not-approved.interceptor';
@@ -81,6 +82,8 @@ export const appConfig: ApplicationConfig = {
         parentRequirementInterceptor,
         // Issue #1029: 429 entitlement.limitReached → ortak yükseltme penceresi.
         entitlementLimitInterceptor,
+        // Issue #1404: tablet app — failed / answered gateway calls update the connection state (before apiOrigin: relative paths).
+        serverReachabilityInterceptor,
         // Issue #1379: tablet uygulamasında gateway yollarını API origin'ine çevirir; SON sırada kalmalı (diğerleri göreli yola bakar).
         apiOriginInterceptor,
       ])

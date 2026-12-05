@@ -1,5 +1,7 @@
 import { Component, signal, OnInit, OnDestroy, computed, inject, DOCUMENT, ChangeDetectionStrategy, DestroyRef, Injector, effect } from '@angular/core';
 import { isLoginSessionError } from '../../shared/interceptors/login-session.interceptor';
+import { ServerReachabilityService } from '../../platform/server-reachability.service';
+import { ConnectionBarComponent } from '../../shared/components/connection-bar/connection-bar.component';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -96,6 +98,7 @@ import { AssistantPanelService } from '../../services/assistant-panel.service';
   standalone: true,
   imports: [
     CommonModule,
+    ConnectionBarComponent,
     MatSidenavModule,
     MatToolbarModule,
     MatIconModule,
@@ -210,10 +213,9 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
         this.snackBar.open(this.transloco.translate('downloads.sent', { count: sent }), this.transloco.translate('downloads.dismiss'), { duration: 4000 });
       }
     };
-    if (typeof window !== 'undefined') {
-      window.addEventListener('online', run);
-      inject(DestroyRef).onDestroy(() => window.removeEventListener('online', run));
-    }
+    // #1404: "back online" = the server answers again (also after the device's own `online` event and a ping).
+    const stop = inject(ServerReachabilityService).onBackOnline(() => void run());
+    inject(DestroyRef).onDestroy(stop);
     setTimeout(() => void run(), 1500);
   }
   /** The Account tab (last tab) holds the rest of the menu: active on /account and on any page listed there. */

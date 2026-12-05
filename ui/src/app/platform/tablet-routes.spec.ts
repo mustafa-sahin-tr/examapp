@@ -1,7 +1,9 @@
-import { Route, Routes } from '@angular/router';
+import { Route, Router, Routes, UrlTree, provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { ServerReachabilityService } from './server-reachability.service';
 
 import { routes } from '../app.routes';
-import { TABLET_ROUTE_PATHS, isTabletRoute, tabletRoutes } from './tablet-routes';
+import { TABLET_ROUTE_PATHS, isTabletRoute, tabletRoutes, tabletStartGuard } from './tablet-routes';
 
 function allPaths(config: Routes, prefix = ''): string[] {
   return config.flatMap((route: Route) => {
@@ -43,12 +45,19 @@ describe('tabletRoutes (#1379)', () => {
 
   it('tabletRoutes_AddsLoginEntryAndDashboardFallbacks', () => {
     expect(tablet[0].path).toBe('tablet-login');
-    const root = tablet.find((r) => r.path === '')?.redirectTo as () => string;
-    expect(root()).toBe('dashboard');
-    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    expect(root()).toBe('downloads'); // #1378: opened offline
-    onLine.mockRestore();
+    expect(tablet.find((r) => r.path === '')?.canActivate).toEqual([tabletStartGuard]);
     expect(tablet.at(-1)).toEqual({ path: '**', redirectTo: 'dashboard' });
+  });
+
+  it('tabletStartGuard_OpensDownloadsWhenTheServerCannotBeReached_1378_1404', async () => {
+    for (const [state, url] of [['online', '/dashboard'], ['noInternet', '/downloads'], ['serverDown', '/downloads']] as const) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideRouter([]), { provide: ServerReachabilityService, useValue: { probe: () => Promise.resolve(state) } }],
+      });
+      const tree = await TestBed.runInInjectionContext(() => tabletStartGuard({} as never, {} as never) as Promise<UrlTree>);
+      expect(TestBed.inject(Router).serializeUrl(tree)).toBe(url);
+    }
   });
 
   it('tabletRoutePaths_AllExistInAppRoutes', () => {

@@ -256,6 +256,10 @@
 
           <!-- Main Content -->
           <main class="main-content" [class.no-bottom-nav]="isExamRoute()">
+            <!-- #1404: tablet app — no internet / server unreachable; downloads keep working. -->
+            @if (showDownloadsTab && !isExamRoute()) {
+              <app-connection-bar [onDownloads]="downloadsTabActive()" />
+            }
             @if (activeSectionTabs().length && !isExamRoute() && !isFullScreen() && !sectionTabsHidden()) {
               <nav class="section-tabs" [attr.aria-label]="t('sectionTabs.label')">
                 @for (tab of activeSectionTabs(); track tab.id) {

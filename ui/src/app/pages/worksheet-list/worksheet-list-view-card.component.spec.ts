@@ -313,17 +313,16 @@ describe('WorksheetListViewCardComponent', () => {
             return fixture.nativeElement as HTMLElement;
         }
 
-        it('noImage_DrawsPlaceholderArtWithTheSubjectIcon_AndDurationOnTheCover', () => {
+        it('noImage_UsesTheSubjectCover_AndDurationOnTheCover', () => {
             const el = render({ maxDurationSeconds: 840 } as Partial<Test>, 'Fen Bilimleri');
 
-            expect(el.querySelector('.wcard__cover--art .wcard__art mat-icon')?.textContent?.trim()).toBe('science');
+            expect((el.querySelector('.wcard__cover') as HTMLElement).style.backgroundImage).toContain('assets/images/covers/fen-');
             expect(el.querySelector('.wcard__corner')?.textContent).toContain('14');
         });
 
-        it('withImage_UsesTheImage_NoPlaceholderArt', () => {
+        it('withImage_UsesTheTestsOwnImage', () => {
             const el = render({ imageUrl: '/img/cover.png' });
 
-            expect(el.querySelector('.wcard__art')).toBeNull();
             expect((el.querySelector('.wcard__cover') as HTMLElement).style.backgroundImage).toContain('/img/cover.png');
         });
 
@@ -332,13 +331,13 @@ describe('WorksheetListViewCardComponent', () => {
             expect(el.querySelector('.wcard__corner')).toBeNull();
         });
 
-        it('coverSeed_VariesByTopic_SoSameSubjectCardsDiffer', () => {
+        it('coverVariant_VariesByTopic_SoSameSubjectCardsDiffer', () => {
+            component.subjectName = 'Matematik';
             setCourse({ subTopicId: 5 });
-            const a = component.coverSeed;
+            const a = component.coverUrl;
             setCourse({ subTopicId: 6 });
-            expect(component.coverSeed).not.toBe(a);
-            expect(component.coverSeed).toBeGreaterThanOrEqual(0);
-            expect(component.coverSeed).toBeLessThan(4);
+            expect(component.coverUrl).not.toBe(a);
+            expect(component.coverUrl).toMatch(/covers\/matematik-[0-2]\.webp$/);
         });
 
         it('title_IsTheStretchedLinkThatOpensTheDetail', () => {

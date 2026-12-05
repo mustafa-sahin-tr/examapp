@@ -11,6 +11,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { WorksheetKind } from '../../models/activity';
 import { ActivityLauncherService } from '../../services/activity-launcher.service';
 import { subjectColorFor } from '../../shared/utils/subject-color';
+import { subjectCoverUrl } from '../../shared/utils/subject-cover';
 import { TestService } from '../../services/test.service';
 import { OfflineDownloadsService } from '../../services/offline-downloads.service';
 import { offlineSolveRoute } from '../../models/offline';
@@ -56,29 +57,18 @@ export class WorksheetListViewCardComponent {
   private tr(key: string, params?: Record<string, unknown>): string {
     return this.transloco.translate<string>(`worksheet-list.${key}`, params) ?? '';
   }
-  /** Cover image; empty → placeholder art in the subject color (`coverIcon`, `coverSeed`). */
+  /** Cover image: the test's own image, else the subject's default 3D cover (variant by topic, `subjectCoverUrl`). */
   get coverUrl(): string {
-    return this.course.imageUrl ?? '';
+    return this.course.imageUrl || subjectCoverUrl(this.subjectName, this.coverSeed, this.isActivity);
   }
 
-  /** Card redesign: icon on the placeholder cover (until topic cover images exist), from the subject name. */
-  get coverIcon(): string {
-    const name = (this.subjectName ?? '').toLocaleLowerCase('tr');
-    const icons: [string, string][] = [
-      ['matematik', 'calculate'], ['fen', 'science'], ['fizik', 'bolt'], ['kimya', 'science'], ['biyoloji', 'eco'],
-      ['türkçe', 'menu_book'], ['edebiyat', 'menu_book'], ['sosyal', 'public'], ['tarih', 'account_balance'],
-      ['coğrafya', 'public'], ['ingilizce', 'translate'], ['almanca', 'translate'], ['din', 'auto_stories'],
-    ];
-    return icons.find(([key]) => name.includes(key))?.[1] ?? (this.isActivity ? 'extension' : 'quiz');
-  }
-
-  /** Placeholder cover variety: same subject, different topic → different shape layout (0–3). */
+  /** Same subject, different topic → different cover variant. */
   get coverSeed(): number {
     const c = this.course as { subTopicId?: number; topicId?: number; id?: number };
-    return Math.abs(c.subTopicId ?? c.topicId ?? c.id ?? 0) % 4;
+    return Math.abs(c.subTopicId ?? c.topicId ?? c.id ?? 0);
   }
 
-  /** #834: görselsiz kapağın rengi; ders adından (Planım ile aynı harita). */
+  /** #834: ders rengi; kapak görseli yüklenene kadar zemin (Planım ile aynı harita). */
   get subjectColor(): string {
     return subjectColorFor(this.subjectName);
   }

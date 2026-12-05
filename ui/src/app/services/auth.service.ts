@@ -226,6 +226,32 @@ export class AuthService {
       .subscribe(() => this.goLogin());
   }
 
+  /**
+   * Issue #1372: signs out THIS device only (its Keycloak session), then goes to the login page. Used when the student's
+   * login was replaced by a newer one or refused while a test goes on elsewhere: `logout()` on the web ends every
+   * Keycloak session of the user, which would also end the other device's login.
+   */
+  logoutThisDevice(): void {
+    if (isTabletApp()) {
+      this.clearSession();
+      void this.tabletSession.logout().finally(() => this.goLogin());
+      return;
+    }
+    const token = this.getToken();
+    this.clearSession();
+    this.http
+      .post(
+        '/api/auth/logout-session',
+        {},
+        { withCredentials: true, headers: token ? { Authorization: `Bearer ${token}` } : {} }
+      )
+      .pipe(
+        timeout(2000),
+        catchError(() => of(null))
+      )
+      .subscribe(() => this.goLogin());
+  }
+
   isAuthenticated(): Observable<boolean> {
     return this.isAuthenticatedSubject.asObservable();
   }

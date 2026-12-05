@@ -1152,6 +1152,40 @@ public class KeycloakService : IKeycloakService
         return all;
     }
 
+    public async Task<bool> EndUserSessionAsync(string keycloakUserId, string sessionId, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(keycloakUserId))
+            throw new ArgumentException("Keycloak kullanıcı id'si boş olamaz.", nameof(keycloakUserId));
+        if (string.IsNullOrWhiteSpace(sessionId))
+            throw new ArgumentException("Oturum id'si boş olamaz.", nameof(sessionId));
+
+        await AuthorizeAdminAsync(ct);
+
+        // Ownership first: the session must belong to this user (an event never ends someone else's login).
+        var listResponse = await _adminHttp.GetAsync(
+            BuildKeycloakUri($"{_keycloakSettings.UserUrl}/{Uri.EscapeDataString(keycloakUserId)}/sessions"), ct);
+        if (listResponse.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return false;
+        if (!listResponse.IsSuccessStatusCode)
+            throw new KeycloakException($"Keycloak user sessions failed ({(int)listResponse.StatusCode}).");
+        using var doc = JsonDocument.Parse(await listResponse.Content.ReadAsStringAsync(ct));
+        var owned = doc.RootElement.ValueKind == JsonValueKind.Array && doc.RootElement.EnumerateArray().Any(e =>
+            e.TryGetProperty("id", out var id) && id.GetString() == sessionId);
+        if (!owned)
+            return false;
+
+        // admin/realms/{realm}/users → admin/realms/{realm}/sessions/{id}
+        var realmAdmin = _keycloakSettings.UserUrl.TrimEnd('/');
+        realmAdmin = realmAdmin[..realmAdmin.LastIndexOf('/')];
+        var deleteResponse = await _adminHttp.DeleteAsync(
+            BuildKeycloakUri($"{realmAdmin}/sessions/{Uri.EscapeDataString(sessionId)}"), ct);
+        if (deleteResponse.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return false;
+        if (!deleteResponse.IsSuccessStatusCode)
+            throw new KeycloakException($"Keycloak session end failed ({(int)deleteResponse.StatusCode}).");
+        return true;
+    }
+
     public async Task<bool> TryDeleteUserAsync(string keycloakUserId, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(keycloakUserId))

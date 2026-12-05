@@ -1451,5 +1451,15 @@
     "seeAll": "See all {{count}}",
     "noneInTab": "Nothing here for this search.",
     "questions": "{{count}} questions"
+  },
+  "loginSession": {
+    "replacedTitle": "Your account was opened on another device",
+    "replacedText": "Someone signed in to your account on another device. An account can be open on one device at a time, so this device is being signed out.",
+    "blockedTitle": "A test is in progress on another device",
+    "blockedText": "A test is being solved with your account on another device. You cannot sign in here while it continues.",
+    "blockedTest": "Test: {{name}}.",
+    "blockedDevice": "Device: {{device}}.",
+    "blockedHint": "Finish or close the test on that device; you can sign in here again a few minutes later.",
+    "ok": "OK"
   }
 }

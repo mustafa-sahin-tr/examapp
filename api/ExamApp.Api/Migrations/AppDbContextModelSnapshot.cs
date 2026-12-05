@@ -6111,6 +6111,42 @@ namespace ExamApp.Api.Migrations
                     b.ToTable("StudentHintReveals");
                 });
 
+            modelBuilder.Entity("ExamApp.Api.Data.StudentLoginSession", b =>
+                {
+                    b.Property<string>("KeycloakUserId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("AuthTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DeviceLabel")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("LastSolveAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SessionId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int?>("SolvingInstanceId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("KeycloakUserId");
+
+                    b.ToTable("StudentLoginSessions");
+                });
+
             modelBuilder.Entity("ExamApp.Api.Data.StudentMistakeReason", b =>
                 {
                     b.Property<int>("Id")

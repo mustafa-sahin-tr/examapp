@@ -321,6 +321,7 @@ public class AppDbContext : DbContext
     public DbSet<TeacherAvailabilitySlot> TeacherAvailabilitySlots { get; set; }
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<AskTeacherQuestion> AskTeacherQuestions { get; set; } // issue #1111
+    public DbSet<StudentLoginSession> StudentLoginSessions { get; set; } // issue #1372
     public DbSet<QuestionSolutionRecording> QuestionSolutionRecordings { get; set; } // issue #1226
 
     // Tekrarlayan haftalık müsaitlik kuralı (issue #178)

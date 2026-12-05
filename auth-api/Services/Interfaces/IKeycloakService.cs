@@ -20,6 +20,12 @@ public interface IKeycloakService
     Task<TokenResponseDto> ExchangeAppTokenAsync(string code, string codeVerifier, string redirectUri, CancellationToken ct = default);
     /// <summary>Issue #1380: revokes a refresh / offline token (RFC 7009); best effort for app logout.</summary>
     Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken ct = default);
+
+    /// <summary>
+    /// Issue #1372: ends one Keycloak login (session <paramref name="sessionId"/>) of <paramref name="keycloakUserId"/>, only when
+    /// it is one of that user's sessions. False when it is not (already ended, expired, or not theirs).
+    /// </summary>
+    Task<bool> EndUserSessionAsync(string keycloakUserId, string sessionId, CancellationToken ct = default);
     Task<TokenResponseDto> RefreshTokenAsync(string refreshToken, CancellationToken ct = default);
     Task<List<KeycloakRoleDto>> GetRealmRolesAsync();
 

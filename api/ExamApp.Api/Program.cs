@@ -749,6 +749,11 @@ builder.Services.Configure<ExamApp.Api.Services.Worksheets.TestSolveOptions>(
 builder.Services.Configure<ExamApp.Api.Services.AskTeacher.AskTeacherOptions>(
     builder.Configuration.GetSection(ExamApp.Api.Services.AskTeacher.AskTeacherOptions.Section));
 builder.Services.AddScoped<ExamApp.Api.Services.AskTeacher.IAskTeacherService, ExamApp.Api.Services.AskTeacher.AskTeacherService>();
+// Issue #1372: one login per student account (StudentLoginSessionMiddleware + solve-page heartbeat).
+builder.Services.AddMemoryCache();
+builder.Services.Configure<ExamApp.Api.Services.LoginSessions.LoginSessionOptions>(
+    builder.Configuration.GetSection(ExamApp.Api.Services.LoginSessions.LoginSessionOptions.Section));
+builder.Services.AddScoped<ExamApp.Api.Services.LoginSessions.IStudentLoginSessionGuard, ExamApp.Api.Services.LoginSessions.StudentLoginSessionGuard>();
 builder.Services.AddScoped<ExamApp.Api.Services.AskTeacher.IAskTeacherExpiryJob, ExamApp.Api.Services.AskTeacher.AskTeacherExpiryJob>();
 // issue #1226: soru çözüm kaydı (kalem + ses).
 builder.Services.AddScoped<ExamApp.Api.Services.SolutionRecordings.IQuestionSolutionRecordingService, ExamApp.Api.Services.SolutionRecordings.QuestionSolutionRecordingService>();
@@ -912,6 +917,7 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<ExamApp.Api.Helpers.StudentLoginSessionMiddleware>(); // issue #1372
 
 // DİKKAT: RequestLocalization normalde pipeline'ın başında (auth'tan önce) yer alır.
 // Burada bilinçli olarak UseAuthentication/UseAuthorization'dan SONRA çağrılıyor: providers

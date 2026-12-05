@@ -227,6 +227,35 @@ namespace ExamApp.Api.Controllers
         }
 
 
+        /// <summary>
+        /// Issue #1372: ends only THIS login (the token's Keycloak session), not every login of the user like
+        /// <c>logout</c>. Used when a student's login was replaced by a newer one, or refused because a test is going on on
+        /// the other device: signing out there must not end the other device's login. Always 204.
+        /// </summary>
+        [Authorize]
+        [HttpPost("logout-session")]
+        public async Task<IActionResult> LogoutSession()
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var sessionId = User.FindFirst("sid")?.Value ?? User.FindFirst(ClaimTypes.Sid)?.Value;
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
+
+            if (!string.IsNullOrEmpty(sessionId))
+            {
+                try
+                {
+                    await _keycloakService.EndUserSessionAsync(userId, sessionId, HttpContext.RequestAborted);
+                }
+                catch (Exception ex) when (ex is KeycloakException or HttpRequestException or TaskCanceledException)
+                {
+                    _logger.LogWarning(ex, "Logout of one session failed");
+                }
+            }
+            Response.Cookies.Delete("refresh_token");
+            return NoContent();
+        }
+
         [HttpPost("login")]
         [EnableRateLimiting(AuthRateLimiting.AuthAttemptsPolicy)]
         public async Task<IActionResult> Login(LoginDto request)

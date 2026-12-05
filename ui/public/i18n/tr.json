@@ -1451,5 +1451,15 @@
     "seeAll": "{{count}} sonucun tümü",
     "noneInTab": "Bu aramada burada sonuç yok.",
     "questions": "{{count}} soru"
+  },
+  "loginSession": {
+    "replacedTitle": "Hesabın başka bir cihazda açıldı",
+    "replacedText": "Hesabına başka bir cihazdan giriş yapıldı. Bir hesap aynı anda tek cihazda açık kalabilir, bu cihazdan çıkış yapılıyor.",
+    "blockedTitle": "Başka bir cihazda test devam ediyor",
+    "blockedText": "Hesabınla başka bir cihazda test çözülüyor. O test sürerken buradan giriş yapamazsın.",
+    "blockedTest": "Test: {{name}}.",
+    "blockedDevice": "Cihaz: {{device}}.",
+    "blockedHint": "Testi o cihazda bitir ya da kapat; birkaç dakika sonra buradan yeniden giriş yapabilirsin.",
+    "ok": "Tamam"
   }
 }

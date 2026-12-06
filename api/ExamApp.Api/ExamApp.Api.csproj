@@ -54,6 +54,7 @@
     <Content Update="Resources\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- MEB Maarif katalogu: açılışta paket değiştiyse içe aktarılır (CatalogPackageImporter). Tek kaynak deploy/data/meb. -->
     <Content Include="..\..\deploy\data\meb\maarif-catalog.json" Link="Data\Packages\maarif-catalog.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\ui\public\assets\images\topic-covers\manifest.json" Link="Data\Packages\topic-covers.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\ui\public\assets\images\topic-covers\manifest.json')" />
   </ItemGroup>
 
   <ItemGroup>

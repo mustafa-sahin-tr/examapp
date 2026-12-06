@@ -12,6 +12,7 @@ import { WorksheetKind } from '../../models/activity';
 import { ActivityLauncherService } from '../../services/activity-launcher.service';
 import { subjectColorFor } from '../../shared/utils/subject-color';
 import { subjectCoverUrl } from '../../shared/utils/subject-cover';
+import { TopicCoverService } from '../../services/topic-cover.service';
 import { TestService } from '../../services/test.service';
 import { OfflineDownloadsService } from '../../services/offline-downloads.service';
 import { offlineSolveRoute } from '../../models/offline';
@@ -57,9 +58,19 @@ export class WorksheetListViewCardComponent {
   private tr(key: string, params?: Record<string, unknown>): string {
     return this.transloco.translate<string>(`worksheet-list.${key}`, params) ?? '';
   }
-  /** Cover image: the test's own image, else the subject's default 3D cover (variant by topic, `subjectCoverUrl`). */
+  private readonly topicCovers = inject(TopicCoverService);
+
+  /**
+   * Cover image: the test's own image (upload or picked cover), else the automatic topic cover (#1406: subtopic →
+   * topic → subject general → mixed), else the subject's default 3D cover (variant by topic, `subjectCoverUrl`).
+   */
   get coverUrl(): string {
-    return this.course.imageUrl || subjectCoverUrl(this.subjectName, this.coverSeed, this.isActivity);
+    const c = this.course as { id?: number; topicId?: number; subTopicId?: number };
+    return (
+      this.course.imageUrl ||
+      this.topicCovers.autoCoverUrl({ id: c.id, topicId: c.topicId, subTopicId: c.subTopicId }, this.subjectName) ||
+      subjectCoverUrl(this.subjectName, this.coverSeed, this.isActivity)
+    );
   }
 
   /** Same subject, different topic → different cover variant. */

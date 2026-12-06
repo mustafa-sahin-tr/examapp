@@ -52,6 +52,8 @@
                 @if (previewImage) {
                   <img [src]="previewImage" [alt]="t('page.coverAlt')"
                     [appStorageImageRetry]="coverImageRefresh" />
+                } @else if (autoCoverPreview) {
+                  <img [src]="autoCoverPreview" [alt]="t('page.coverAlt')" />
                 } @else {
                   <mat-icon>image</mat-icon>
                 }
@@ -66,6 +68,34 @@
               </div>
             </div>
             <input #coverInput type="file" accept="image/*" hidden (change)="onImageSelected($event)" />
+            <!-- #1406: ready-made covers, best matches for the test's topic first -->
+            @if (coverSuggestions.length) {
+              <div class="cover-picks">
+                <div class="cp-head">
+                  <span class="cp-title">{{ t('page.readyCovers') }}</span>
+                  @if (hasOwnCover) {
+                    <button mat-button type="button" (click)="pickCover(null)" [disabled]="isImageUploading">
+                      <mat-icon>auto_awesome</mat-icon>{{ t('page.autoCover') }}
+                    </button>
+                  }
+                </div>
+                <p class="card-note">{{ t('page.readyCoversNote') }}</p>
+                <div class="cp-grid">
+                  @for (c of visibleCovers; track c.key) {
+                    <button type="button" class="cp-item" [class.selected]="isPickedCover(c.key)"
+                      [disabled]="isImageUploading" (click)="pickCover(c.key)" [title]="c.name" [attr.aria-label]="c.name">
+                      <img [src]="coverAssetUrl(c.key)" loading="lazy" decoding="async" alt="" />
+                      <span class="cp-name">{{ c.name }}</span>
+                    </button>
+                  }
+                </div>
+                @if (hasMoreCovers) {
+                  <button mat-button type="button" (click)="showAllCovers.set(true)">
+                    {{ t('page.moreCovers', { count: coverSuggestions.length }) }}
+                  </button>
+                }
+              </div>
+            }
           </section>
         }
         <!-- GÖRÜNÜRLÜK (yalnız düzenleme, sahibi/admin) -->

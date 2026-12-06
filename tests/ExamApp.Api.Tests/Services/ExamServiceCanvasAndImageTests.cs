@@ -87,6 +87,32 @@ public class ExamServiceCanvasAndImageTests : IDisposable
         (await _db.NewContext().Worksheets.FindAsync(wsId))!.ImageUrl.ShouldBe("http://minio/new.png");
     }
 
+    [Fact]
+    public async Task Background_image_upload_over_a_ready_made_cover_deletes_nothing()
+    {
+        _minio.UploadFileAsync(Arg.Any<Stream>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
+            .Returns("http://minio/new.png");
+
+        int wsId;
+        await using (var ctx = _db.NewContext())
+        {
+            var g = new Grade { Name = "5" };
+            ctx.Grades.Add(g);
+            await ctx.SaveChangesAsync();
+            var ws = new Worksheet { Name = "W", Description = "", GradeId = g.Id, ImageUrl = "assets/images/topic-covers/topic-277.webp" };
+            ctx.Worksheets.Add(ws);
+            await ctx.SaveChangesAsync();
+            wsId = ws.Id;
+        }
+
+        await using (var ctx = _db.NewContext())
+        {
+            (await NewAuthoring(ctx).UpdateWorksheetBackgroundImageAsync(wsId, FakeImage(), 7, isAdmin: true)).Success.ShouldBeTrue();
+        }
+
+        await _minio.DidNotReceive().DeleteFileByUrlAsync(Arg.Any<string>()); // #1406: an assets path is not a MinIO object
+    }
+
     // ---- GetAllCanvasQuestions ----
 
     [Fact]

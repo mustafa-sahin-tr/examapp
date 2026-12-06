@@ -989,6 +989,29 @@ public class ExamController : BaseController
         return Ok(result);
     }
 
+    /// <summary>Issue #1406: ready-made cover by key, or <c>null</c> to clear the image (the card shows the automatic cover).</summary>
+    [HttpPut("{id}/cover")]
+    [Authorize(Policy = ApprovedTeacherPolicies.TeacherCapability)]
+    [Authorize(Roles = "Teacher,Admin")]
+    public async Task<IActionResult> SetWorksheetCover(int id, [FromBody] SetWorksheetCoverDto dto,
+        [FromServices] ExamApp.Api.Services.TopicCovers.IWorksheetCoverService covers, CancellationToken ct)
+    {
+        var user = await GetAuthenticatedUserAsync();
+        if (user == null)
+        {
+            return UserNotResolved(_localizer["exam.unauthenticated"].Value);
+        }
+
+        var result = await covers.SetCoverAsync(id, dto.CoverKey, user.Id, User.IsInRole("Admin"), ct);
+        if (!result.Success)
+        {
+            if (result.NotFound) return NotFound(result);
+            if (result.Forbidden) return Forbid();
+            return BadRequest(result);
+        }
+        return Ok(result);
+    }
+
     [HttpPut("{id}/visibility")]
     [Authorize(Policy = ApprovedTeacherPolicies.TeacherCapability)] // issue #287
     [Authorize(Roles = "Teacher,Admin")]

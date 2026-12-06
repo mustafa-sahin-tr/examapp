@@ -101,6 +101,10 @@
         "editForbidden": "You do not have permission to edit this worksheet.",
         "invalidContent": "The file content is not a valid PNG, JPEG or WEBP image.",
         "updated": "The background image has been updated."
+      },
+      "cover": {
+        "updated": "Cover image updated.",
+        "unknown": "This ready-made cover was not found."
       }
     },
 

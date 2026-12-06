@@ -132,7 +132,9 @@ public class WorksheetAuthoringService : IWorksheetAuthoringService
         worksheet.ImageUrl = uploadedPath;
         await _context.SaveChangesAsync();
 
+        // #1406: a ready-made cover (assets path) is not a MinIO object
         if (!string.IsNullOrWhiteSpace(previousImageUrl) &&
+            !ExamApp.Api.Services.TopicCovers.TopicCoverCatalog.IsCoverAssetPath(previousImageUrl) &&
             !string.Equals(previousImageUrl, uploadedPath, StringComparison.OrdinalIgnoreCase))
         {
             await _minioService.DeleteFileByUrlAsync(previousImageUrl);

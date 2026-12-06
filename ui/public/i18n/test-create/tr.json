@@ -75,6 +75,10 @@
     "dropSubtitle": "veya bilgisayarından seç · PNG, JPG, WEBP",
     "uploading": "Yükleniyor…",
     "pickFile": "Dosya Seç",
+    "readyCovers": "Hazır kapaklar",
+    "readyCoversNote": "Konuya en uygun olanlar başta. Seçtiğin kapak hemen kaydedilir.",
+    "autoCover": "Otomatik kapağa dön",
+    "moreCovers": "Tümünü göster ({{count}})",
     "visibilityTitle": "Görünürlük",
     "visibilityNote": "Bu testi diğer öğretmenlerin ve öğrencilerin nasıl göreceğini belirle. Değişiklik anında kaydedilir.",
     "titleNewActivity": "Yeni Etkinlik Sayfası Oluştur"

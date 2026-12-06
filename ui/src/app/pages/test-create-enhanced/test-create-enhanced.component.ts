@@ -31,6 +31,9 @@ import {
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { createStorageImageResolver } from '../../shared/utils/storage-image-refresh.util';
 import { StorageImageRetryDirective } from '../../shared/directives/storage-image-retry.directive';
+import { MatButtonModule } from '@angular/material/button';
+import { TopicCoverService } from '../../services/topic-cover.service';
+import { CoverTarget, TopicCoverEntry, topicCoverUrl } from '../../shared/utils/topic-cover';
 import { ACTIVITY_ERROR_CODES, WorksheetKind, activityErrorCode, activityErrorMessage } from '../../models/activity';
 
 /**
@@ -62,7 +65,8 @@ export function failOnUnsuccessfulSave(): MonoTypeOperatorFunction<WorksheetSave
     TestFormComponent,
     VisibilitySectionComponent,
     TranslocoDirective,
-    StorageImageRetryDirective
+    StorageImageRetryDirective,
+    MatButtonModule
 ],
   changeDetection: ChangeDetectionStrategy.Eager,
   providers: [provideTranslocoScope(TEST_CREATE_SCOPE)],
@@ -184,7 +188,83 @@ export class TestCreateEnhancedComponent implements OnInit {
   imagePreviewUrl: string | null = null;
   isImageUploading = false;
 
+  // ---- #1406: ready-made covers ----
+  private readonly topicCovers = inject(TopicCoverService);
+  /** The picker shows the best matches first; the rest after "more". */
+  readonly showAllCovers = signal(false);
+  private static readonly CoverPickLimit = 12;
+  private coverMemo: { sig: string; list: TopicCoverEntry[] } | null = null;
+
+  private coverTarget(): CoverTarget {
+    const v = this.testForm?.value ?? {};
+    return { id: this.id ?? undefined, topicId: v.topicId ? +v.topicId : null, subTopicId: v.subtopicId ? +v.subtopicId : null };
+  }
+
+  private get coverSubjectName(): string {
+    const subjectId = this.testForm?.value.subjectId;
+    return this.subjects.find((s) => s.id == subjectId)?.name ?? '';
+  }
+
+  get coverSuggestions(): TopicCoverEntry[] {
+    const target = this.coverTarget();
+    const subject = this.coverSubjectName;
+    const sig = `${target.topicId}|${target.subTopicId}|${subject}|${this.topicCovers.entries().length}|${this.topicCovers.map() ? 1 : 0}`;
+    if (this.coverMemo?.sig !== sig) this.coverMemo = { sig, list: this.topicCovers.suggestions(target, subject) };
+    return this.coverMemo.list;
+  }
+
+  get visibleCovers(): TopicCoverEntry[] {
+    const all = this.coverSuggestions;
+    return this.showAllCovers() ? all : all.slice(0, TestCreateEnhancedComponent.CoverPickLimit);
+  }
+
+  get hasMoreCovers(): boolean {
+    return !this.showAllCovers() && this.coverSuggestions.length > TestCreateEnhancedComponent.CoverPickLimit;
+  }
+
+  /** What the cards show while the test has no image of its own. */
+  get autoCoverPreview(): string | null {
+    return this.topicCovers.autoCoverUrl(this.coverTarget(), this.coverSubjectName);
+  }
+
+  coverAssetUrl(key: string): string {
+    return topicCoverUrl(key);
+  }
+
+  isPickedCover(key: string): boolean {
+    return this.testForm?.value.imageUrl === topicCoverUrl(key);
+  }
+
+  get hasOwnCover(): boolean {
+    return !!this.testForm?.value.imageUrl;
+  }
+
+  /** Saves a ready-made cover right away (like an upload); null clears the image → automatic cover. */
+  pickCover(key: string | null): void {
+    if (!this.isEditMode || !this.id || !this.canEdit() || this.isImageUploading) return;
+    const previous: string | null = this.testForm.value.imageUrl || null;
+    this.isImageUploading = true;
+    this.testService
+      .setWorksheetCover(this.id, key)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.isImageUploading = false;
+          const url = res?.imageUrl ?? null;
+          this.testForm.patchValue({ imageUrl: url ?? '' });
+          this.imagePreviewUrl = url;
+          this.snackBar.open(this.tr('snackbar.coverUpdated'), this.tr('snackbar.close'), { duration: 2500 });
+        },
+        error: () => {
+          this.isImageUploading = false;
+          this.imagePreviewUrl = previous;
+          this.snackBar.open(this.tr('snackbar.coverFailed'), this.tr('snackbar.close'), { duration: 3000 });
+        },
+      });
+  }
+
   ngOnInit(): void {
+    void this.topicCovers.ensureLoaded(); // #1406 ready-made cover picker
     this.id = this.route.snapshot.paramMap.get('id') ? Number(this.route.snapshot.paramMap.get('id')) : null;
     // Issue #573: Testlerim > Etkinlikler > "Yeni Etkinlik" `?kind=activity` ile gelir.
     this.initialKind =

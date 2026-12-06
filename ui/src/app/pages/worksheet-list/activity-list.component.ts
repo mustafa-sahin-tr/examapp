@@ -11,6 +11,7 @@ import { AssignedWorksheet } from '../../models/assignment';
 import { Test } from '../../models/test-instance';
 import { BadgeService } from '../../services/badge.service';
 import { TestService } from '../../services/test.service';
+import { TopicCoverService } from '../../services/topic-cover.service';
 import { ActivityProgressComponent } from '../../shared/components/activity-progress/activity-progress.component';
 import { currentUserId } from '../../shared/utils/current-user-id.util';
 import { WorksheetListViewCardComponent } from './worksheet-list-view-card.component';
@@ -33,6 +34,7 @@ export type ActivityListSection = 'assigned' | 'inprogress' | 'discover' | 'comp
 })
 export class ActivityListComponent implements OnInit {
   private readonly testService = inject(TestService);
+  private readonly topicCovers = inject(TopicCoverService); // #1406 automatic covers on the cards
   private readonly destroyRef = inject(DestroyRef);
   private readonly badgeService = inject(BadgeService);
 
@@ -99,6 +101,7 @@ export class ActivityListComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    void this.topicCovers.ensureLoaded();
     this.load();
     this.loadProgress();
   }

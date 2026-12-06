@@ -1,0 +1,2085 @@
+{
+ "version": 1,
+ "covers": [
+  {
+   "key": "general-fen-0",
+   "kind": "general",
+   "subject": "Fen Bilimleri",
+   "name": "Fen Genel"
+  },
+  {
+   "key": "general-fen-1",
+   "kind": "general",
+   "subject": "Fen Bilimleri",
+   "name": "Fen Genel"
+  },
+  {
+   "key": "topic-294",
+   "kind": "topic",
+   "subject": "Fen Bilimleri",
+   "name": "Canlıların Yapısına Yolculuk",
+   "id": 294,
+   "code": "5-sinif.fen-bilimleri.canlilarin-yapisina-yolculuk"
+  },
+  {
+   "key": "topic-292",
+   "kind": "topic",
+   "subject": "Fen Bilimleri",
+   "name": "Gökyüzündeki Komşularımız ve Biz",
+   "id": 292,
+   "code": "5-sinif.fen-bilimleri.gokyuzundeki-komsularimiz-ve-biz"
+  },
+  {
+   "key": "topic-295",
+   "kind": "topic",
+   "subject": "Fen Bilimleri",
+   "name": "Işığın Dünyası",
+   "id": 295,
+   "code": "5-sinif.fen-bilimleri.isigin-dunyasi"
+  },
+  {
+   "key": "topic-293",
+   "kind": "topic",
+   "subject": "Fen Bilimleri",
+   "name": "Kuvveti Tanıyalım",
+   "id": 293,
+   "code": "5-sinif.fen-bilimleri.kuvveti-taniyalim"
+  },
+  {
+   "key": "topic-296",
+   "kind": "topic",
+   "subject": "Fen Bilimleri",
+   "name": "Maddenin Doğası",
+   "id": 296,
+   "code": "5-sinif.fen-bilimleri.maddenin-dogasi"
+  },
+  {
+   "key": "topic-298",
+   "kind": "topic",
+   "subject": "Fen Bilimleri",
+   "name": "Sürdürülebilir Yaşam ve Geri Dönüşüm",
+   "id": 298,
+   "code": "5-sinif.fen-bilimleri.surdurulebilir-yasam-ve-geri-donusum"
+  },
+  {
+   "key": "topic-297",
+   "kind": "topic",
+   "subject": "Fen Bilimleri",
+   "name": "Yaşamımızdaki Elektrik",
+   "id": 297,
+   "code": "5-sinif.fen-bilimleri.yasamimizdaki-elektrik"
+  },
+  {
+   "key": "subtopic-998",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Canlılar Dünyası Genel İçerikler",
+   "topic": "Canlıların Yapısına Yolculuk",
+   "id": 998,
+   "code": "5-sinif.fen-bilimleri.canlilarin-yapisina-yolculuk.canlilar-dunyasi-genel-icerikler"
+  },
+  {
+   "key": "subtopic-997",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Destek ve Hareket Sistemi",
+   "topic": "Canlıların Yapısına Yolculuk",
+   "id": 997,
+   "code": "5-sinif.fen-bilimleri.canlilarin-yapisina-yolculuk.destek-ve-hareket-sistemi"
+  },
+  {
+   "key": "subtopic-994",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Hücre",
+   "topic": "Canlıların Yapısına Yolculuk",
+   "id": 994,
+   "code": "5-sinif.fen-bilimleri.canlilarin-yapisina-yolculuk.hucre"
+  },
+  {
+   "key": "subtopic-4222",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Hücre ve Organelleri",
+   "topic": "Canlıların Yapısına Yolculuk",
+   "id": 4222,
+   "code": "5-sinif.fen-bilimleri.canlilarin-yapisina-yolculuk.hucre-ve-organelleri"
+  },
+  {
+   "key": "subtopic-996",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Hücreden Organizmaya",
+   "topic": "Canlıların Yapısına Yolculuk",
+   "id": 996,
+   "code": "5-sinif.fen-bilimleri.canlilarin-yapisina-yolculuk.hucreden-organizmaya"
+  },
+  {
+   "key": "subtopic-995",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Hücrenin Organelleri",
+   "topic": "Canlıların Yapısına Yolculuk",
+   "id": 995,
+   "code": "5-sinif.fen-bilimleri.canlilarin-yapisina-yolculuk.hucrenin-organelleri"
+  },
+  {
+   "key": "subtopic-987",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Dünya'mız ve Gökyüzündeki Komşularımız",
+   "topic": "Gökyüzündeki Komşularımız ve Biz",
+   "id": 987,
+   "code": "5-sinif.fen-bilimleri.gokyuzundeki-komsularimiz-ve-biz.dunya-miz-ve-gokyuzundeki-komsularimiz"
+  },
+  {
+   "key": "subtopic-4223",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Dünyamız ve Gökyüzündeki Komşularımız",
+   "topic": "Gökyüzündeki Komşularımız ve Biz",
+   "id": 4223,
+   "code": "5-sinif.fen-bilimleri.gokyuzundeki-komsularimiz-ve-biz.dunyamiz-ve-gokyuzundeki-komsularimiz"
+  },
+  {
+   "key": "subtopic-986",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Gökyüzündeki Komşumuz: Ay'ın Evreleri",
+   "topic": "Gökyüzündeki Komşularımız ve Biz",
+   "id": 986,
+   "code": "5-sinif.fen-bilimleri.gokyuzundeki-komsularimiz-ve-biz.gokyuzundeki-komsumuz-ay-in-evreleri"
+  },
+  {
+   "key": "subtopic-985",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Gökyüzündeki Komşumuz: Ay'ın Özellikleri",
+   "topic": "Gökyüzündeki Komşularımız ve Biz",
+   "id": 985,
+   "code": "5-sinif.fen-bilimleri.gokyuzundeki-komsularimiz-ve-biz.gokyuzundeki-komsumuz-ay-in-ozellikleri"
+  },
+  {
+   "key": "subtopic-984",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Gökyüzündeki Komşumuz: Güneş",
+   "topic": "Gökyüzündeki Komşularımız ve Biz",
+   "id": 984,
+   "code": "5-sinif.fen-bilimleri.gokyuzundeki-komsularimiz-ve-biz.gokyuzundeki-komsumuz-gunes"
+  },
+  {
+   "key": "subtopic-988",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Güneş, Dünya ve Ay Genel İçerikler",
+   "topic": "Gökyüzündeki Komşularımız ve Biz",
+   "id": 988,
+   "code": "5-sinif.fen-bilimleri.gokyuzundeki-komsularimiz-ve-biz.gunes-dunya-ve-ay-genel-icerikler"
+  },
+  {
+   "key": "subtopic-1000",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Işığın Madde ile Karşılaşması",
+   "topic": "Işığın Dünyası",
+   "id": 1000,
+   "code": "5-sinif.fen-bilimleri.isigin-dunyasi.isigin-madde-ile-karsilasmasi"
+  },
+  {
+   "key": "subtopic-999",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Işığın Yayılması",
+   "topic": "Işığın Dünyası",
+   "id": 999,
+   "code": "5-sinif.fen-bilimleri.isigin-dunyasi.isigin-yayilmasi"
+  },
+  {
+   "key": "subtopic-1002",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Işığın Yayılması Genel İçerikler",
+   "topic": "Işığın Dünyası",
+   "id": 1002,
+   "code": "5-sinif.fen-bilimleri.isigin-dunyasi.isigin-yayilmasi-genel-icerikler"
+  },
+  {
+   "key": "subtopic-4224",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Maddenin Işık Geçirgenliği",
+   "topic": "Işığın Dünyası",
+   "id": 4224,
+   "code": "5-sinif.fen-bilimleri.isigin-dunyasi.maddenin-isik-gecirgenligi"
+  },
+  {
+   "key": "subtopic-1001",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Tam Gölge",
+   "topic": "Işığın Dünyası",
+   "id": 1001,
+   "code": "5-sinif.fen-bilimleri.isigin-dunyasi.tam-golge"
+  },
+  {
+   "key": "subtopic-4225",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Tam Gölgenin Oluşumu",
+   "topic": "Işığın Dünyası",
+   "id": 4225,
+   "code": "5-sinif.fen-bilimleri.isigin-dunyasi.tam-golgenin-olusumu"
+  },
+  {
+   "key": "subtopic-989",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Kuvvet ve Kuvvetin Ölçülmesi",
+   "topic": "Kuvveti Tanıyalım",
+   "id": 989,
+   "code": "5-sinif.fen-bilimleri.kuvveti-taniyalim.kuvvet-ve-kuvvetin-olculmesi"
+  },
+  {
+   "key": "subtopic-993",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Kuvvetin Ölçülmesi",
+   "topic": "Kuvveti Tanıyalım",
+   "id": 993,
+   "code": "5-sinif.fen-bilimleri.kuvveti-taniyalim.kuvvetin-olculmesi"
+  },
+  {
+   "key": "subtopic-992",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Kuvvetin Ölçülmesi ve Sürtünmesi Genel İçerikler",
+   "topic": "Kuvveti Tanıyalım",
+   "id": 992,
+   "code": "5-sinif.fen-bilimleri.kuvveti-taniyalim.kuvvetin-olculmesi-ve-surtunmesi-genel-icerikler"
+  },
+  {
+   "key": "subtopic-990",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Kütle ve Ağırlık İlişkisi",
+   "topic": "Kuvveti Tanıyalım",
+   "id": 990,
+   "code": "5-sinif.fen-bilimleri.kuvveti-taniyalim.kutle-ve-agirlik-iliskisi"
+  },
+  {
+   "key": "subtopic-991",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Sürtünme Kuvveti",
+   "topic": "Kuvveti Tanıyalım",
+   "id": 991,
+   "code": "5-sinif.fen-bilimleri.kuvveti-taniyalim.surtunme-kuvveti"
+  },
+  {
+   "key": "subtopic-1004",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Isı ve Sıcaklık",
+   "topic": "Maddenin Doğası",
+   "id": 1004,
+   "code": "5-sinif.fen-bilimleri.maddenin-dogasi.isi-ve-sicaklik"
+  },
+  {
+   "key": "subtopic-1006",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Madde ve Isı",
+   "topic": "Maddenin Doğası",
+   "id": 1006,
+   "code": "5-sinif.fen-bilimleri.maddenin-dogasi.madde-ve-isi"
+  },
+  {
+   "key": "subtopic-1005",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Maddenin Hâl Değişimi",
+   "topic": "Maddenin Doğası",
+   "id": 1005,
+   "code": "5-sinif.fen-bilimleri.maddenin-dogasi.maddenin-hal-degisimi"
+  },
+  {
+   "key": "subtopic-1003",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Maddenin Tanecikli Yapısı",
+   "topic": "Maddenin Doğası",
+   "id": 1003,
+   "code": "5-sinif.fen-bilimleri.maddenin-dogasi.maddenin-tanecikli-yapisi"
+  },
+  {
+   "key": "subtopic-1010",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Evsel Atıklar ve Geri Dönüşüm",
+   "topic": "Sürdürülebilir Yaşam ve Geri Dönüşüm",
+   "id": 1010,
+   "code": "5-sinif.fen-bilimleri.surdurulebilir-yasam-ve-geri-donusum.evsel-atiklar-ve-geri-donusum"
+  },
+  {
+   "key": "subtopic-4227",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Basit Bir Elektrik Devresinde Ampul Parlaklığını Etkileyen Değişkenler",
+   "topic": "Yaşamımızdaki Elektrik",
+   "id": 4227,
+   "code": "5-sinif.fen-bilimleri.yasamimizdaki-elektrik.basit-bir-elektrik-devresinde-ampul-parlakligini-etkileyen-degiskenler"
+  },
+  {
+   "key": "subtopic-1007",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Devre Elamanlarının Sembollerle Gösterimi",
+   "topic": "Yaşamımızdaki Elektrik",
+   "id": 1007,
+   "code": "5-sinif.fen-bilimleri.yasamimizdaki-elektrik.devre-elamanlarinin-sembollerle-gosterimi"
+  },
+  {
+   "key": "subtopic-4226",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Devre Elemanlarının Sembolleri ve Devre Şeması",
+   "topic": "Yaşamımızdaki Elektrik",
+   "id": 4226,
+   "code": "5-sinif.fen-bilimleri.yasamimizdaki-elektrik.devre-elemanlarinin-sembolleri-ve-devre-semasi"
+  },
+  {
+   "key": "subtopic-1009",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Elektrik Devre Elemanları Genel İçerikler",
+   "topic": "Yaşamımızdaki Elektrik",
+   "id": 1009,
+   "code": "5-sinif.fen-bilimleri.yasamimizdaki-elektrik.elektrik-devre-elemanlari-genel-icerikler"
+  },
+  {
+   "key": "subtopic-1008",
+   "kind": "subtopic",
+   "subject": "Fen Bilimleri",
+   "name": "Lamba Parlaklığını Etkileyen Değişkenler",
+   "topic": "Yaşamımızdaki Elektrik",
+   "id": 1008,
+   "code": "5-sinif.fen-bilimleri.yasamimizdaki-elektrik.lamba-parlakligini-etkileyen-degiskenler"
+  },
+  {
+   "key": "general-deneme-0",
+   "kind": "deneme",
+   "subject": "Genel",
+   "name": "Deneme Sınavı"
+  },
+  {
+   "key": "general-deneme-1",
+   "kind": "deneme",
+   "subject": "Genel",
+   "name": "Deneme Sınavı"
+  },
+  {
+   "key": "general-deneme-2",
+   "kind": "deneme",
+   "subject": "Genel",
+   "name": "Deneme Sınavı"
+  },
+  {
+   "key": "general-deneme-3",
+   "kind": "deneme",
+   "subject": "Genel",
+   "name": "Deneme Sınavı"
+  },
+  {
+   "key": "general-matematik-0",
+   "kind": "general",
+   "subject": "Matematik",
+   "name": "Matematik Genel"
+  },
+  {
+   "key": "general-matematik-1",
+   "kind": "general",
+   "subject": "Matematik",
+   "name": "Matematik Genel"
+  },
+  {
+   "key": "topic-259",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Açıların Ölçüsü",
+   "id": 259,
+   "code": "5-sinif.matematik.acilarin-olcusu"
+  },
+  {
+   "key": "topic-261",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Doğal Sayılar",
+   "id": 261,
+   "code": "5-sinif.matematik.dogal-sayilar"
+  },
+  {
+   "key": "topic-262",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Doğal Sayılarda İşlemler",
+   "id": 262,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler"
+  },
+  {
+   "key": "topic-263",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Geometrik Nicelikler",
+   "id": 263,
+   "code": "5-sinif.matematik.geometrik-nicelikler"
+  },
+  {
+   "key": "topic-1446",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Geometrik Şekiller",
+   "id": 1446,
+   "code": "5-sinif.matematik.geometrik-sekiller"
+  },
+  {
+   "key": "topic-266",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+   "id": 266,
+   "code": "5-sinif.matematik.kesir-ondalik-gosterim-ve-yuzdeleri-karsilastirma"
+  },
+  {
+   "key": "topic-264",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Kesirler",
+   "id": 264,
+   "code": "5-sinif.matematik.kesirler"
+  },
+  {
+   "key": "topic-265",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Ondalık Gösterim ve Yüzdeler",
+   "id": 265,
+   "code": "5-sinif.matematik.ondalik-gosterim-ve-yuzdeler"
+  },
+  {
+   "key": "topic-1448",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Sayılar ve Nicelikler",
+   "id": 1448,
+   "code": "5-sinif.matematik.sayilar-ve-nicelikler"
+  },
+  {
+   "key": "topic-258",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Temel Geometrik Kavramlar ve Çizimler",
+   "id": 258,
+   "code": "5-sinif.matematik.temel-geometrik-kavramlar-ve-cizimler"
+  },
+  {
+   "key": "topic-267",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Veri Toplama ve Değerlendirme",
+   "id": 267,
+   "code": "5-sinif.matematik.veri-toplama-ve-degerlendirme"
+  },
+  {
+   "key": "topic-1449",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Veriden Olasılığa",
+   "id": 1449,
+   "code": "5-sinif.matematik.veriden-olasiliga"
+  },
+  {
+   "key": "topic-260",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Çokgenler",
+   "id": 260,
+   "code": "5-sinif.matematik.cokgenler"
+  },
+  {
+   "key": "topic-269",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "Örüntüler ve Algoritma",
+   "id": 269,
+   "code": "5-sinif.matematik.oruntuler-ve-algoritma"
+  },
+  {
+   "key": "topic-1447",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "İstatistiksel Araştırma Süreci",
+   "id": 1447,
+   "code": "5-sinif.matematik.istatistiksel-arastirma-sureci"
+  },
+  {
+   "key": "topic-268",
+   "kind": "topic",
+   "subject": "Matematik",
+   "name": "İşlemlerle Cebirsel Düşünme",
+   "id": 268,
+   "code": "5-sinif.matematik.islemlerle-cebirsel-dusunme"
+  },
+  {
+   "key": "subtopic-800",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Açıları Ölçme",
+   "topic": "Açıların Ölçüsü",
+   "id": 800,
+   "code": "5-sinif.matematik.acilarin-olcusu.acilari-olcme"
+  },
+  {
+   "key": "subtopic-802",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Düzlemde İki Veya Üç Doğru İle Oluşturulabilecek Açılar",
+   "topic": "Açıların Ölçüsü",
+   "id": 802,
+   "code": "5-sinif.matematik.acilarin-olcusu.duzlemde-iki-veya-uc-dogru-ile-olusturulabilecek-acilar"
+  },
+  {
+   "key": "subtopic-801",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Eş Açılar",
+   "topic": "Açıların Ölçüsü",
+   "id": 801,
+   "code": "5-sinif.matematik.acilarin-olcusu.es-acilar"
+  },
+  {
+   "key": "subtopic-803",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Komşu, Tümler, Bütünler ve Ters Açılar",
+   "topic": "Açıların Ölçüsü",
+   "id": 803,
+   "code": "5-sinif.matematik.acilarin-olcusu.komsu-tumler-butunler-ve-ters-acilar"
+  },
+  {
+   "key": "subtopic-810",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Basamak Değeri",
+   "topic": "Doğal Sayılar",
+   "id": 810,
+   "code": "5-sinif.matematik.dogal-sayilar.basamak-degeri"
+  },
+  {
+   "key": "subtopic-813",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Doğal Sayılar Genel İçerikler",
+   "topic": "Doğal Sayılar",
+   "id": 813,
+   "code": "5-sinif.matematik.dogal-sayilar.dogal-sayilar-genel-icerikler"
+  },
+  {
+   "key": "subtopic-812",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Doğal Sayıları Karşılaştırma ve Sıralama",
+   "topic": "Doğal Sayılar",
+   "id": 812,
+   "code": "5-sinif.matematik.dogal-sayilar.dogal-sayilari-karsilastirma-ve-siralama"
+  },
+  {
+   "key": "subtopic-811",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Doğal Sayıları Çözümleme",
+   "topic": "Doğal Sayılar",
+   "id": 811,
+   "code": "5-sinif.matematik.dogal-sayilar.dogal-sayilari-cozumleme"
+  },
+  {
+   "key": "subtopic-809",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Milyonlar ve Milyarlar",
+   "topic": "Doğal Sayılar",
+   "id": 809,
+   "code": "5-sinif.matematik.dogal-sayilar.milyonlar-ve-milyarlar"
+  },
+  {
+   "key": "subtopic-818",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Bölme İşlemi",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 818,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.bolme-islemi"
+  },
+  {
+   "key": "subtopic-821",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Bölme İşleminde Kalanı Yorumlama",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 821,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.bolme-isleminde-kalani-yorumlama"
+  },
+  {
+   "key": "subtopic-814",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Doğal Sayılarda İşlemler",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 814,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.dogal-sayilarda-islemler"
+  },
+  {
+   "key": "subtopic-823",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Dört İşlem Problemler",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 823,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.dort-islem-problemler"
+  },
+  {
+   "key": "subtopic-816",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Toplama ve Çıkarma İşleminin Sonucunu Tahmin Etme",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 816,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.toplama-ve-cikarma-isleminin-sonucunu-tahmin-etme"
+  },
+  {
+   "key": "subtopic-824",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Zaman Ölçme Problemleri",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 824,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.zaman-olcme-problemleri"
+  },
+  {
+   "key": "subtopic-815",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Zihinden Toplama ve Çıkarma İşlemi",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 815,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.zihinden-toplama-ve-cikarma-islemi"
+  },
+  {
+   "key": "subtopic-819",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Zihinden Çarpma ve Bölme İşlemi",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 819,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.zihinden-carpma-ve-bolme-islemi"
+  },
+  {
+   "key": "subtopic-820",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Çarpma ve Bölme İşleminde Tahmin",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 820,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.carpma-ve-bolme-isleminde-tahmin"
+  },
+  {
+   "key": "subtopic-817",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Çarpma İşlemi",
+   "topic": "Doğal Sayılarda İşlemler",
+   "id": 817,
+   "code": "5-sinif.matematik.dogal-sayilarda-islemler.carpma-islemi"
+  },
+  {
+   "key": "subtopic-829",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Alan Çevre İlişkisi",
+   "topic": "Geometrik Nicelikler",
+   "id": 829,
+   "code": "5-sinif.matematik.geometrik-nicelikler.alan-cevre-iliskisi"
+  },
+  {
+   "key": "subtopic-828",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Dikdörtgenin Alanı",
+   "topic": "Geometrik Nicelikler",
+   "id": 828,
+   "code": "5-sinif.matematik.geometrik-nicelikler.dikdortgenin-alani"
+  },
+  {
+   "key": "subtopic-4279",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Dikdörtgenin Çevre Uzunluğu ve Alanı",
+   "topic": "Geometrik Nicelikler",
+   "id": 4279,
+   "code": "5-sinif.matematik.geometrik-nicelikler.dikdortgenin-cevre-uzunlugu-ve-alani"
+  },
+  {
+   "key": "subtopic-827",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Dikdörtgenin Çevresi",
+   "topic": "Geometrik Nicelikler",
+   "id": 827,
+   "code": "5-sinif.matematik.geometrik-nicelikler.dikdortgenin-cevresi"
+  },
+  {
+   "key": "subtopic-826",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Dörtgenler",
+   "topic": "Geometrik Nicelikler",
+   "id": 826,
+   "code": "5-sinif.matematik.geometrik-nicelikler.dortgenler"
+  },
+  {
+   "key": "subtopic-831",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Geometrik Nicelikler Genel İçerikler",
+   "topic": "Geometrik Nicelikler",
+   "id": 831,
+   "code": "5-sinif.matematik.geometrik-nicelikler.geometrik-nicelikler-genel-icerikler"
+  },
+  {
+   "key": "subtopic-830",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Çevre ve Alan Problemleri",
+   "topic": "Geometrik Nicelikler",
+   "id": 830,
+   "code": "5-sinif.matematik.geometrik-nicelikler.cevre-ve-alan-problemleri"
+  },
+  {
+   "key": "subtopic-4280",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Temel Geometrik Çizimler ve İnşalar, Açı Ölçme, Çokgenler ve Çember",
+   "topic": "Geometrik Şekiller",
+   "id": 4280,
+   "code": "5-sinif.matematik.geometrik-sekiller.temel-geometrik-cizimler-ve-insalar-aci-olcme-cokgenler-ve-cember"
+  },
+  {
+   "key": "subtopic-844",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesirleri Sıralama",
+   "topic": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+   "id": 844,
+   "code": "5-sinif.matematik.kesir-ondalik-gosterim-ve-yuzdeleri-karsilastirma.kesirleri-siralama"
+  },
+  {
+   "key": "subtopic-846",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesirlerin Farklı Gösterimlerini Karşılaştırma",
+   "topic": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+   "id": 846,
+   "code": "5-sinif.matematik.kesir-ondalik-gosterim-ve-yuzdeleri-karsilastirma.kesirlerin-farkli-gosterimlerini-karsilastirma"
+  },
+  {
+   "key": "subtopic-845",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Ondalık İfadeleri Sayı Doğrusunda Gösterme ve Sıralama",
+   "topic": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+   "id": 845,
+   "code": "5-sinif.matematik.kesir-ondalik-gosterim-ve-yuzdeleri-karsilastirma.ondalik-ifadeleri-sayi-dogrusunda-gosterme-ve-siralama"
+  },
+  {
+   "key": "subtopic-833",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Basit, Bileşik ve Tam Sayılı Kesirler",
+   "topic": "Kesirler",
+   "id": 833,
+   "code": "5-sinif.matematik.kesirler.basit-bilesik-ve-tam-sayili-kesirler"
+  },
+  {
+   "key": "subtopic-832",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Birim Kesirler",
+   "topic": "Kesirler",
+   "id": 832,
+   "code": "5-sinif.matematik.kesirler.birim-kesirler"
+  },
+  {
+   "key": "subtopic-836",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Denk Kesirler",
+   "topic": "Kesirler",
+   "id": 836,
+   "code": "5-sinif.matematik.kesirler.denk-kesirler"
+  },
+  {
+   "key": "subtopic-838",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesirler Genel İçerikler",
+   "topic": "Kesirler",
+   "id": 838,
+   "code": "5-sinif.matematik.kesirler.kesirler-genel-icerikler"
+  },
+  {
+   "key": "subtopic-834",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesirleri Sayı Doğrusunda Gösterme",
+   "topic": "Kesirler",
+   "id": 834,
+   "code": "5-sinif.matematik.kesirler.kesirleri-sayi-dog-rusunda-go-sterme"
+  },
+  {
+   "key": "subtopic-837",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesirleri Sıralama",
+   "topic": "Kesirler",
+   "id": 837,
+   "code": "5-sinif.matematik.kesirler.kesirleri-siralama"
+  },
+  {
+   "key": "subtopic-840",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Genişletilebilen ya da Sadeleştirilebilen Kesirlerin Ondalık Gösterimi",
+   "topic": "Ondalık Gösterim ve Yüzdeler",
+   "id": 840,
+   "code": "5-sinif.matematik.ondalik-gosterim-ve-yuzdeler.genisletilebilen-ya-da-sadelestirilebilen-kesirlerin-ondalik-gosterimi"
+  },
+  {
+   "key": "subtopic-842",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesir, Ondalık Gösterim ve Yüzde İlişkisi",
+   "topic": "Ondalık Gösterim ve Yüzdeler",
+   "id": 842,
+   "code": "5-sinif.matematik.ondalik-gosterim-ve-yuzdeler.kesir-ondalik-gosterim-ve-yuzde-iliskisi"
+  },
+  {
+   "key": "subtopic-839",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Ondalık Gösterimler",
+   "topic": "Ondalık Gösterim ve Yüzdeler",
+   "id": 839,
+   "code": "5-sinif.matematik.ondalik-gosterim-ve-yuzdeler.ondalik-gosterimler"
+  },
+  {
+   "key": "subtopic-841",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Yüzdeler",
+   "topic": "Ondalık Gösterim ve Yüzdeler",
+   "id": 841,
+   "code": "5-sinif.matematik.ondalik-gosterim-ve-yuzdeler.yuzdeler"
+  },
+  {
+   "key": "subtopic-4285",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Basamak Değerlerini Çözümleme",
+   "topic": "Sayılar ve Nicelikler",
+   "id": 4285,
+   "code": "5-sinif.matematik.sayilar-ve-nicelikler.basamak-degerlerini-cozumleme"
+  },
+  {
+   "key": "subtopic-4283",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Doğal Sayılar ve İşlemler",
+   "topic": "Sayılar ve Nicelikler",
+   "id": 4283,
+   "code": "5-sinif.matematik.sayilar-ve-nicelikler.dogal-sayilar-ve-islemler"
+  },
+  {
+   "key": "subtopic-4286",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Doğal Sayılarla Dört İşlem İçeren Problem Çözme",
+   "topic": "Sayılar ve Nicelikler",
+   "id": 4286,
+   "code": "5-sinif.matematik.sayilar-ve-nicelikler.dogal-sayilarla-dort-islem-iceren-problem-cozme"
+  },
+  {
+   "key": "subtopic-4287",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesirler",
+   "topic": "Sayılar ve Nicelikler",
+   "id": 4287,
+   "code": "5-sinif.matematik.sayilar-ve-nicelikler.kesirler"
+  },
+  {
+   "key": "subtopic-4288",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesirlerin Farklı Gösterimleri",
+   "topic": "Sayılar ve Nicelikler",
+   "id": 4288,
+   "code": "5-sinif.matematik.sayilar-ve-nicelikler.kesirlerin-farkli-gosterimleri"
+  },
+  {
+   "key": "subtopic-4289",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kesirlerin Karşılaştırılması",
+   "topic": "Sayılar ve Nicelikler",
+   "id": 4289,
+   "code": "5-sinif.matematik.sayilar-ve-nicelikler.kesirlerin-karsilastirilmasi"
+  },
+  {
+   "key": "subtopic-4284",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Çok Basamaklı Sayıları Okuma ve Yazma",
+   "topic": "Sayılar ve Nicelikler",
+   "id": 4284,
+   "code": "5-sinif.matematik.sayilar-ve-nicelikler.cok-basamakli-sayilari-okuma-ve-yazma"
+  },
+  {
+   "key": "subtopic-795",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Dikme Çizme",
+   "topic": "Temel Geometrik Kavramlar ve Çizimler",
+   "id": 795,
+   "code": "5-sinif.matematik.temel-geometrik-kavramlar-ve-cizimler.dikme-cizme"
+  },
+  {
+   "key": "subtopic-796",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Doğruların Birbirine Göre Durumları",
+   "topic": "Temel Geometrik Kavramlar ve Çizimler",
+   "id": 796,
+   "code": "5-sinif.matematik.temel-geometrik-kavramlar-ve-cizimler.dogrularin-birbirine-gore-durumlari"
+  },
+  {
+   "key": "subtopic-792",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Nokta, Doğru, Doğru Parçası ve Işın",
+   "topic": "Temel Geometrik Kavramlar ve Çizimler",
+   "id": 792,
+   "code": "5-sinif.matematik.temel-geometrik-kavramlar-ve-cizimler.nokta-dogru-dogru-parcasi-ve-isin"
+  },
+  {
+   "key": "subtopic-797",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Paralel Doğru Parçaları Oluşturma",
+   "topic": "Temel Geometrik Kavramlar ve Çizimler",
+   "id": 797,
+   "code": "5-sinif.matematik.temel-geometrik-kavramlar-ve-cizimler.paralel-dogru-parcalari-olusturma"
+  },
+  {
+   "key": "subtopic-794",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Çember",
+   "topic": "Temel Geometrik Kavramlar ve Çizimler",
+   "id": 794,
+   "code": "5-sinif.matematik.temel-geometrik-kavramlar-ve-cizimler.cember"
+  },
+  {
+   "key": "subtopic-851",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Tablo ve Grafik Yorumlama",
+   "topic": "Veri Toplama ve Değerlendirme",
+   "id": 851,
+   "code": "5-sinif.matematik.veri-toplama-ve-degerlendirme.tablo-ve-grafik-yorumlama"
+  },
+  {
+   "key": "subtopic-849",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Verileri Sıklık Tablosu ve Sütun Grafiğinde Gösterme",
+   "topic": "Veri Toplama ve Değerlendirme",
+   "id": 849,
+   "code": "5-sinif.matematik.veri-toplama-ve-degerlendirme.verileri-siklik-tablosu-ve-sutun-grafiginde-gosterme"
+  },
+  {
+   "key": "subtopic-850",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Verileri Şekil, Nokta ve Daire Grafiğinde Gösterme",
+   "topic": "Veri Toplama ve Değerlendirme",
+   "id": 850,
+   "code": "5-sinif.matematik.veri-toplama-ve-degerlendirme.verileri-sekil-nokta-ve-daire-grafiginde-gosterme"
+  },
+  {
+   "key": "subtopic-848",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "İstatistiksel Araştırma Süreci",
+   "topic": "Veri Toplama ve Değerlendirme",
+   "id": 848,
+   "code": "5-sinif.matematik.veri-toplama-ve-degerlendirme.istatistiksel-arastirma-sureci"
+  },
+  {
+   "key": "subtopic-4290",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Öznel Olasılık",
+   "topic": "Veriden Olasılığa",
+   "id": 4290,
+   "code": "5-sinif.matematik.veriden-olasiliga.oznel-olasilik"
+  },
+  {
+   "key": "subtopic-805",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Çokgenler",
+   "topic": "Çokgenler",
+   "id": 805,
+   "code": "5-sinif.matematik.cokgenler.cokgenler"
+  },
+  {
+   "key": "subtopic-808",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Çokgenler ve Üçgenler Genel İçerikler",
+   "topic": "Çokgenler",
+   "id": 808,
+   "code": "5-sinif.matematik.cokgenler.cokgenler-ve-ucgenler-genel-icerikler"
+  },
+  {
+   "key": "subtopic-806",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Üçgenler",
+   "topic": "Çokgenler",
+   "id": 806,
+   "code": "5-sinif.matematik.cokgenler.ucgenler"
+  },
+  {
+   "key": "subtopic-807",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Üçgenlerde Verilmeyen Açıyı Bulma",
+   "topic": "Çokgenler",
+   "id": 807,
+   "code": "5-sinif.matematik.cokgenler.ucgenlerde-verilmeyen-aciyi-bulma"
+  },
+  {
+   "key": "subtopic-859",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Sayı ve Şekil Örüntüleri",
+   "topic": "Örüntüler ve Algoritma",
+   "id": 859,
+   "code": "5-sinif.matematik.oruntuler-ve-algoritma.sayi-ve-sekil-oruntuleri"
+  },
+  {
+   "key": "subtopic-860",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Temel Aritmetik İşlemler ve Algoritma",
+   "topic": "Örüntüler ve Algoritma",
+   "id": 860,
+   "code": "5-sinif.matematik.oruntuler-ve-algoritma.temel-aritmetik-islemler-ve-algoritma"
+  },
+  {
+   "key": "subtopic-4282",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Kategorik Veri Dağılımları",
+   "topic": "İstatistiksel Araştırma Süreci",
+   "id": 4282,
+   "code": "5-sinif.matematik.istatistiksel-arastirma-sureci.kategorik-veri-dagilimlari"
+  },
+  {
+   "key": "subtopic-855",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Bir Doğal Sayının Karesi ve Küpü",
+   "topic": "İşlemlerle Cebirsel Düşünme",
+   "id": 855,
+   "code": "5-sinif.matematik.islemlerle-cebirsel-dusunme.bir-dogal-sayinin-karesi-ve-kupu"
+  },
+  {
+   "key": "subtopic-4281",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Cebirsel Düşünme",
+   "topic": "İşlemlerle Cebirsel Düşünme",
+   "id": 4281,
+   "code": "5-sinif.matematik.islemlerle-cebirsel-dusunme.cebirsel-dusunme"
+  },
+  {
+   "key": "subtopic-854",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Doğal Sayılarla Toplama ve Çarpma İşleminin Özellikleri",
+   "topic": "İşlemlerle Cebirsel Düşünme",
+   "id": 854,
+   "code": "5-sinif.matematik.islemlerle-cebirsel-dusunme.dogal-sayilarla-toplama-ve-carpma-isleminin-ozellikleri"
+  },
+  {
+   "key": "subtopic-853",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Eşitliğin Korunumu",
+   "topic": "İşlemlerle Cebirsel Düşünme",
+   "id": 853,
+   "code": "5-sinif.matematik.islemlerle-cebirsel-dusunme.esitligin-korunumu"
+  },
+  {
+   "key": "subtopic-856",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Parantezli İşlemler",
+   "topic": "İşlemlerle Cebirsel Düşünme",
+   "id": 856,
+   "code": "5-sinif.matematik.islemlerle-cebirsel-dusunme.parantezli-islemler"
+  },
+  {
+   "key": "subtopic-857",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "Problem Çözümünü Birden Fazla İşlemle İfade Etme",
+   "topic": "İşlemlerle Cebirsel Düşünme",
+   "id": 857,
+   "code": "5-sinif.matematik.islemlerle-cebirsel-dusunme.problem-cozumunu-birden-fazla-islemle-ifade-etme"
+  },
+  {
+   "key": "subtopic-858",
+   "kind": "subtopic",
+   "subject": "Matematik",
+   "name": "İşlemlerle Cebirsel Düşünme Genel İçerikler",
+   "topic": "İşlemlerle Cebirsel Düşünme",
+   "id": 858,
+   "code": "5-sinif.matematik.islemlerle-cebirsel-dusunme.islemlerle-cebirsel-dusunme-genel-icerikler"
+  },
+  {
+   "key": "general-sosyal-0",
+   "kind": "general",
+   "subject": "Sosyal Bilgiler",
+   "name": "Sosyal Genel"
+  },
+  {
+   "key": "general-sosyal-1",
+   "kind": "general",
+   "subject": "Sosyal Bilgiler",
+   "name": "Sosyal Genel"
+  },
+  {
+   "key": "topic-276",
+   "kind": "topic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Birlikte Yaşamak",
+   "id": 276,
+   "code": "5-sinif.sosyal-bilgiler.birlikte-yasamak"
+  },
+  {
+   "key": "topic-277",
+   "kind": "topic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Evimiz Dünya",
+   "id": 277,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya"
+  },
+  {
+   "key": "topic-280",
+   "kind": "topic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Hayatımızdaki Ekonomi",
+   "id": 280,
+   "code": "5-sinif.sosyal-bilgiler.hayatimizdaki-ekonomi"
+  },
+  {
+   "key": "topic-278",
+   "kind": "topic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Ortak Mirasımız",
+   "id": 278,
+   "code": "5-sinif.sosyal-bilgiler.ortak-mirasimiz"
+  },
+  {
+   "key": "topic-281",
+   "kind": "topic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Teknoloji ve Sosyal Bilimler",
+   "id": 281,
+   "code": "5-sinif.sosyal-bilgiler.teknoloji-ve-sosyal-bilimler"
+  },
+  {
+   "key": "topic-279",
+   "kind": "topic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşayan Demokrasimiz",
+   "id": 279,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz"
+  },
+  {
+   "key": "subtopic-923",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Birlikte Yaşamak Genel İçerik",
+   "topic": "Birlikte Yaşamak",
+   "id": 923,
+   "code": "5-sinif.sosyal-bilgiler.birlikte-yasamak.birlikte-yasamak-genel-icerik"
+  },
+  {
+   "key": "subtopic-920",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Gruplar ve Roller",
+   "topic": "Birlikte Yaşamak",
+   "id": 920,
+   "code": "5-sinif.sosyal-bilgiler.birlikte-yasamak.gruplar-ve-roller"
+  },
+  {
+   "key": "subtopic-4355",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Kültürel Bağlarımızın ve Millî Değerlerimizin Toplumsal Birlikteliğe Etkisi",
+   "topic": "Birlikte Yaşamak",
+   "id": 4355,
+   "code": "5-sinif.sosyal-bilgiler.birlikte-yasamak.kulturel-baglarimizin-ve-milli-degerlerimizin-toplumsal-birliktelige-etkisi"
+  },
+  {
+   "key": "subtopic-921",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Kültürel Özelliklere Saygı ve Birlikte Yaşama Kültürü",
+   "topic": "Birlikte Yaşamak",
+   "id": 921,
+   "code": "5-sinif.sosyal-bilgiler.birlikte-yasamak.kulturel-ozelliklere-saygi-ve-birlikte-yasama-kulturu"
+  },
+  {
+   "key": "subtopic-4356",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Toplumsal Sorunlar ve Çözüm Önerileri",
+   "topic": "Birlikte Yaşamak",
+   "id": 4356,
+   "code": "5-sinif.sosyal-bilgiler.birlikte-yasamak.toplumsal-sorunlar-ve-cozum-onerileri"
+  },
+  {
+   "key": "subtopic-922",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yardımlaşma ve Dayanışma Faaliyetlerinin Toplumsal Birliğe Etkisi",
+   "topic": "Birlikte Yaşamak",
+   "id": 922,
+   "code": "5-sinif.sosyal-bilgiler.birlikte-yasamak.yardimlasma-ve-dayanisma-faaliyetlerinin-toplumsal-birlige-etkisi"
+  },
+  {
+   "key": "subtopic-4354",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Zaman İçinde Değişen Gruplar ve Roller",
+   "topic": "Birlikte Yaşamak",
+   "id": 4354,
+   "code": "5-sinif.sosyal-bilgiler.birlikte-yasamak.zaman-icinde-degisen-gruplar-ve-roller"
+  },
+  {
+   "key": "subtopic-928",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Evimiz Dünya Genel İçerik",
+   "topic": "Evimiz Dünya",
+   "id": 928,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.evimiz-dunya-genel-icerik"
+  },
+  {
+   "key": "subtopic-4358",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşadığı İlde Doğal ve Beşerî Çevredeki Değişim",
+   "topic": "Evimiz Dünya",
+   "id": 4358,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.yasadigi-ilde-dogal-ve-beseri-cevredeki-degisim"
+  },
+  {
+   "key": "subtopic-4359",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşadığı İlde Meydana Gelebilecek Afetlerin Etkileri",
+   "topic": "Evimiz Dünya",
+   "id": 4359,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.yasadigi-ilde-meydana-gelebilecek-afetlerin-etkileri"
+  },
+  {
+   "key": "subtopic-4357",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşadığı İlin Göreceli Konumu",
+   "topic": "Evimiz Dünya",
+   "id": 4357,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.yasadigi-ilin-goreceli-konumu"
+  },
+  {
+   "key": "subtopic-925",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşadığımız İlde Doğal ve Beşeri Değişim",
+   "topic": "Evimiz Dünya",
+   "id": 925,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.yasadigimiz-ilde-dogal-ve-beseri-degisim"
+  },
+  {
+   "key": "subtopic-926",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşadığımız İlde Meydana Gelecek Afetlerin Etkileri",
+   "topic": "Evimiz Dünya",
+   "id": 926,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.yasadigimiz-ilde-meydana-gelecek-afetlerin-etkileri"
+  },
+  {
+   "key": "subtopic-924",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşadığımız İlin Göreceli Konumu",
+   "topic": "Evimiz Dünya",
+   "id": 924,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.yasadigimiz-ilin-goreceli-konumu"
+  },
+  {
+   "key": "subtopic-4360",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Ülkemize Kara Sınırı Olan Komşu Devletler",
+   "topic": "Evimiz Dünya",
+   "id": 4360,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.ulkemize-kara-siniri-olan-komsu-devletler"
+  },
+  {
+   "key": "subtopic-927",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Ülkemize Komşu Devletler",
+   "topic": "Evimiz Dünya",
+   "id": 927,
+   "code": "5-sinif.sosyal-bilgiler.evimiz-dunya.ulkemize-komsu-devletler"
+  },
+  {
+   "key": "subtopic-939",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Bütçemi Planlıyorum",
+   "topic": "Hayatımızdaki Ekonomi",
+   "id": 939,
+   "code": "5-sinif.sosyal-bilgiler.hayatimizdaki-ekonomi.butcemi-planliyorum"
+  },
+  {
+   "key": "subtopic-941",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Hayatımızdaki Ekonomi Genel İçerikler",
+   "topic": "Hayatımızdaki Ekonomi",
+   "id": 941,
+   "code": "5-sinif.sosyal-bilgiler.hayatimizdaki-ekonomi.hayatimizdaki-ekonomi-genel-icerikler"
+  },
+  {
+   "key": "subtopic-938",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Kaynaklarımızın Verimli Kullanımı",
+   "topic": "Hayatımızdaki Ekonomi",
+   "id": 938,
+   "code": "5-sinif.sosyal-bilgiler.hayatimizdaki-ekonomi.kaynaklarimizin-verimli-kullanimi"
+  },
+  {
+   "key": "subtopic-4361",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Kaynakların Verimli Kullanımı",
+   "topic": "Hayatımızdaki Ekonomi",
+   "id": 4361,
+   "code": "5-sinif.sosyal-bilgiler.hayatimizdaki-ekonomi.kaynaklarin-verimli-kullanimi"
+  },
+  {
+   "key": "subtopic-4363",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşadığım İldeki Ekonomik Faaliyetler",
+   "topic": "Hayatımızdaki Ekonomi",
+   "id": 4363,
+   "code": "5-sinif.sosyal-bilgiler.hayatimizdaki-ekonomi.yasadigim-ildeki-ekonomik-faaliyetler"
+  },
+  {
+   "key": "subtopic-940",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "İlimizdeki Ekonomik Faaliyetler",
+   "topic": "Hayatımızdaki Ekonomi",
+   "id": 940,
+   "code": "5-sinif.sosyal-bilgiler.hayatimizdaki-ekonomi.ilimizdeki-ekonomik-faaliyetler"
+  },
+  {
+   "key": "subtopic-930",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Anadolu'nun İlk Yerleşim Yerlerinde Sosyal Hayat",
+   "topic": "Ortak Mirasımız",
+   "id": 930,
+   "code": "5-sinif.sosyal-bilgiler.ortak-mirasimiz.anadolu-nun-ilk-yerlesim-yerlerinde-sosyal-hayat"
+  },
+  {
+   "key": "subtopic-931",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Mezopotamya ve Anadolu Medeniyetlerinin Kültürel Mirasa Katkıları",
+   "topic": "Ortak Mirasımız",
+   "id": 931,
+   "code": "5-sinif.sosyal-bilgiler.ortak-mirasimiz.mezopotamya-ve-anadolu-medeniyetlerinin-kulturel-mirasa-katkilari"
+  },
+  {
+   "key": "subtopic-4364",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Mezopotamya ve Anadolu Medeniyetlerinin Ortak Mirasa Katkıları",
+   "topic": "Ortak Mirasımız",
+   "id": 4364,
+   "code": "5-sinif.sosyal-bilgiler.ortak-mirasimiz.mezopotamya-ve-anadolu-medeniyetlerinin-ortak-mirasa-katkilari"
+  },
+  {
+   "key": "subtopic-932",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Ortak Miras Genel İçerikler",
+   "topic": "Ortak Mirasımız",
+   "id": 932,
+   "code": "5-sinif.sosyal-bilgiler.ortak-mirasimiz.ortak-miras-genel-icerikler"
+  },
+  {
+   "key": "subtopic-929",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Ortak Miras Ögeleri",
+   "topic": "Ortak Mirasımız",
+   "id": 929,
+   "code": "5-sinif.sosyal-bilgiler.ortak-mirasimiz.ortak-miras-ogeleri"
+  },
+  {
+   "key": "subtopic-943",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Teknoloji ve Sosyal Bilimler Genel İçerikler",
+   "topic": "Teknoloji ve Sosyal Bilimler",
+   "id": 943,
+   "code": "5-sinif.sosyal-bilgiler.teknoloji-ve-sosyal-bilimler.teknoloji-ve-sosyal-bilimler-genel-icerikler"
+  },
+  {
+   "key": "subtopic-942",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Teknolojik Gelişmelerin Toplum Hayatına Etkileri",
+   "topic": "Teknoloji ve Sosyal Bilimler",
+   "id": 942,
+   "code": "5-sinif.sosyal-bilgiler.teknoloji-ve-sosyal-bilimler.teknolojik-gelismelerin-toplum-hayatina-etkileri"
+  },
+  {
+   "key": "subtopic-4365",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Teknolojik Ürünlerin Bilinçli Kullanımı",
+   "topic": "Teknoloji ve Sosyal Bilimler",
+   "id": 4365,
+   "code": "5-sinif.sosyal-bilgiler.teknoloji-ve-sosyal-bilimler.teknolojik-urunlerin-bilincli-kullanimi"
+  },
+  {
+   "key": "subtopic-4366",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Demokrasi ve Cumhuriyet Kavramının Temel Nitelikleri",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 4366,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.demokrasi-ve-cumhuriyet-kavraminin-temel-nitelikleri"
+  },
+  {
+   "key": "subtopic-933",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Demokrasi ve Cumhuriyetin Temel Nitelikleri",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 933,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.demokrasi-ve-cumhuriyetin-temel-nitelikleri"
+  },
+  {
+   "key": "subtopic-934",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Etkin Vatandaşın Özellikleri",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 934,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.etkin-vatandasin-ozellikleri"
+  },
+  {
+   "key": "subtopic-4367",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Etkin Vatandaşın Özellikleri ve Önemi",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 4367,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.etkin-vatandasin-ozellikleri-ve-onemi"
+  },
+  {
+   "key": "subtopic-936",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Sorunlarımın Çözümünde Başvurulabileceğim Kurumlar",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 936,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.sorunlarimin-cozumunde-basvurulabilecegim-kurumlar"
+  },
+  {
+   "key": "subtopic-4368",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Temel Haklar ve Sorumlulukların Önemi",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 4368,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.temel-haklar-ve-sorumluluklarin-onemi"
+  },
+  {
+   "key": "subtopic-935",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Temel Haklarımız ve Sorumluluklarımız",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 935,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.temel-haklarimiz-ve-sorumluluklarimiz"
+  },
+  {
+   "key": "subtopic-937",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "Yaşayan Demokrasimiz Genel İçerikler",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 937,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.yasayan-demokrasimiz-genel-icerikler"
+  },
+  {
+   "key": "subtopic-4369",
+   "kind": "subtopic",
+   "subject": "Sosyal Bilgiler",
+   "name": "İhtiyaç Durumunda veya Sorunların Çözümünde Başvurulabilecek Kurumlar",
+   "topic": "Yaşayan Demokrasimiz",
+   "id": 4369,
+   "code": "5-sinif.sosyal-bilgiler.yasayan-demokrasimiz.ihtiyac-durumunda-veya-sorunlarin-cozumunde-basvurulabilecek-kurumlar"
+  },
+  {
+   "key": "general-turkce-0",
+   "kind": "general",
+   "subject": "Türkçe",
+   "name": "Türkçe Genel"
+  },
+  {
+   "key": "general-turkce-1",
+   "kind": "general",
+   "subject": "Türkçe",
+   "name": "Türkçe Genel"
+  },
+  {
+   "key": "topic-271",
+   "kind": "topic",
+   "subject": "Türkçe",
+   "name": "Atatürk'ü Tanımak",
+   "id": 271,
+   "code": "5-sinif.turkce.ataturk-u-tanimak"
+  },
+  {
+   "key": "topic-272",
+   "kind": "topic",
+   "subject": "Türkçe",
+   "name": "Duygularımı Tanıyorum",
+   "id": 272,
+   "code": "5-sinif.turkce.duygularimi-taniyorum"
+  },
+  {
+   "key": "topic-273",
+   "kind": "topic",
+   "subject": "Türkçe",
+   "name": "Geleneklerimiz",
+   "id": 273,
+   "code": "5-sinif.turkce.geleneklerimiz"
+  },
+  {
+   "key": "topic-270",
+   "kind": "topic",
+   "subject": "Türkçe",
+   "name": "Oyun Dünyası",
+   "id": 270,
+   "code": "5-sinif.turkce.oyun-dunyasi"
+  },
+  {
+   "key": "topic-275",
+   "kind": "topic",
+   "subject": "Türkçe",
+   "name": "Sağlıklı Yaşıyorum",
+   "id": 275,
+   "code": "5-sinif.turkce.saglikli-yasiyorum"
+  },
+  {
+   "key": "topic-274",
+   "kind": "topic",
+   "subject": "Türkçe",
+   "name": "İletişim ve Sosyal İlişkiler",
+   "id": 274,
+   "code": "5-sinif.turkce.iletisim-ve-sosyal-iliskiler"
+  },
+  {
+   "key": "subtopic-878",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Atasözleri",
+   "topic": "Atatürk'ü Tanımak",
+   "id": 878,
+   "code": "5-sinif.turkce.ataturk-u-tanimak.atasozleri"
+  },
+  {
+   "key": "subtopic-881",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Büyük Harflerin Kullanıldığı Yerler & Yazımı Karıştırılan Sözcükler",
+   "topic": "Atatürk'ü Tanımak",
+   "id": 881,
+   "code": "5-sinif.turkce.ataturk-u-tanimak.buyuk-harflerin-kullanildigi-yerler-yazimi-karistirilan-sozcukler"
+  },
+  {
+   "key": "subtopic-883",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "De, Ki ve Mi'nin Yazımı",
+   "topic": "Atatürk'ü Tanımak",
+   "id": 883,
+   "code": "5-sinif.turkce.ataturk-u-tanimak.de-ki-ve-mi-nin-yazimi"
+  },
+  {
+   "key": "subtopic-879",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Deyimler",
+   "topic": "Atatürk'ü Tanımak",
+   "id": 879,
+   "code": "5-sinif.turkce.ataturk-u-tanimak.deyimler"
+  },
+  {
+   "key": "subtopic-880",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Deyimler ve Atasözleri Genel İçerikler",
+   "topic": "Atatürk'ü Tanımak",
+   "id": 880,
+   "code": "5-sinif.turkce.ataturk-u-tanimak.deyimler-ve-atasozleri-genel-icerikler"
+  },
+  {
+   "key": "subtopic-882",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Sayıların Yazımı",
+   "topic": "Atatürk'ü Tanımak",
+   "id": 882,
+   "code": "5-sinif.turkce.ataturk-u-tanimak.sayilarin-yazimi"
+  },
+  {
+   "key": "subtopic-884",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Yazım Kuralları Genel İçerikler",
+   "topic": "Atatürk'ü Tanımak",
+   "id": 884,
+   "code": "5-sinif.turkce.ataturk-u-tanimak.yazim-kurallari-genel-icerikler"
+  },
+  {
+   "key": "subtopic-896",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Görsel Yorumlama ve Grafik Okuma",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 896,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.gorsel-yorumlama-ve-grafik-okuma"
+  },
+  {
+   "key": "subtopic-893",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Hikâye Edici, Bilgilendirici Metinler ve Metin Türleri",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 893,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.hikaye-edici-bilgilendirici-metinler-ve-metin-turleri"
+  },
+  {
+   "key": "subtopic-892",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Hikâyenin Unsurları",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 892,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.hikayenin-unsurlari"
+  },
+  {
+   "key": "subtopic-894",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Metinler Arası Karşılaştırma",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 894,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.metinler-arasi-karsilastirma"
+  },
+  {
+   "key": "subtopic-886",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Paragraf Oluşturma-Paragrafın Giriş Cümlesi-Olayları Sıraya Dizme",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 886,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.paragraf-olusturma-paragrafin-giris-cumlesi-olaylari-siraya-dizme"
+  },
+  {
+   "key": "subtopic-890",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Paragraf Tamamlama",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 890,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.paragraf-tamamlama"
+  },
+  {
+   "key": "subtopic-895",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Paragraf Türleri (Anlatım Biçimleri) ve Düşünceyi Geliştirme Yolları",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 895,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.paragraf-turleri-anlatim-bicimleri-ve-dusunceyi-gelistirme-yollari"
+  },
+  {
+   "key": "subtopic-898",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Paragrafta Anlam Genel İçerikler",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 898,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.paragrafta-anlam-genel-icerikler"
+  },
+  {
+   "key": "subtopic-889",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Paragrafta Farklı Bakış Açıları Özetleme ve Yorumlama",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 889,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.paragrafta-farkli-bakis-acilari-ozetleme-ve-yorumlama"
+  },
+  {
+   "key": "subtopic-888",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Paragrafta Gelişme Bölümü ve Yardımcı Düşünce",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 888,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.paragrafta-gelisme-bolumu-ve-yardimci-dusunce"
+  },
+  {
+   "key": "subtopic-887",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Paragrafta Konu, Başlık ve Bütünlük",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 887,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.paragrafta-konu-baslik-ve-butunluk"
+  },
+  {
+   "key": "subtopic-897",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Sözel Mantık",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 897,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.sozel-mantik"
+  },
+  {
+   "key": "subtopic-899",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "İsimler",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 899,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.isimler"
+  },
+  {
+   "key": "subtopic-891",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Şiirde Duygu, Tema ve Başlık",
+   "topic": "Duygularımı Tanıyorum",
+   "id": 891,
+   "code": "5-sinif.turkce.duygularimi-taniyorum.siirde-duygu-tema-ve-baslik"
+  },
+  {
+   "key": "subtopic-903",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Benzetme",
+   "topic": "Geleneklerimiz",
+   "id": 903,
+   "code": "5-sinif.turkce.geleneklerimiz.benzetme"
+  },
+  {
+   "key": "subtopic-908",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Benzetme ve Kişileştirme Genel İçerikler",
+   "topic": "Geleneklerimiz",
+   "id": 908,
+   "code": "5-sinif.turkce.geleneklerimiz.benzetme-ve-kisilestirme-genel-icerikler"
+  },
+  {
+   "key": "subtopic-900",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Dinleme Becerisi",
+   "topic": "Geleneklerimiz",
+   "id": 900,
+   "code": "5-sinif.turkce.geleneklerimiz.dinleme-becerisi"
+  },
+  {
+   "key": "subtopic-904",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Kişileştirme",
+   "topic": "Geleneklerimiz",
+   "id": 904,
+   "code": "5-sinif.turkce.geleneklerimiz.kisilestirme"
+  },
+  {
+   "key": "subtopic-909",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Noktalama İşaretleri Genel İçerikler",
+   "topic": "Geleneklerimiz",
+   "id": 909,
+   "code": "5-sinif.turkce.geleneklerimiz.noktalama-isaretleri-genel-icerikler"
+  },
+  {
+   "key": "subtopic-907",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Noktalama İşaretleri: Kısa Çizgi, Uzun Çizgi ve Kesme İşareti",
+   "topic": "Geleneklerimiz",
+   "id": 907,
+   "code": "5-sinif.turkce.geleneklerimiz.noktalama-isaretleri-kisa-cizgi-uzun-cizgi-ve-kesme-isareti"
+  },
+  {
+   "key": "subtopic-905",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Noktalama İşaretleri: Nokta, Virgül ve İki Nokta",
+   "topic": "Geleneklerimiz",
+   "id": 905,
+   "code": "5-sinif.turkce.geleneklerimiz.noktalama-isaretleri-nokta-virgul-ve-iki-nokta"
+  },
+  {
+   "key": "subtopic-906",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Noktalama İşaretleri: Soru İşareti ve Ünlem",
+   "topic": "Geleneklerimiz",
+   "id": 906,
+   "code": "5-sinif.turkce.geleneklerimiz.noktalama-isaretleri-soru-isareti-ve-unlem"
+  },
+  {
+   "key": "subtopic-902",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "İsimleri Belirten Kelimeler",
+   "topic": "Geleneklerimiz",
+   "id": 902,
+   "code": "5-sinif.turkce.geleneklerimiz.isimleri-belirten-kelimeler"
+  },
+  {
+   "key": "subtopic-901",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "İsimleri Niteleyen Kelimeler",
+   "topic": "Geleneklerimiz",
+   "id": 901,
+   "code": "5-sinif.turkce.geleneklerimiz.isimleri-niteleyen-kelimeler"
+  },
+  {
+   "key": "subtopic-869",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Cümle Oluşturma ve Tamamlama",
+   "topic": "Oyun Dünyası",
+   "id": 869,
+   "code": "5-sinif.turkce.oyun-dunyasi.cumle-olusturma-ve-tamamlama"
+  },
+  {
+   "key": "subtopic-876",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Cümlede Anlam Genel İçerikler",
+   "topic": "Oyun Dünyası",
+   "id": 876,
+   "code": "5-sinif.turkce.oyun-dunyasi.cumlede-anlam-genel-icerikler"
+  },
+  {
+   "key": "subtopic-872",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Cümlede Çeşitli Anlam ve Düşünceler",
+   "topic": "Oyun Dünyası",
+   "id": 872,
+   "code": "5-sinif.turkce.oyun-dunyasi.cumlede-cesitli-anlam-ve-dusunceler"
+  },
+  {
+   "key": "subtopic-874",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Duygusal ve Abartılı Anlatım",
+   "topic": "Oyun Dünyası",
+   "id": 874,
+   "code": "5-sinif.turkce.oyun-dunyasi.duygusal-ve-abartili-anlatim"
+  },
+  {
+   "key": "subtopic-871",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Eş ve Yakın Anlamlı Cümleler, Çelişen Cümleler ve Örtülü Anlam",
+   "topic": "Oyun Dünyası",
+   "id": 871,
+   "code": "5-sinif.turkce.oyun-dunyasi.es-ve-yakin-anlamli-cumleler-celisen-cumleler-ve-ortulu-anlam"
+  },
+  {
+   "key": "subtopic-864",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Eş, Zıt, Yakın, Eş Sesli, Genel, Özel ve Terim Anlamlı Sözcükler",
+   "topic": "Oyun Dünyası",
+   "id": 864,
+   "code": "5-sinif.turkce.oyun-dunyasi.es-zit-yakin-es-sesli-genel-ozel-ve-terim-anlamli-sozcukler"
+  },
+  {
+   "key": "subtopic-875",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Gerçek ve Hayal Ürünü Cümleler",
+   "topic": "Oyun Dünyası",
+   "id": 875,
+   "code": "5-sinif.turkce.oyun-dunyasi.gercek-ve-hayal-urunu-cumleler"
+  },
+  {
+   "key": "subtopic-863",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Gerçek, Mecaz, Yan Anlamlı Sözcükler",
+   "topic": "Oyun Dünyası",
+   "id": 863,
+   "code": "5-sinif.turkce.oyun-dunyasi.gercek-mecaz-yan-anlamli-sozcukler"
+  },
+  {
+   "key": "subtopic-867",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Kavram ve Çağrışımlar",
+   "topic": "Oyun Dünyası",
+   "id": 867,
+   "code": "5-sinif.turkce.oyun-dunyasi.kavram-ve-cagrisimlar"
+  },
+  {
+   "key": "subtopic-870",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Neden-Sonuç, Amaç-Sonuç ve Koşul-Sonuç Cümleleri",
+   "topic": "Oyun Dünyası",
+   "id": 870,
+   "code": "5-sinif.turkce.oyun-dunyasi.neden-sonuc-amac-sonuc-ve-kosul-sonuc-cumleleri"
+  },
+  {
+   "key": "subtopic-865",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Sözcük ve Sözcük Gruplarının Cümleye Kattığı Anlamlar",
+   "topic": "Oyun Dünyası",
+   "id": 865,
+   "code": "5-sinif.turkce.oyun-dunyasi.sozcuk-ve-sozcuk-gruplarinin-cumleye-kattigi-anlamlar"
+  },
+  {
+   "key": "subtopic-868",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Sözcükte Anlam Genel İçerikler",
+   "topic": "Oyun Dünyası",
+   "id": 868,
+   "code": "5-sinif.turkce.oyun-dunyasi.sozcukte-anlam-genel-icerikler"
+  },
+  {
+   "key": "subtopic-873",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Öznel ve Nesnel Anlatımlı Cümleler",
+   "topic": "Oyun Dünyası",
+   "id": 873,
+   "code": "5-sinif.turkce.oyun-dunyasi.oznel-ve-nesnel-anlatimli-cumleler"
+  },
+  {
+   "key": "subtopic-866",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "İkilemeler, Geçiş ve Bağlantı İfadeleri",
+   "topic": "Oyun Dünyası",
+   "id": 866,
+   "code": "5-sinif.turkce.oyun-dunyasi.ikilemeler-gecis-ve-baglanti-ifadeleri"
+  },
+  {
+   "key": "subtopic-918",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Metin Türleri",
+   "topic": "Sağlıklı Yaşıyorum",
+   "id": 918,
+   "code": "5-sinif.turkce.saglikli-yasiyorum.metin-turleri"
+  },
+  {
+   "key": "subtopic-915",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Okuma Becerisi",
+   "topic": "Sağlıklı Yaşıyorum",
+   "id": 915,
+   "code": "5-sinif.turkce.saglikli-yasiyorum.okuma-becerisi"
+  },
+  {
+   "key": "subtopic-911",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "Okuma Becerisi",
+   "topic": "İletişim ve Sosyal İlişkiler",
+   "id": 911,
+   "code": "5-sinif.turkce.iletisim-ve-sosyal-iliskiler.okuma-becerisi"
+  },
+  {
+   "key": "subtopic-914",
+   "kind": "subtopic",
+   "subject": "Türkçe",
+   "name": "İsmin Yerine Kullanılan Kelimeler",
+   "topic": "İletişim ve Sosyal İlişkiler",
+   "id": 914,
+   "code": "5-sinif.turkce.iletisim-ve-sosyal-iliskiler.ismin-yerine-kullanilan-kelimeler"
+  }
+ ]
+}

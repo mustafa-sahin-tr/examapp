@@ -837,3 +837,22 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
   oturumlarını kapatır, diğer cihazı da düşürürdü).
 - `LoginSession:Enabled=false` kuralı kapatır. RabbitMQ izni: `exam_outbox_pub` yazar, `auth_api` okur (definitions.json,
   rabbitmq-init.sh, k8s).
+
+## Hazır konu kapakları (#1406)
+
+- **Görseller:** `ui/public/assets/images/topic-covers/` altında 239 webp (640×400, ~2 MB) + `manifest.json`. Yalnız Türkçe,
+  Fen, Matematik, Sosyal Bilgiler: alt konu (192), konu (35), ders geneli (8, `general-<ders>-N`), deneme (4,
+  `general-deneme-N`). Üretim `tools/topic-covers/` (mflux Ming-Image, `generate.py <jobs.json> <çıktı>`; PNG'ler harici
+  diskte `Builds/examapp/topic-covers/`), webp + manifest `build_assets.py <codes.tsv> <çıktı> <jobs>:<png dizini> ...`
+  (`codes.tsv` = görsellerin üretildiği DB'den `topic-N` / `subtopic-N` → MEB `Code`). 927 ve 4360 haritaları Natural Earth
+  ile çizildi (`map_cover.py`), AI ile yeniden üretilmez.
+- **Eşleme:** konu id'leri ortama göre değişir, kodlar değişmez. API manifest'i (csproj'da `Data/Packages/topic-covers.json`
+  olarak kopyalanır) okur, `GET /api/exam/topic-covers/map` bu ortamın `{topics, subTopics}` id → kapak anahtarı haritasını
+  döner (kodla; kodu olmayan seed satırı id ile; 1 saat önbellek).
+- **Otomatik kapak (DB'ye yazılmaz):** kendi görseli olmayan test kartında alt konu → konu → dersin genel kapağı (id'ye göre
+  sabit seçim) → dersi yoksa deneme kapağı → yoksa eski 3B ders kapağı (`subjectCoverUrl`). Kod `shared/utils/topic-cover.ts`,
+  servis `TopicCoverService`.
+- **Seçici:** test düzenleme ekranında kapak kartında "Hazır kapaklar": alt konu, konu, konunun diğer alt konuları, ders,
+  genel, deneme sırasıyla. Tıklama `PUT /api/exam/worksheet/{id}/cover {coverKey}` (null = otomatiğe dön) → `ImageUrl` =
+  `assets/images/topic-covers/<key>.webp` (göreli yol; `StorageUrlSigner` `/img/` olmayanı değiştirmez). Eski yükleme MinIO'dan
+  yalnız başka test kullanmıyorsa silinir; hazır kapak yolu hiçbir zaman silinmez (yükleme yolunda da).

@@ -43,6 +43,7 @@ import { LocaleService } from '../../services/locale.service';
 import { GradesService } from '../../services/grades.service';
 import { SubjectService } from '../../services/subject.service';
 import { TestService } from '../../services/test.service';
+import { TopicCoverService } from '../../services/topic-cover.service';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 
 import { WorksheetListViewCardComponent } from './worksheet-list-view-card.component';
@@ -97,6 +98,7 @@ interface GradeOption {
 })
 export class WorksheetListComponent implements OnInit {
   private readonly testService = inject(TestService);
+  private readonly topicCovers = inject(TopicCoverService); // #1406 automatic covers on the cards
   private readonly subjectService = inject(SubjectService);
   private readonly gradesService = inject(GradesService);
   private readonly auth = inject(AuthService);
@@ -315,6 +317,7 @@ export class WorksheetListComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    void this.topicCovers.ensureLoaded();
     const resolved = this.route.snapshot.data['worksheets'] as Paged<Test> | undefined;
     if (resolved) {
       this.paged.set(resolved);

@@ -192,6 +192,8 @@ public static class ParentEndpointCatalog
     {
         ["TargetGoalsStatusController.Get"] =
             "Feature switch only (#695): one boolean, no user data.",
+        ["PingController.Ping"] =
+            "Reachability probe (#1404): empty response, no user data.",
         ["AuthController.GetCurrentCulture"] =
             "Own session: active UI culture.",
         ["AuthController.Logout"] =

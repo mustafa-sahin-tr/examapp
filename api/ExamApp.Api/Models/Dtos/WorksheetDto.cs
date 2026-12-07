@@ -14,6 +14,10 @@ public class WorksheetDto
 
     public int? TopicId { get; set; } // Konu ID'si (isteğe bağlı)
     public int? SubTopicId { get; set; } // Alt konu ID'si (isteğe bağlı)
+
+    /// <summary>Issue #1406: when the test has no topic, the most common subtopic / topic of its questions (automatic cover only).</summary>
+    public int? CoverSubTopicId { get; set; }
+    public int? CoverTopicId { get; set; }
     public int MaxDurationSeconds { get; set; }
     public bool IsPracticeTest { get; set; }
 

@@ -1,4 +1,5 @@
 using ExamApp.Api.Data;
+using ExamApp.Api.Models.Dtos;
 using ExamApp.Api.Services.Interfaces;
 using ExamApp.Api.Services.TopicCovers;
 using ExamApp.Api.Tests.Support;
@@ -160,5 +161,64 @@ public class TopicCoverTests : IDisposable
 
         (await ImageOf(id)).ShouldBe("/img/worksheets/1-background.png");
         await _minio.DidNotReceive().DeleteFileByUrlAsync(Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task CoverTopics_ComeFromTheMostCommonQuestionTopic_OnlyWhenTheTestHasNone()
+    {
+        int noTopic, withTopic, a, b, triangle, circle;
+        await using (var ctx = _db.NewContext())
+        {
+            var grade = new Grade { Name = "5" };
+            var math = new Subject { Name = "Matematik" };
+            ctx.AddRange(grade, math);
+            await ctx.SaveChangesAsync();
+            var angles = new Topic { Name = "Açılar", SubjectId = math.Id, GradeId = grade.Id };
+            var numbers = new Topic { Name = "Sayılar", SubjectId = math.Id, GradeId = grade.Id };
+            ctx.AddRange(angles, numbers);
+            await ctx.SaveChangesAsync();
+            var t1 = new SubTopic { Name = "Üçgen", TopicId = angles.Id };
+            var t2 = new SubTopic { Name = "Çember", TopicId = angles.Id };
+            ctx.AddRange(t1, t2);
+            var w1 = new Worksheet { Name = "Kitap testi", Description = "", GradeId = grade.Id };
+            var w2 = new Worksheet { Name = "Konulu test", Description = "", GradeId = grade.Id, TopicId = numbers.Id };
+            ctx.AddRange(w1, w2);
+            await ctx.SaveChangesAsync();
+            // Two circle questions, one triangle question; topics: two "Açılar", one "Sayılar".
+            var q = new[] { (angles.Id, t2.Id), (angles.Id, t2.Id), (numbers.Id, t1.Id) }
+                .Select(x => new Question { Text = "Soru", Point = 1, TopicId = x.Item1 }).ToArray();
+            ctx.Questions.AddRange(q);
+            await ctx.SaveChangesAsync();
+            ctx.QuestionSubTopics.AddRange(
+                new QuestionSubTopic { QuestionId = q[0].Id, SubTopicId = t2.Id },
+                new QuestionSubTopic { QuestionId = q[1].Id, SubTopicId = t2.Id },
+                new QuestionSubTopic { QuestionId = q[2].Id, SubTopicId = t1.Id });
+            foreach (var (question, i) in q.Select((x, i) => (x, i)))
+            {
+                ctx.TestQuestions.Add(new WorksheetQuestion { TestId = w1.Id, QuestionId = question.Id, Order = i });
+                ctx.TestQuestions.Add(new WorksheetQuestion { TestId = w2.Id, QuestionId = question.Id, Order = i });
+            }
+            await ctx.SaveChangesAsync();
+            (noTopic, withTopic, a, b, triangle, circle) = (w1.Id, w2.Id, angles.Id, numbers.Id, t1.Id, t2.Id);
+        }
+
+        var items = new List<WorksheetDto> { new() { Id = noTopic }, new() { Id = withTopic, TopicId = b } };
+        await using (var ctx = _db.NewContext())
+        {
+            await CoverTopicResolver.FillAsync(ctx, items);
+        }
+
+        items[0].CoverSubTopicId.ShouldBe(circle);
+        items[0].CoverTopicId.ShouldBe(a);
+        items[1].CoverSubTopicId.ShouldBeNull(); // the test's own topic wins; nothing derived
+        items[1].CoverTopicId.ShouldBeNull();
+        triangle.ShouldNotBe(circle);
+    }
+
+    [Fact]
+    public void CoverTopics_TieGoesToTheLowerId()
+    {
+        var top = CoverTopicResolver.Top([new(1, 9, 2), new(1, 4, 2), new(2, 7, 1)]);
+        top.ShouldBe(new Dictionary<int, int> { [1] = 4, [2] = 7 }, ignoreOrder: true);
     }
 }

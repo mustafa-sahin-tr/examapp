@@ -199,6 +199,21 @@ Slice 5a (sending, `ui/`):
   unsent work is left, or the device is offline (signing back in needs a network), a confirm dialog says so; the
   unsent files stay on the device under that account and are sent at its next sign-in.
 
+### Server unreachable counts as offline (#1404)
+
+- **Three states** (`ServerReachabilityService`, tablet app only; the web always says online): `online`; `noInternet`
+  (`navigator.onLine === false`); `serverDown` — the device has a network but the server does not answer (`GET
+  /api/exam/ping`, anonymous 204, no DB: status 0, timeout 4 s, 502/503/504/520–530).
+- **Detection:** passive — `serverReachabilityInterceptor` (before `apiOriginInterceptor`) marks `serverDown` when a
+  gateway call gets no answer and `online` when one is answered; active — a ping on start, on `online`, on "Try again",
+  and every 20 s while not online.
+- **Start:** `/` runs `tabletStartGuard`: ping, then Downloads unless online (replaces the `navigator.onLine` redirect).
+- **Bar** (`app-connection-bar`, layout, not on solve pages): "You have no internet connection" (wifi_off) or "Hedef
+  Okul cannot be reached right now" (cloud_off) + "Try again"; both say downloaded tests keep working, and link to
+  Downloads when elsewhere.
+- **Back online** (`onBackOnline`) sends finished offline tests (it replaced the layout's `online` listener). Sign-out
+  asks with a ping, so a server outage also gets the "signing back in needs a connection" confirm.
+
 ### Slice 6: activities offline
 
 - **Route.** `/offline-activity/:testInstanceId` runs the activity player (`ActivityPlayerComponent`) with the same

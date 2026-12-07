@@ -1,0 +1,45 @@
+.connection-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ms-info-border);
+  background: var(--ms-info-surface);
+  color: var(--ms-info-text);
+}
+
+.connection-bar__icon {
+  flex: none;
+}
+
+.connection-bar__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+
+  span {
+    opacity: 0.85;
+  }
+}
+
+.connection-bar__actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+@media (max-width: 600px) {
+  .connection-bar {
+    flex-wrap: wrap;
+  }
+
+  .connection-bar__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

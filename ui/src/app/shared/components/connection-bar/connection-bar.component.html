@@ -1,0 +1,20 @@
+@if (state() !== 'online') {
+  <div class="connection-bar" role="status" data-testid="connection-bar" [attr.data-state]="state()"
+       *transloco="let t; prefix: 'connection'">
+    <mat-icon class="connection-bar__icon" aria-hidden="true">{{ serverDown() ? 'cloud_off' : 'wifi_off' }}</mat-icon>
+    <div class="connection-bar__text">
+      <strong>{{ serverDown() ? t('serverDownTitle') : t('noInternetTitle') }}</strong>
+      <span>{{ serverDown() ? t('serverDownText') : t('noInternetText') }}</span>
+    </div>
+    <div class="connection-bar__actions">
+      @if (!onDownloads()) {
+        <a mat-button routerLink="/downloads" data-testid="connection-bar-downloads">{{ t('downloads') }}</a>
+      }
+      @if (serverDown()) {
+        <button mat-stroked-button type="button" (click)="retry()" [disabled]="checking()" data-testid="connection-bar-retry">
+          {{ checking() ? t('checking') : t('retry') }}
+        </button>
+      }
+    </div>
+  </div>
+}

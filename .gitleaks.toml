@@ -32,6 +32,8 @@ paths = [
 # uses to mask client secrets it doesn't manage locally (broker,
 # realm-management) and generic CHANGE_ME placeholders.
 regexes = [
+  # Issue #1406: ready-made cover keys ("key": "subtopic-924") look like an api key to generic-api-key.
+  '''^subtopic-\d+$''',
   '''devOnlyExamClientSecretChangeMe12345678''',
   '''devOnlyExamAdminClientSecretChangeMe12345678''',
   '''devOnlyExamServiceClientSecretChangeMe12345678''',

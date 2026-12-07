@@ -75,6 +75,10 @@
     "dropSubtitle": "or pick one from your computer · PNG, JPG, WEBP",
     "uploading": "Uploading…",
     "pickFile": "Choose File",
+    "readyCovers": "Ready-made covers",
+    "readyCoversNote": "Best matches for the topic come first. Your choice is saved right away.",
+    "autoCover": "Back to automatic cover",
+    "moreCovers": "Show all ({{count}})",
     "visibilityTitle": "Visibility",
     "visibilityNote": "Decide how other teachers and students see this test. Changes are saved immediately.",
     "titleNewActivity": "Create a New Activity Page"

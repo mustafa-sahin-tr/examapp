@@ -1,0 +1,1591 @@
+[
+  {
+    "key": "topic-294",
+    "subject": "Fen Bilimleri",
+    "name": "Canlıların Yapısına Yolculuk",
+    "topic": "Canlıların Yapısına Yolculuk",
+    "prompt": "a friendly giant magnifying glass over a green leaf revealing round plant cells, a small microscope beside it"
+  },
+  {
+    "key": "subtopic-4222",
+    "subject": "Fen Bilimleri",
+    "name": "Hücre ve Organelleri",
+    "topic": "Canlıların Yapısına Yolculuk",
+    "prompt": "a large cut-open animal cell with colorful organelles: nucleus, mitochondria, small round vacuoles"
+  },
+  {
+    "key": "subtopic-994",
+    "subject": "Fen Bilimleri",
+    "name": "Hücre",
+    "topic": "Canlıların Yapısına Yolculuk",
+    "prompt": "a cute microscope with a glowing circle showing a cluster of round cells"
+  },
+  {
+    "key": "subtopic-995",
+    "subject": "Fen Bilimleri",
+    "name": "Hücrenin Organelleri",
+    "topic": "Canlıların Yapısına Yolculuk",
+    "prompt": "a cut-open cell model showing a purple nucleus, orange bean-shaped mitochondria and green ribosomes"
+  },
+  {
+    "key": "subtopic-996",
+    "subject": "Fen Bilimleri",
+    "name": "Hücreden Organizmaya",
+    "topic": "Canlıların Yapısına Yolculuk",
+    "prompt": "a staircase of building blocks going from a single cell to tissue to a heart organ to a smiling child silhouette shape made of shapes, no face"
+  },
+  {
+    "key": "subtopic-997",
+    "subject": "Fen Bilimleri",
+    "name": "Destek ve Hareket Sistemi",
+    "topic": "Canlıların Yapısına Yolculuk",
+    "prompt": "a friendly skeleton model and a flexed arm muscle with joints, a jumping rope nearby"
+  },
+  {
+    "key": "subtopic-998",
+    "subject": "Fen Bilimleri",
+    "name": "Canlılar Dünyası Genel İçerikler",
+    "topic": "Canlıların Yapısına Yolculuk",
+    "prompt": "a microscope, a green leaf, a ladybug and a cell diagram on a lab table"
+  },
+  {
+    "key": "topic-292",
+    "subject": "Fen Bilimleri",
+    "name": "Gökyüzündeki Komşularımız ve Biz",
+    "topic": "Gökyüzündeki Komşularımız ve Biz",
+    "prompt": "the Sun, the Earth and the Moon in space with their orbits, stars twinkling, a small telescope in the corner"
+  },
+  {
+    "key": "subtopic-4223",
+    "subject": "Fen Bilimleri",
+    "name": "Dünyamız ve Gökyüzündeki Komşularımız",
+    "topic": "Gökyüzündeki Komşularımız ve Biz",
+    "prompt": "the blue Earth with the Sun and the Moon around it on a starry sky"
+  },
+  {
+    "key": "subtopic-984",
+    "subject": "Fen Bilimleri",
+    "name": "Gökyüzündeki Komşumuz: Güneş",
+    "topic": "Gökyüzündeki Komşularımız ve Biz",
+    "prompt": "a big warm glowing Sun with solar flares and the small Earth far away"
+  },
+  {
+    "key": "subtopic-985",
+    "subject": "Fen Bilimleri",
+    "name": "Gökyüzündeki Komşumuz: Ay'ın Özellikleri",
+    "topic": "Gökyüzündeki Komşularımız ve Biz",
+    "prompt": "a grey cratered Moon close up with a small astronaut flag and footprints"
+  },
+  {
+    "key": "subtopic-986",
+    "subject": "Fen Bilimleri",
+    "name": "Gökyüzündeki Komşumuz: Ay'ın Evreleri",
+    "topic": "Gökyüzündeki Komşularımız ve Biz",
+    "prompt": "a row of moon phases from new moon to full moon across a night sky"
+  },
+  {
+    "key": "subtopic-987",
+    "subject": "Fen Bilimleri",
+    "name": "Dünya'mız ve Gökyüzündeki Komşularımız",
+    "topic": "Gökyüzündeki Komşularımız ve Biz",
+    "prompt": "the Earth seen from space with clouds, the Moon nearby and stars"
+  },
+  {
+    "key": "subtopic-988",
+    "subject": "Fen Bilimleri",
+    "name": "Güneş, Dünya ve Ay Genel İçerikler",
+    "topic": "Gökyüzündeki Komşularımız ve Biz",
+    "prompt": "a model of the Sun, Earth and Moon on rods like a classroom orrery"
+  },
+  {
+    "key": "topic-295",
+    "subject": "Fen Bilimleri",
+    "name": "Işığın Dünyası",
+    "topic": "Işığın Dünyası",
+    "prompt": "a beam of white light passing through a glass prism and splitting into a rainbow, a flashlight and a mirror nearby"
+  },
+  {
+    "key": "subtopic-1000",
+    "subject": "Fen Bilimleri",
+    "name": "Işığın Madde ile Karşılaşması",
+    "topic": "Işığın Dünyası",
+    "prompt": "a flashlight shining on a glass window, a wooden block and frosted paper, showing light passing, blocked and scattered"
+  },
+  {
+    "key": "subtopic-1001",
+    "subject": "Fen Bilimleri",
+    "name": "Tam Gölge",
+    "topic": "Işığın Dünyası",
+    "prompt": "a lamp shining on a ball that casts a dark sharp shadow on a wall"
+  },
+  {
+    "key": "subtopic-1002",
+    "subject": "Fen Bilimleri",
+    "name": "Işığın Yayılması Genel İçerikler",
+    "topic": "Işığın Dünyası",
+    "prompt": "straight sunbeams coming through clouds onto a green field"
+  },
+  {
+    "key": "subtopic-4224",
+    "subject": "Fen Bilimleri",
+    "name": "Maddenin Işık Geçirgenliği",
+    "topic": "Işığın Dünyası",
+    "prompt": "three panes side by side: clear glass, frosted glass and a wooden board with a flashlight beam"
+  },
+  {
+    "key": "subtopic-4225",
+    "subject": "Fen Bilimleri",
+    "name": "Tam Gölgenin Oluşumu",
+    "topic": "Işığın Dünyası",
+    "prompt": "a candle, a toy figure and its dark shadow on a screen"
+  },
+  {
+    "key": "subtopic-999",
+    "subject": "Fen Bilimleri",
+    "name": "Işığın Yayılması",
+    "topic": "Işığın Dünyası",
+    "prompt": "a flashlight sending straight light rays across a dark room"
+  },
+  {
+    "key": "topic-293",
+    "subject": "Fen Bilimleri",
+    "name": "Kuvveti Tanıyalım",
+    "topic": "Kuvveti Tanıyalım",
+    "prompt": "a child-sized spring scale pulling a toy cart, arrows showing push and pull"
+  },
+  {
+    "key": "subtopic-989",
+    "subject": "Fen Bilimleri",
+    "name": "Kuvvet ve Kuvvetin Ölçülmesi",
+    "topic": "Kuvveti Tanıyalım",
+    "prompt": "a spring scale hanging with a red weight, the spring stretched, plain measuring marks without numbers, no letters, no numbers"
+  },
+  {
+    "key": "subtopic-990",
+    "subject": "Fen Bilimleri",
+    "name": "Kütle ve Ağırlık İlişkisi",
+    "topic": "Kuvveti Tanıyalım",
+    "prompt": "a balance scale and a spring scale with apples, the Earth and the Moon in the background"
+  },
+  {
+    "key": "subtopic-991",
+    "subject": "Fen Bilimleri",
+    "name": "Sürtünme Kuvveti",
+    "topic": "Kuvveti Tanıyalım",
+    "prompt": "a wooden block sliding on a rough carpet and on smooth ice side by side"
+  },
+  {
+    "key": "subtopic-992",
+    "subject": "Fen Bilimleri",
+    "name": "Kuvvetin Ölçülmesi ve Sürtünmesi Genel İçerikler",
+    "topic": "Kuvveti Tanıyalım",
+    "prompt": "a toy car, a spring scale, a magnet and a pushing hand arrow"
+  },
+  {
+    "key": "subtopic-993",
+    "subject": "Fen Bilimleri",
+    "name": "Kuvvetin Ölçülmesi",
+    "topic": "Kuvveti Tanıyalım",
+    "prompt": "a spring scale measuring a red ball, with a measuring scale without numbers"
+  },
+  {
+    "key": "topic-296",
+    "subject": "Fen Bilimleri",
+    "name": "Maddenin Doğası",
+    "topic": "Maddenin Doğası",
+    "prompt": "a glass of water, an ice cube and steam rising from a kettle"
+  },
+  {
+    "key": "subtopic-1003",
+    "subject": "Fen Bilimleri",
+    "name": "Maddenin Tanecikli Yapısı",
+    "topic": "Maddenin Doğası",
+    "prompt": "tiny colorful balls packed tightly in a solid, loosely in a liquid and far apart in a gas, in three jars"
+  },
+  {
+    "key": "subtopic-1004",
+    "subject": "Fen Bilimleri",
+    "name": "Isı ve Sıcaklık",
+    "topic": "Maddenin Doğası",
+    "prompt": "a thermometer next to a cup of hot cocoa and a bowl of ice"
+  },
+  {
+    "key": "subtopic-1005",
+    "subject": "Fen Bilimleri",
+    "name": "Maddenin Hâl Değişimi",
+    "topic": "Maddenin Doğası",
+    "prompt": "an ice cube melting into water and evaporating into steam, in a row"
+  },
+  {
+    "key": "subtopic-1006",
+    "subject": "Fen Bilimleri",
+    "name": "Madde ve Isı",
+    "topic": "Maddenin Doğası",
+    "prompt": "a pot heating on a stove with a thermometer, ice cubes and steam"
+  },
+  {
+    "key": "topic-298",
+    "subject": "Fen Bilimleri",
+    "name": "Sürdürülebilir Yaşam ve Geri Dönüşüm",
+    "topic": "Sürdürülebilir Yaşam ve Geri Dönüşüm",
+    "prompt": "recycling bins in blue, green and yellow with plastic bottles, paper and glass jars, a green leaf"
+  },
+  {
+    "key": "subtopic-1010",
+    "subject": "Fen Bilimleri",
+    "name": "Evsel Atıklar ve Geri Dönüşüm",
+    "topic": "Sürdürülebilir Yaşam ve Geri Dönüşüm",
+    "prompt": "a family sorting household waste into colorful recycling bins"
+  },
+  {
+    "key": "topic-297",
+    "subject": "Fen Bilimleri",
+    "name": "Yaşamımızdaki Elektrik",
+    "topic": "Yaşamımızdaki Elektrik",
+    "prompt": "a simple electric circuit with a battery, copper wires, a switch and a glowing light bulb"
+  },
+  {
+    "key": "subtopic-1007",
+    "subject": "Fen Bilimleri",
+    "name": "Devre Elamanlarının Sembollerle Gösterimi",
+    "topic": "Yaşamımızdaki Elektrik",
+    "prompt": "electric circuit elements laid out on a table: battery, bulb, switch and wires, neat and simple"
+  },
+  {
+    "key": "subtopic-1008",
+    "subject": "Fen Bilimleri",
+    "name": "Lamba Parlaklığını Etkileyen Değişkenler",
+    "topic": "Yaşamımızdaki Elektrik",
+    "prompt": "two light bulbs side by side, one dim and one very bright, connected to batteries"
+  },
+  {
+    "key": "subtopic-1009",
+    "subject": "Fen Bilimleri",
+    "name": "Elektrik Devre Elemanları Genel İçerikler",
+    "topic": "Yaşamımızdaki Elektrik",
+    "prompt": "a toolbox with batteries, bulbs, wires and a small switch"
+  },
+  {
+    "key": "subtopic-4226",
+    "subject": "Fen Bilimleri",
+    "name": "Devre Elemanlarının Sembolleri ve Devre Şeması",
+    "topic": "Yaşamımızdaki Elektrik",
+    "prompt": "a clean circuit schematic drawn with simple shapes beside the real battery, bulb and switch, no letters"
+  },
+  {
+    "key": "subtopic-4227",
+    "subject": "Fen Bilimleri",
+    "name": "Basit Bir Elektrik Devresinde Ampul Parlaklığını Etkileyen Değişkenler",
+    "topic": "Yaşamımızdaki Elektrik",
+    "prompt": "a bright light bulb connected to two batteries and a dim one connected to one battery"
+  },
+  {
+    "key": "topic-259",
+    "subject": "Matematik",
+    "name": "Açıların Ölçüsü",
+    "topic": "Açıların Ölçüsü",
+    "prompt": "a big protractor measuring an angle between two colorful rays"
+  },
+  {
+    "key": "subtopic-800",
+    "subject": "Matematik",
+    "name": "Açıları Ölçme",
+    "topic": "Açıların Ölçüsü",
+    "prompt": "a protractor on paper measuring an angle, a pencil beside it"
+  },
+  {
+    "key": "subtopic-801",
+    "subject": "Matematik",
+    "name": "Eş Açılar",
+    "topic": "Açıların Ölçüsü",
+    "prompt": "two equal angles shown with matching colored arcs"
+  },
+  {
+    "key": "subtopic-802",
+    "subject": "Matematik",
+    "name": "Düzlemde İki Veya Üç Doğru İle Oluşturulabilecek Açılar",
+    "topic": "Açıların Ölçüsü",
+    "prompt": "two and three straight lines crossing each other forming colorful angles"
+  },
+  {
+    "key": "subtopic-803",
+    "subject": "Matematik",
+    "name": "Komşu, Tümler, Bütünler ve Ters Açılar",
+    "topic": "Açıların Ölçüsü",
+    "prompt": "two straight colorful sticks crossing on a plain board, the four angles between them filled with soft pastel color wedges, no letters, no numbers, no labels"
+  },
+  {
+    "key": "topic-260",
+    "subject": "Matematik",
+    "name": "Çokgenler",
+    "topic": "Çokgenler",
+    "prompt": "colorful polygons: triangle, square, pentagon and hexagon floating"
+  },
+  {
+    "key": "subtopic-805",
+    "subject": "Matematik",
+    "name": "Çokgenler",
+    "topic": "Çokgenler",
+    "prompt": "a set of polygon tiles: pentagon, hexagon, octagon in pastel colors"
+  },
+  {
+    "key": "subtopic-806",
+    "subject": "Matematik",
+    "name": "Üçgenler",
+    "topic": "Çokgenler",
+    "prompt": "different triangles: equilateral, right and obtuse in bright colors"
+  },
+  {
+    "key": "subtopic-807",
+    "subject": "Matematik",
+    "name": "Üçgenlerde Verilmeyen Açıyı Bulma",
+    "topic": "Çokgenler",
+    "prompt": "a triangle with two angles marked by colored arcs and the third angle with a glowing question mark shape"
+  },
+  {
+    "key": "subtopic-808",
+    "subject": "Matematik",
+    "name": "Çokgenler ve Üçgenler Genel İçerikler",
+    "topic": "Çokgenler",
+    "prompt": "a kite made of triangles and a hexagon tile pattern"
+  },
+  {
+    "key": "topic-261",
+    "subject": "Matematik",
+    "name": "Doğal Sayılar",
+    "topic": "Doğal Sayılar",
+    "prompt": "a long row of colorful counting beads and abacus"
+  },
+  {
+    "key": "subtopic-809",
+    "subject": "Matematik",
+    "name": "Milyonlar ve Milyarlar",
+    "topic": "Doğal Sayılar",
+    "prompt": "a sense of huge quantities: a night sky full of countless tiny stars above a beach with countless grains of sand, and a giant heap of thousands of tiny colorful beads, no money, no coins"
+  },
+  {
+    "key": "subtopic-810",
+    "subject": "Matematik",
+    "name": "Basamak Değeri",
+    "topic": "Doğal Sayılar",
+    "prompt": "an abacus with beads in columns of different colors"
+  },
+  {
+    "key": "subtopic-811",
+    "subject": "Matematik",
+    "name": "Doğal Sayıları Çözümleme",
+    "topic": "Doğal Sayılar",
+    "prompt": "colorful base-ten blocks: cubes, rods and flats"
+  },
+  {
+    "key": "subtopic-812",
+    "subject": "Matematik",
+    "name": "Doğal Sayıları Karşılaştırma ve Sıralama",
+    "topic": "Doğal Sayılar",
+    "prompt": "stacks of blocks of different heights arranged from short to tall"
+  },
+  {
+    "key": "subtopic-813",
+    "subject": "Matematik",
+    "name": "Doğal Sayılar Genel İçerikler",
+    "topic": "Doğal Sayılar",
+    "prompt": "an abacus, counting beads and base-ten blocks on a desk"
+  },
+  {
+    "key": "topic-262",
+    "subject": "Matematik",
+    "name": "Doğal Sayılarda İşlemler",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "plus, minus, times and division symbols as friendly 3D shapes"
+  },
+  {
+    "key": "subtopic-814",
+    "subject": "Matematik",
+    "name": "Doğal Sayılarda İşlemler",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "big colorful plus, minus, multiplication and division signs on blocks"
+  },
+  {
+    "key": "subtopic-815",
+    "subject": "Matematik",
+    "name": "Zihinden Toplama ve Çıkarma İşlemi",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "a child-shaped lightbulb idea cloud above a pile of apples being added"
+  },
+  {
+    "key": "subtopic-816",
+    "subject": "Matematik",
+    "name": "Toplama ve Çıkarma İşleminin Sonucunu Tahmin Etme",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "a balance comparing two baskets of apples, estimating roughly equal"
+  },
+  {
+    "key": "subtopic-817",
+    "subject": "Matematik",
+    "name": "Çarpma İşlemi",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "rows and columns of strawberries arranged in a grid"
+  },
+  {
+    "key": "subtopic-818",
+    "subject": "Matematik",
+    "name": "Bölme İşlemi",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "cookies being shared equally onto four plates"
+  },
+  {
+    "key": "subtopic-819",
+    "subject": "Matematik",
+    "name": "Zihinden Çarpma ve Bölme İşlemi",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "a child with a glowing lightbulb thought cloud looking at neat groups of colorful marbles, three bags with the same number of marbles each, no numbers, no symbols, no letters"
+  },
+  {
+    "key": "subtopic-820",
+    "subject": "Matematik",
+    "name": "Çarpma ve Bölme İşleminde Tahmin",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "two jars of candies being compared, estimating amounts"
+  },
+  {
+    "key": "subtopic-821",
+    "subject": "Matematik",
+    "name": "Bölme İşleminde Kalanı Yorumlama",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "cookies shared on plates with two cookies left over in the jar"
+  },
+  {
+    "key": "subtopic-823",
+    "subject": "Matematik",
+    "name": "Dört İşlem Problemler",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "a market stall with fruit baskets, a shopping bag and coins"
+  },
+  {
+    "key": "subtopic-824",
+    "subject": "Matematik",
+    "name": "Zaman Ölçme Problemleri",
+    "topic": "Doğal Sayılarda İşlemler",
+    "prompt": "an alarm clock, an hourglass and a calendar page without numbers"
+  },
+  {
+    "key": "topic-263",
+    "subject": "Matematik",
+    "name": "Geometrik Nicelikler",
+    "topic": "Geometrik Nicelikler",
+    "prompt": "a rectangle garden with a fence around it and grass tiles inside"
+  },
+  {
+    "key": "subtopic-4279",
+    "subject": "Matematik",
+    "name": "Dikdörtgenin Çevre Uzunluğu ve Alanı",
+    "topic": "Geometrik Nicelikler",
+    "prompt": "a rectangle garden bed with a wooden fence around its edge and square grass tiles inside, a measuring tape without numbers lying along one side, no numbers, no letters"
+  },
+  {
+    "key": "subtopic-826",
+    "subject": "Matematik",
+    "name": "Dörtgenler",
+    "topic": "Geometrik Nicelikler",
+    "prompt": "four-sided shapes: square, rectangle, parallelogram and trapezoid"
+  },
+  {
+    "key": "subtopic-827",
+    "subject": "Matematik",
+    "name": "Dikdörtgenin Çevresi",
+    "topic": "Geometrik Nicelikler",
+    "prompt": "an ant walking around the border of a rectangle"
+  },
+  {
+    "key": "subtopic-828",
+    "subject": "Matematik",
+    "name": "Dikdörtgenin Alanı",
+    "topic": "Geometrik Nicelikler",
+    "prompt": "a rectangle floor covered with square tiles"
+  },
+  {
+    "key": "subtopic-829",
+    "subject": "Matematik",
+    "name": "Alan Çevre İlişkisi",
+    "topic": "Geometrik Nicelikler",
+    "prompt": "two rectangle gardens made of square tiles, one long and thin, one wide and square, each with the same wooden fence pieces around it, no numbers"
+  },
+  {
+    "key": "subtopic-830",
+    "subject": "Matematik",
+    "name": "Çevre ve Alan Problemleri",
+    "topic": "Geometrik Nicelikler",
+    "prompt": "a farmer's rectangle field with a fence and a measuring tape"
+  },
+  {
+    "key": "subtopic-831",
+    "subject": "Matematik",
+    "name": "Geometrik Nicelikler Genel İçerikler",
+    "topic": "Geometrik Nicelikler",
+    "prompt": "a ruler, a set square and colorful rectangles on graph paper"
+  },
+  {
+    "key": "topic-1446",
+    "subject": "Matematik",
+    "name": "Geometrik Şekiller",
+    "topic": "Geometrik Şekiller",
+    "prompt": "geometric shapes on a desk: a cube, a sphere, a cone, a pyramid, a ruler and a protractor"
+  },
+  {
+    "key": "subtopic-4280",
+    "subject": "Matematik",
+    "name": "Temel Geometrik Çizimler ve İnşalar, Açı Ölçme, Çokgenler ve Çember",
+    "topic": "Geometrik Şekiller",
+    "prompt": "a compass drawing a circle, a ruler and a protractor on paper with polygons"
+  },
+  {
+    "key": "topic-268",
+    "subject": "Matematik",
+    "name": "İşlemlerle Cebirsel Düşünme",
+    "topic": "İşlemlerle Cebirsel Düşünme",
+    "prompt": "a balance scale with blocks on both sides staying level"
+  },
+  {
+    "key": "subtopic-4281",
+    "subject": "Matematik",
+    "name": "Cebirsel Düşünme",
+    "topic": "İşlemlerle Cebirsel Düşünme",
+    "prompt": "a balance scale with a mystery box and blocks"
+  },
+  {
+    "key": "subtopic-853",
+    "subject": "Matematik",
+    "name": "Eşitliğin Korunumu",
+    "topic": "İşlemlerle Cebirsel Düşünme",
+    "prompt": "a perfectly balanced scale with equal colorful blocks on both sides"
+  },
+  {
+    "key": "subtopic-854",
+    "subject": "Matematik",
+    "name": "Doğal Sayılarla Toplama ve Çarpma İşleminin Özellikleri",
+    "topic": "İşlemlerle Cebirsel Düşünme",
+    "prompt": "groups of colorful blocks being rearranged in different orders with the same total"
+  },
+  {
+    "key": "subtopic-855",
+    "subject": "Matematik",
+    "name": "Bir Doğal Sayının Karesi ve Küpü",
+    "topic": "İşlemlerle Cebirsel Düşünme",
+    "prompt": "a flat square made of small tiles and a cube made of small cubes"
+  },
+  {
+    "key": "subtopic-856",
+    "subject": "Matematik",
+    "name": "Parantezli İşlemler",
+    "topic": "İşlemlerle Cebirsel Düşünme",
+    "prompt": "nested curly brackets made of soft colorful shapes holding blocks"
+  },
+  {
+    "key": "subtopic-857",
+    "subject": "Matematik",
+    "name": "Problem Çözümünü Birden Fazla İşlemle İfade Etme",
+    "topic": "İşlemlerle Cebirsel Düşünme",
+    "prompt": "a path of colorful stepping stones leading from a basket of apples to a shopping bag, each stone a different color, plain puzzle pieces without any letters, no letters, no numbers, no symbols"
+  },
+  {
+    "key": "subtopic-858",
+    "subject": "Matematik",
+    "name": "İşlemlerle Cebirsel Düşünme Genel İçerikler",
+    "topic": "İşlemlerle Cebirsel Düşünme",
+    "prompt": "a balance scale, blocks and puzzle pieces on a table"
+  },
+  {
+    "key": "topic-1447",
+    "subject": "Matematik",
+    "name": "İstatistiksel Araştırma Süreci",
+    "topic": "İstatistiksel Araştırma Süreci",
+    "prompt": "a child with a clipboard surveying friends, a bar chart floating"
+  },
+  {
+    "key": "subtopic-4282",
+    "subject": "Matematik",
+    "name": "Kategorik Veri Dağılımları",
+    "topic": "İstatistiksel Araştırma Süreci",
+    "prompt": "a colorful pie chart and bar chart of favorite fruits"
+  },
+  {
+    "key": "topic-266",
+    "subject": "Matematik",
+    "name": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+    "topic": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+    "prompt": "a pizza slice, a decimal grid of squares and a pie chart side by side"
+  },
+  {
+    "key": "subtopic-844",
+    "subject": "Matematik",
+    "name": "Kesirleri Sıralama",
+    "topic": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+    "prompt": "pizza slices of different sizes lined up from small to large"
+  },
+  {
+    "key": "subtopic-845",
+    "subject": "Matematik",
+    "name": "Ondalık İfadeleri Sayı Doğrusunda Gösterme ve Sıralama",
+    "topic": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+    "prompt": "a number line with colorful dots placed along it, no numbers"
+  },
+  {
+    "key": "subtopic-846",
+    "subject": "Matematik",
+    "name": "Kesirlerin Farklı Gösterimlerini Karşılaştırma",
+    "topic": "Kesir, Ondalık Gösterim Ve Yüzdeleri Karşılaştırma",
+    "prompt": "the same half shown as a half pizza, a half-filled grid and a half-filled glass"
+  },
+  {
+    "key": "topic-264",
+    "subject": "Matematik",
+    "name": "Kesirler",
+    "topic": "Kesirler",
+    "prompt": "a round pizza cut into equal slices, one slice pulled out"
+  },
+  {
+    "key": "subtopic-832",
+    "subject": "Matematik",
+    "name": "Birim Kesirler",
+    "topic": "Kesirler",
+    "prompt": "a cake divided into equal slices with one slice highlighted"
+  },
+  {
+    "key": "subtopic-833",
+    "subject": "Matematik",
+    "name": "Basit, Bileşik ve Tam Sayılı Kesirler",
+    "topic": "Kesirler",
+    "prompt": "on a table: one whole round pie, a whole pie plus a half pie beside it, and a single slice, clearly separate groups, no numbers"
+  },
+  {
+    "key": "subtopic-834",
+    "subject": "Matematik",
+    "name": "Kesirleri Sayı Doğrusunda Gösterme",
+    "topic": "Kesirler",
+    "prompt": "a number line ribbon divided into equal parts with a marker"
+  },
+  {
+    "key": "subtopic-836",
+    "subject": "Matematik",
+    "name": "Denk Kesirler",
+    "topic": "Kesirler",
+    "prompt": "two pizzas cut differently with the same amount eaten"
+  },
+  {
+    "key": "subtopic-837",
+    "subject": "Matematik",
+    "name": "Kesirleri Sıralama",
+    "topic": "Kesirler",
+    "prompt": "glasses of juice filled to different levels lined up"
+  },
+  {
+    "key": "subtopic-838",
+    "subject": "Matematik",
+    "name": "Kesirler Genel İçerikler",
+    "topic": "Kesirler",
+    "prompt": "pizzas, cakes and fraction bars on a picnic blanket"
+  },
+  {
+    "key": "topic-265",
+    "subject": "Matematik",
+    "name": "Ondalık Gösterim ve Yüzdeler",
+    "topic": "Ondalık Gösterim ve Yüzdeler",
+    "prompt": "a ten by ten grid with some squares colored"
+  },
+  {
+    "key": "subtopic-839",
+    "subject": "Matematik",
+    "name": "Ondalık Gösterimler",
+    "topic": "Ondalık Gösterim ve Yüzdeler",
+    "prompt": "a measuring tape and a ten by ten grid partly colored"
+  },
+  {
+    "key": "subtopic-840",
+    "subject": "Matematik",
+    "name": "Genişletilebilen ya da Sadeleştirilebilen Kesirlerin Ondalık Gösterimi",
+    "topic": "Ondalık Gösterim ve Yüzdeler",
+    "prompt": "a chocolate bar with plain squares, some eaten, and a grid"
+  },
+  {
+    "key": "subtopic-841",
+    "subject": "Matematik",
+    "name": "Yüzdeler",
+    "topic": "Ondalık Gösterim ve Yüzdeler",
+    "prompt": "a progress bar like a battery partly filled and a pie chart"
+  },
+  {
+    "key": "subtopic-842",
+    "subject": "Matematik",
+    "name": "Kesir, Ondalık Gösterim ve Yüzde İlişkisi",
+    "topic": "Ondalık Gösterim ve Yüzdeler",
+    "prompt": "a pizza, a colored grid and a pie chart showing the same part"
+  },
+  {
+    "key": "topic-269",
+    "subject": "Matematik",
+    "name": "Örüntüler ve Algoritma",
+    "topic": "Örüntüler ve Algoritma",
+    "prompt": "a necklace of beads in a repeating color pattern"
+  },
+  {
+    "key": "subtopic-859",
+    "subject": "Matematik",
+    "name": "Sayı ve Şekil Örüntüleri",
+    "topic": "Örüntüler ve Algoritma",
+    "prompt": "repeating patterns of shapes and growing staircases of blocks"
+  },
+  {
+    "key": "subtopic-860",
+    "subject": "Matematik",
+    "name": "Temel Aritmetik İşlemler ve Algoritma",
+    "topic": "Örüntüler ve Algoritma",
+    "prompt": "a cute robot following a path of arrow tiles"
+  },
+  {
+    "key": "topic-1448",
+    "subject": "Matematik",
+    "name": "Sayılar ve Nicelikler",
+    "topic": "Sayılar ve Nicelikler",
+    "prompt": "colorful counting blocks, beads and a pizza cut into slices"
+  },
+  {
+    "key": "subtopic-4283",
+    "subject": "Matematik",
+    "name": "Doğal Sayılar ve İşlemler",
+    "topic": "Sayılar ve Nicelikler",
+    "prompt": "an abacus and base-ten blocks on a wooden desk"
+  },
+  {
+    "key": "subtopic-4284",
+    "subject": "Matematik",
+    "name": "Çok Basamaklı Sayıları Okuma ve Yazma",
+    "topic": "Sayılar ve Nicelikler",
+    "prompt": "a long train of colorful blocks in groups of three"
+  },
+  {
+    "key": "subtopic-4285",
+    "subject": "Matematik",
+    "name": "Basamak Değerlerini Çözümleme",
+    "topic": "Sayılar ve Nicelikler",
+    "prompt": "base-ten blocks: cubes, rods and flats arranged in columns"
+  },
+  {
+    "key": "subtopic-4286",
+    "subject": "Matematik",
+    "name": "Doğal Sayılarla Dört İşlem İçeren Problem Çözme",
+    "topic": "Sayılar ve Nicelikler",
+    "prompt": "a market stall with fruit crates of apples, oranges and plums, a child carrying a basket, no coins, no money, no numbers, no letters"
+  },
+  {
+    "key": "subtopic-4287",
+    "subject": "Matematik",
+    "name": "Kesirler",
+    "topic": "Sayılar ve Nicelikler",
+    "prompt": "a cake cut into equal slices"
+  },
+  {
+    "key": "subtopic-4288",
+    "subject": "Matematik",
+    "name": "Kesirlerin Farklı Gösterimleri",
+    "topic": "Sayılar ve Nicelikler",
+    "prompt": "the same part shown as pizza slices, fraction bars and a colored grid"
+  },
+  {
+    "key": "subtopic-4289",
+    "subject": "Matematik",
+    "name": "Kesirlerin Karşılaştırılması",
+    "topic": "Sayılar ve Nicelikler",
+    "prompt": "two chocolate bars with plain squares, different parts eaten, compared"
+  },
+  {
+    "key": "topic-258",
+    "subject": "Matematik",
+    "name": "Temel Geometrik Kavramlar ve Çizimler",
+    "topic": "Temel Geometrik Kavramlar ve Çizimler",
+    "prompt": "a ruler, a pencil, a compass and a set square drawing lines and a circle on graph paper"
+  },
+  {
+    "key": "subtopic-792",
+    "subject": "Matematik",
+    "name": "Nokta, Doğru, Doğru Parçası ve Işın",
+    "topic": "Temel Geometrik Kavramlar ve Çizimler",
+    "prompt": "colorful dots, a straight line, a line segment with two end dots and a ray with one arrow end on graph paper"
+  },
+  {
+    "key": "subtopic-794",
+    "subject": "Matematik",
+    "name": "Çember",
+    "topic": "Temel Geometrik Kavramlar ve Çizimler",
+    "prompt": "a drawing compass tool with a pencil tip drawing a perfect circle on paper, a round bicycle wheel beside it, no letters"
+  },
+  {
+    "key": "subtopic-795",
+    "subject": "Matematik",
+    "name": "Dikme Çizme",
+    "topic": "Temel Geometrik Kavramlar ve Çizimler",
+    "prompt": "a set square drawing a perpendicular line on a straight line, forming a right angle"
+  },
+  {
+    "key": "subtopic-796",
+    "subject": "Matematik",
+    "name": "Doğruların Birbirine Göre Durumları",
+    "topic": "Temel Geometrik Kavramlar ve Çizimler",
+    "prompt": "graph paper showing pairs of lines: two parallel railway tracks, two roads crossing at an angle and two roads meeting at a right angle, no letters, no numbers"
+  },
+  {
+    "key": "subtopic-797",
+    "subject": "Matematik",
+    "name": "Paralel Doğru Parçaları Oluşturma",
+    "topic": "Temel Geometrik Kavramlar ve Çizimler",
+    "prompt": "a ruler and a set square drawing parallel colored lines like railway tracks"
+  },
+  {
+    "key": "topic-267",
+    "subject": "Matematik",
+    "name": "Veri Toplama ve Değerlendirme",
+    "topic": "Veri Toplama ve Değerlendirme",
+    "prompt": "a child with a clipboard, a bar chart and a pie chart"
+  },
+  {
+    "key": "subtopic-848",
+    "subject": "Matematik",
+    "name": "İstatistiksel Araştırma Süreci",
+    "topic": "Veri Toplama ve Değerlendirme",
+    "prompt": "a child asking friends questions with a clipboard and a magnifying glass"
+  },
+  {
+    "key": "subtopic-849",
+    "subject": "Matematik",
+    "name": "Verileri Sıklık Tablosu ve Sütun Grafiğinde Gösterme",
+    "topic": "Veri Toplama ve Değerlendirme",
+    "prompt": "a colorful bar chart with tally marks made of sticks beside it"
+  },
+  {
+    "key": "subtopic-850",
+    "subject": "Matematik",
+    "name": "Verileri Şekil, Nokta ve Daire Grafiğinde Gösterme",
+    "topic": "Veri Toplama ve Değerlendirme",
+    "prompt": "a pie chart, a dot plot with circles and a pictograph of apples"
+  },
+  {
+    "key": "subtopic-851",
+    "subject": "Matematik",
+    "name": "Tablo ve Grafik Yorumlama",
+    "topic": "Veri Toplama ve Değerlendirme",
+    "prompt": "a magnifying glass looking at a colorful bar chart and line chart"
+  },
+  {
+    "key": "topic-1449",
+    "subject": "Matematik",
+    "name": "Veriden Olasılığa",
+    "topic": "Veriden Olasılığa",
+    "prompt": "a pair of dice with dots, a colorful spinner wheel and a plain coin without markings, no numbers, no letters"
+  },
+  {
+    "key": "subtopic-4290",
+    "subject": "Matematik",
+    "name": "Öznel Olasılık",
+    "topic": "Veriden Olasılığa",
+    "prompt": "a weather forecast scene with sun and clouds and a spinner wheel"
+  },
+  {
+    "key": "topic-276",
+    "subject": "Sosyal Bilgiler",
+    "name": "Birlikte Yaşamak",
+    "topic": "Birlikte Yaşamak",
+    "prompt": "children of different cultures holding hands in a circle around a tree"
+  },
+  {
+    "key": "subtopic-4354",
+    "subject": "Sosyal Bilgiler",
+    "name": "Zaman İçinde Değişen Gruplar ve Roller",
+    "topic": "Birlikte Yaşamak",
+    "prompt": "a family photo album showing generations and different roles"
+  },
+  {
+    "key": "subtopic-4355",
+    "subject": "Sosyal Bilgiler",
+    "name": "Kültürel Bağlarımızın ve Millî Değerlerimizin Toplumsal Birlikteliğe Etkisi",
+    "topic": "Birlikte Yaşamak",
+    "prompt": "traditional Turkish motifs, a carpet pattern and a tea glass on a table"
+  },
+  {
+    "key": "subtopic-4356",
+    "subject": "Sosyal Bilgiler",
+    "name": "Toplumsal Sorunlar ve Çözüm Önerileri",
+    "topic": "Birlikte Yaşamak",
+    "prompt": "neighbors working together to clean a park and plant trees"
+  },
+  {
+    "key": "subtopic-920",
+    "subject": "Sosyal Bilgiler",
+    "name": "Gruplar ve Roller",
+    "topic": "Birlikte Yaşamak",
+    "prompt": "a school club with children playing different roles: drummer, painter, gardener"
+  },
+  {
+    "key": "subtopic-921",
+    "subject": "Sosyal Bilgiler",
+    "name": "Kültürel Özelliklere Saygı ve Birlikte Yaşama Kültürü",
+    "topic": "Birlikte Yaşamak",
+    "prompt": "children in different traditional clothes sharing food at a long table"
+  },
+  {
+    "key": "subtopic-922",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yardımlaşma ve Dayanışma Faaliyetlerinin Toplumsal Birliğe Etkisi",
+    "topic": "Birlikte Yaşamak",
+    "prompt": "people packing donation boxes and handing them out"
+  },
+  {
+    "key": "subtopic-923",
+    "subject": "Sosyal Bilgiler",
+    "name": "Birlikte Yaşamak Genel İçerik",
+    "topic": "Birlikte Yaşamak",
+    "prompt": "children holding hands in a circle, a heart shape above"
+  },
+  {
+    "key": "topic-277",
+    "subject": "Sosyal Bilgiler",
+    "name": "Evimiz Dünya",
+    "topic": "Evimiz Dünya",
+    "prompt": "a globe with a compass, a folded map and mountains with a river"
+  },
+  {
+    "key": "subtopic-4357",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşadığı İlin Göreceli Konumu",
+    "topic": "Evimiz Dünya",
+    "prompt": "a folded map with a compass and a location pin"
+  },
+  {
+    "key": "subtopic-4358",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşadığı İlde Doğal ve Beşerî Çevredeki Değişim",
+    "topic": "Evimiz Dünya",
+    "prompt": "a village landscape turning into a city with roads, before and after side by side"
+  },
+  {
+    "key": "subtopic-4359",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşadığı İlde Meydana Gelebilecek Afetlerin Etkileri",
+    "topic": "Evimiz Dünya",
+    "prompt": "an emergency kit bag, a flashlight, water bottles and a whistle"
+  },
+  {
+    "key": "subtopic-4360",
+    "subject": "Sosyal Bilgiler",
+    "name": "Ülkemize Kara Sınırı Olan Komşu Devletler",
+    "topic": "Evimiz Dünya",
+    "prompt": "a map of Turkey with neighboring countries in soft pastel colors, no text"
+  },
+  {
+    "key": "subtopic-924",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşadığımız İlin Göreceli Konumu",
+    "topic": "Evimiz Dünya",
+    "prompt": "a folded map with a big red location pin and a compass rose with only arrows, no letters, no numbers"
+  },
+  {
+    "key": "subtopic-925",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşadığımız İlde Doğal ve Beşeri Değişim",
+    "topic": "Evimiz Dünya",
+    "prompt": "a river valley with a new bridge, a dam and growing houses"
+  },
+  {
+    "key": "subtopic-926",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşadığımız İlde Meydana Gelecek Afetlerin Etkileri",
+    "topic": "Evimiz Dünya",
+    "prompt": "an earthquake safety drill: a child under a sturdy table, emergency bag nearby"
+  },
+  {
+    "key": "subtopic-927",
+    "subject": "Sosyal Bilgiler",
+    "name": "Ülkemize Komşu Devletler",
+    "topic": "Evimiz Dünya",
+    "prompt": "a stylized map of Turkey and its neighbors with tiny flags as plain colored shapes"
+  },
+  {
+    "key": "subtopic-928",
+    "subject": "Sosyal Bilgiler",
+    "name": "Evimiz Dünya Genel İçerik",
+    "topic": "Evimiz Dünya",
+    "prompt": "a globe, a map, a compass and binoculars"
+  },
+  {
+    "key": "topic-280",
+    "subject": "Sosyal Bilgiler",
+    "name": "Hayatımızdaki Ekonomi",
+    "topic": "Hayatımızdaki Ekonomi",
+    "prompt": "a pink piggy bank, a stack of plain coins and a shopping basket with fruit, plain coins without any symbols, no dollar sign, no currency signs, no letters, no numbers"
+  },
+  {
+    "key": "subtopic-4361",
+    "subject": "Sosyal Bilgiler",
+    "name": "Kaynakların Verimli Kullanımı",
+    "topic": "Hayatımızdaki Ekonomi",
+    "prompt": "a water tap being turned off, a light switch and a recycling bin"
+  },
+  {
+    "key": "subtopic-4363",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşadığım İldeki Ekonomik Faaliyetler",
+    "topic": "Hayatımızdaki Ekonomi",
+    "prompt": "a landscape with a farm, a factory and a fishing boat"
+  },
+  {
+    "key": "subtopic-938",
+    "subject": "Sosyal Bilgiler",
+    "name": "Kaynaklarımızın Verimli Kullanımı",
+    "topic": "Hayatımızdaki Ekonomi",
+    "prompt": "a dripping tap being fixed, solar panels and a leaf"
+  },
+  {
+    "key": "subtopic-939",
+    "subject": "Sosyal Bilgiler",
+    "name": "Bütçemi Planlıyorum",
+    "topic": "Hayatımızdaki Ekonomi",
+    "prompt": "a child placing coins into three glass jars for saving, spending and sharing, plain coins without any symbols, no dollar sign, no currency signs, no letters, no numbers"
+  },
+  {
+    "key": "subtopic-940",
+    "subject": "Sosyal Bilgiler",
+    "name": "İlimizdeki Ekonomik Faaliyetler",
+    "topic": "Hayatımızdaki Ekonomi",
+    "prompt": "hazelnut trees, tea fields, a factory and a harbor in one landscape"
+  },
+  {
+    "key": "subtopic-941",
+    "subject": "Sosyal Bilgiler",
+    "name": "Hayatımızdaki Ekonomi Genel İçerikler",
+    "topic": "Hayatımızdaki Ekonomi",
+    "prompt": "a piggy bank, a shopping cart with groceries and a small factory, plain coins without any symbols, no dollar sign, no currency signs, no letters, no numbers"
+  },
+  {
+    "key": "topic-278",
+    "subject": "Sosyal Bilgiler",
+    "name": "Ortak Mirasımız",
+    "topic": "Ortak Mirasımız",
+    "prompt": "ancient ruins, a clay pot and a stone tablet with simple pictures"
+  },
+  {
+    "key": "subtopic-4364",
+    "subject": "Sosyal Bilgiler",
+    "name": "Mezopotamya ve Anadolu Medeniyetlerinin Ortak Mirasa Katkıları",
+    "topic": "Ortak Mirasımız",
+    "prompt": "a ziggurat and Hittite sun disk sculpture"
+  },
+  {
+    "key": "subtopic-929",
+    "subject": "Sosyal Bilgiler",
+    "name": "Ortak Miras Ögeleri",
+    "topic": "Ortak Mirasımız",
+    "prompt": "Anatolian heritage: Cappadocia fairy chimneys, a hand-woven Turkish kilim carpet and blue Iznik ceramic tiles, no people, no letters"
+  },
+  {
+    "key": "subtopic-930",
+    "subject": "Sosyal Bilgiler",
+    "name": "Anadolu'nun İlk Yerleşim Yerlerinde Sosyal Hayat",
+    "topic": "Ortak Mirasımız",
+    "prompt": "Çatalhöyük-style mud brick houses with roof entrances and wall paintings"
+  },
+  {
+    "key": "subtopic-931",
+    "subject": "Sosyal Bilgiler",
+    "name": "Mezopotamya ve Anadolu Medeniyetlerinin Kültürel Mirasa Katkıları",
+    "topic": "Ortak Mirasımız",
+    "prompt": "a ziggurat, a clay tablet, a wheel and an ancient sun disk"
+  },
+  {
+    "key": "subtopic-932",
+    "subject": "Sosyal Bilgiler",
+    "name": "Ortak Miras Genel İçerikler",
+    "topic": "Ortak Mirasımız",
+    "prompt": "a museum shelf with ancient clay pots, plain round ancient coins without any symbols and marble statues, no dollar sign, no currency signs"
+  },
+  {
+    "key": "topic-281",
+    "subject": "Sosyal Bilgiler",
+    "name": "Teknoloji ve Sosyal Bilimler",
+    "topic": "Teknoloji ve Sosyal Bilimler",
+    "prompt": "a tablet, a smartphone, a laptop and a satellite in the sky"
+  },
+  {
+    "key": "subtopic-4365",
+    "subject": "Sosyal Bilgiler",
+    "name": "Teknolojik Ürünlerin Bilinçli Kullanımı",
+    "topic": "Teknoloji ve Sosyal Bilimler",
+    "prompt": "a child using a tablet with a timer and an eye-care icon shape, balanced screen time"
+  },
+  {
+    "key": "subtopic-942",
+    "subject": "Sosyal Bilgiler",
+    "name": "Teknolojik Gelişmelerin Toplum Hayatına Etkileri",
+    "topic": "Teknoloji ve Sosyal Bilimler",
+    "prompt": "an evolution of communication: letter envelope, old telephone, smartphone"
+  },
+  {
+    "key": "subtopic-943",
+    "subject": "Sosyal Bilgiler",
+    "name": "Teknoloji ve Sosyal Bilimler Genel İçerikler",
+    "topic": "Teknoloji ve Sosyal Bilimler",
+    "prompt": "a laptop, a robot arm and a satellite dish"
+  },
+  {
+    "key": "topic-279",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşayan Demokrasimiz",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a ballot box with voting papers and a Turkish flag"
+  },
+  {
+    "key": "subtopic-4366",
+    "subject": "Sosyal Bilgiler",
+    "name": "Demokrasi ve Cumhuriyet Kavramının Temel Nitelikleri",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "children in a classroom dropping folded paper ballots into a plain ballot box, plain blank posters on the wall, no signs, no labels, no writing"
+  },
+  {
+    "key": "subtopic-4367",
+    "subject": "Sosyal Bilgiler",
+    "name": "Etkin Vatandaşın Özellikleri ve Önemi",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a child volunteer planting a tree and picking up litter"
+  },
+  {
+    "key": "subtopic-4368",
+    "subject": "Sosyal Bilgiler",
+    "name": "Temel Haklar ve Sorumlulukların Önemi",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a scales of justice and a heart, hands holding together"
+  },
+  {
+    "key": "subtopic-4369",
+    "subject": "Sosyal Bilgiler",
+    "name": "İhtiyaç Durumunda veya Sorunların Çözümünde Başvurulabilecek Kurumlar",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a hospital with a red cross, a red fire station and a blue police station with a siren light along a street, plain buildings with no signs and no lettering"
+  },
+  {
+    "key": "subtopic-933",
+    "subject": "Sosyal Bilgiler",
+    "name": "Demokrasi ve Cumhuriyetin Temel Nitelikleri",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a ballot box and a grand white parliament building with columns and a Turkish flag on top, no sign on the building, no lettering"
+  },
+  {
+    "key": "subtopic-934",
+    "subject": "Sosyal Bilgiler",
+    "name": "Etkin Vatandaşın Özellikleri",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a child raising a hand in a class meeting, others listening"
+  },
+  {
+    "key": "subtopic-935",
+    "subject": "Sosyal Bilgiler",
+    "name": "Temel Haklarımız ve Sorumluluklarımız",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a scales of justice with a school bag and a house on the sides"
+  },
+  {
+    "key": "subtopic-936",
+    "subject": "Sosyal Bilgiler",
+    "name": "Sorunlarımın Çözümünde Başvurulabileceğim Kurumlar",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a fire truck, an ambulance and a municipal building"
+  },
+  {
+    "key": "subtopic-937",
+    "subject": "Sosyal Bilgiler",
+    "name": "Yaşayan Demokrasimiz Genel İçerikler",
+    "topic": "Yaşayan Demokrasimiz",
+    "prompt": "a ballot box, a scales of justice and a Turkish flag"
+  },
+  {
+    "key": "topic-271",
+    "subject": "Türkçe",
+    "name": "Atatürk'ü Tanımak",
+    "topic": "Atatürk'ü Tanımak",
+    "prompt": "the Turkish flag waving above Anıtkabir mausoleum, red tulips, no people"
+  },
+  {
+    "key": "subtopic-878",
+    "subject": "Türkçe",
+    "name": "Atasözleri",
+    "topic": "Atatürk'ü Tanımak",
+    "prompt": "an old wise owl reading a book under a tree"
+  },
+  {
+    "key": "subtopic-879",
+    "subject": "Türkçe",
+    "name": "Deyimler",
+    "topic": "Atatürk'ü Tanımak",
+    "prompt": "colorful speech bubbles with simple drawings inside, no letters"
+  },
+  {
+    "key": "subtopic-880",
+    "subject": "Türkçe",
+    "name": "Deyimler ve Atasözleri Genel İçerikler",
+    "topic": "Atatürk'ü Tanımak",
+    "prompt": "an old open book with an owl and speech bubbles with pictures"
+  },
+  {
+    "key": "subtopic-881",
+    "subject": "Türkçe",
+    "name": "Büyük Harflerin Kullanıldığı Yerler & Yazımı Karıştırılan Sözcükler",
+    "topic": "Atatürk'ü Tanımak",
+    "prompt": "a giant pencil and a big uppercase letter shaped block, but no readable text"
+  },
+  {
+    "key": "subtopic-882",
+    "subject": "Türkçe",
+    "name": "Sayıların Yazımı",
+    "topic": "Atatürk'ü Tanımak",
+    "prompt": "colorful dice and counting beads beside a pencil"
+  },
+  {
+    "key": "subtopic-883",
+    "subject": "Türkçe",
+    "name": "De, Ki ve Mi'nin Yazımı",
+    "topic": "Atatürk'ü Tanımak",
+    "prompt": "a pencil, an eraser and a notebook with neat lines and no writing"
+  },
+  {
+    "key": "subtopic-884",
+    "subject": "Türkçe",
+    "name": "Yazım Kuralları Genel İçerikler",
+    "topic": "Atatürk'ü Tanımak",
+    "prompt": "a pencil, an eraser, a ruler and a neat notebook with blank lines"
+  },
+  {
+    "key": "topic-272",
+    "subject": "Türkçe",
+    "name": "Duygularımı Tanıyorum",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "colorful emoji faces of different feelings around an open book"
+  },
+  {
+    "key": "subtopic-886",
+    "subject": "Türkçe",
+    "name": "Paragraf Oluşturma-Paragrafın Giriş Cümlesi-Olayları Sıraya Dizme",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "colorful building blocks stacked in order beside an open notebook"
+  },
+  {
+    "key": "subtopic-887",
+    "subject": "Türkçe",
+    "name": "Paragrafta Konu, Başlık ve Bütünlük",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "an open book with a magnifying glass over a picture of a mountain"
+  },
+  {
+    "key": "subtopic-888",
+    "subject": "Türkçe",
+    "name": "Paragrafta Gelişme Bölümü ve Yardımcı Düşünce",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "a tree with a trunk and many branches representing ideas"
+  },
+  {
+    "key": "subtopic-889",
+    "subject": "Türkçe",
+    "name": "Paragrafta Farklı Bakış Açıları Özetleme ve Yorumlama",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "two children looking at the same object from different sides"
+  },
+  {
+    "key": "subtopic-890",
+    "subject": "Türkçe",
+    "name": "Paragraf Tamamlama",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "a puzzle with one missing piece"
+  },
+  {
+    "key": "subtopic-891",
+    "subject": "Türkçe",
+    "name": "Şiirde Duygu, Tema ve Başlık",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "a poem notebook with flowers and hearts floating, no text"
+  },
+  {
+    "key": "subtopic-892",
+    "subject": "Türkçe",
+    "name": "Hikâyenin Unsurları",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "a stage with a castle backdrop, a curtain and a clock: setting, time and characters as toy figures"
+  },
+  {
+    "key": "subtopic-893",
+    "subject": "Türkçe",
+    "name": "Hikâye Edici, Bilgilendirici Metinler ve Metin Türleri",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "a stack of plain books with blank colored covers, a small dragon toy on top and a globe beside them; blank book covers with no title, no lettering"
+  },
+  {
+    "key": "subtopic-894",
+    "subject": "Türkçe",
+    "name": "Metinler Arası Karşılaştırma",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "two open books side by side with a balance scale between them"
+  },
+  {
+    "key": "subtopic-895",
+    "subject": "Türkçe",
+    "name": "Paragraf Türleri (Anlatım Biçimleri) ve Düşünceyi Geliştirme Yolları",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "a writer's desk with a quill, a lamp and an open notebook"
+  },
+  {
+    "key": "subtopic-896",
+    "subject": "Türkçe",
+    "name": "Görsel Yorumlama ve Grafik Okuma",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "a magnifying glass over a colorful picture and a bar chart"
+  },
+  {
+    "key": "subtopic-897",
+    "subject": "Türkçe",
+    "name": "Sözel Mantık",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "a puzzle cube and connected thinking bubbles"
+  },
+  {
+    "key": "subtopic-898",
+    "subject": "Türkçe",
+    "name": "Paragrafta Anlam Genel İçerikler",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "an open book with sparkles and a magnifying glass"
+  },
+  {
+    "key": "subtopic-899",
+    "subject": "Türkçe",
+    "name": "İsimler",
+    "topic": "Duygularımı Tanıyorum",
+    "prompt": "labels with pictures of a cat, a tree and a house, no text"
+  },
+  {
+    "key": "topic-273",
+    "subject": "Türkçe",
+    "name": "Geleneklerimiz",
+    "topic": "Geleneklerimiz",
+    "prompt": "a Turkish tea set, coffee cups, a traditional carpet and colorful lanterns"
+  },
+  {
+    "key": "subtopic-900",
+    "subject": "Türkçe",
+    "name": "Dinleme Becerisi",
+    "topic": "Geleneklerimiz",
+    "prompt": "a child wearing headphones listening carefully, sound waves around"
+  },
+  {
+    "key": "subtopic-901",
+    "subject": "Türkçe",
+    "name": "İsimleri Niteleyen Kelimeler",
+    "topic": "Geleneklerimiz",
+    "prompt": "a big red apple, a small green apple and a tall tree"
+  },
+  {
+    "key": "subtopic-902",
+    "subject": "Türkçe",
+    "name": "İsimleri Belirten Kelimeler",
+    "topic": "Geleneklerimiz",
+    "prompt": "three balloons, one pointed at by a finger"
+  },
+  {
+    "key": "subtopic-903",
+    "subject": "Türkçe",
+    "name": "Benzetme",
+    "topic": "Geleneklerimiz",
+    "prompt": "a cheeky boy as brave as a lion with a lion beside, comparison scene with no text"
+  },
+  {
+    "key": "subtopic-904",
+    "subject": "Türkçe",
+    "name": "Kişileştirme",
+    "topic": "Geleneklerimiz",
+    "prompt": "a smiling sun, a waving tree and a talking cloud"
+  },
+  {
+    "key": "subtopic-905",
+    "subject": "Türkçe",
+    "name": "Noktalama İşaretleri: Nokta, Virgül ve İki Nokta",
+    "topic": "Geleneklerimiz",
+    "prompt": "a big round blue ball and a small yellow teardrop shaped like a curved comma, side by side as friendly toys; not a digit, no numbers, no letters"
+  },
+  {
+    "key": "subtopic-906",
+    "subject": "Türkçe",
+    "name": "Noktalama İşaretleri: Soru İşareti ve Ünlem",
+    "topic": "Geleneklerimiz",
+    "prompt": "a giant question mark and exclamation mark as friendly characters"
+  },
+  {
+    "key": "subtopic-907",
+    "subject": "Türkçe",
+    "name": "Noktalama İşaretleri: Kısa Çizgi, Uzun Çizgi ve Kesme İşareti",
+    "topic": "Geleneklerimiz",
+    "prompt": "three colorful toy sticks of different lengths, one short, one long and one tiny curved tick, lying in a row on a plain line; no hash sign, no digits, no letters"
+  },
+  {
+    "key": "subtopic-908",
+    "subject": "Türkçe",
+    "name": "Benzetme ve Kişileştirme Genel İçerikler",
+    "topic": "Geleneklerimiz",
+    "prompt": "a smiling moon and a cloud shaped like a sheep"
+  },
+  {
+    "key": "subtopic-909",
+    "subject": "Türkçe",
+    "name": "Noktalama İşaretleri Genel İçerikler",
+    "topic": "Geleneklerimiz",
+    "prompt": "a wooden shelf holding only four big colorful toy punctuation shapes: a round dot, a curved comma drop, a question mark and an exclamation mark; no letters, no words, no alphabet blocks"
+  },
+  {
+    "key": "topic-274",
+    "subject": "Türkçe",
+    "name": "İletişim ve Sosyal İlişkiler",
+    "topic": "İletişim ve Sosyal İlişkiler",
+    "prompt": "two children talking with speech bubbles containing pictures"
+  },
+  {
+    "key": "subtopic-911",
+    "subject": "Türkçe",
+    "name": "Okuma Becerisi",
+    "topic": "İletişim ve Sosyal İlişkiler",
+    "prompt": "a child reading a book under a tree in a cozy corner"
+  },
+  {
+    "key": "subtopic-914",
+    "subject": "Türkçe",
+    "name": "İsmin Yerine Kullanılan Kelimeler",
+    "topic": "İletişim ve Sosyal İlişkiler",
+    "prompt": "a group of friends pointing to each other in a circle"
+  },
+  {
+    "key": "topic-270",
+    "subject": "Türkçe",
+    "name": "Oyun Dünyası",
+    "topic": "Oyun Dünyası",
+    "prompt": "a playground with a slide, a swing, a ball and a kite"
+  },
+  {
+    "key": "subtopic-863",
+    "subject": "Türkçe",
+    "name": "Gerçek, Mecaz, Yan Anlamlı Sözcükler",
+    "topic": "Oyun Dünyası",
+    "prompt": "a heart shape and a stone heart side by side, figurative meaning"
+  },
+  {
+    "key": "subtopic-864",
+    "subject": "Türkçe",
+    "name": "Eş, Zıt, Yakın, Eş Sesli, Genel, Özel ve Terim Anlamlı Sözcükler",
+    "topic": "Oyun Dünyası",
+    "prompt": "opposite pairs: a big and small elephant, a hot and cold cup"
+  },
+  {
+    "key": "subtopic-865",
+    "subject": "Türkçe",
+    "name": "Sözcük ve Sözcük Gruplarının Cümleye Kattığı Anlamlar",
+    "topic": "Oyun Dünyası",
+    "prompt": "puzzle pieces with pictures joining into a sentence-like chain"
+  },
+  {
+    "key": "subtopic-866",
+    "subject": "Türkçe",
+    "name": "İkilemeler, Geçiş ve Bağlantı İfadeleri",
+    "topic": "Oyun Dünyası",
+    "prompt": "pairs of matching objects: two shoes, two socks, two gloves"
+  },
+  {
+    "key": "subtopic-867",
+    "subject": "Türkçe",
+    "name": "Kavram ve Çağrışımlar",
+    "topic": "Oyun Dünyası",
+    "prompt": "a thought bubble branching into a beach, a sun and an ice cream"
+  },
+  {
+    "key": "subtopic-868",
+    "subject": "Türkçe",
+    "name": "Sözcükte Anlam Genel İçerikler",
+    "topic": "Oyun Dünyası",
+    "prompt": "a dictionary book with colorful bookmarks"
+  },
+  {
+    "key": "subtopic-869",
+    "subject": "Türkçe",
+    "name": "Cümle Oluşturma ve Tamamlama",
+    "topic": "Oyun Dünyası",
+    "prompt": "building blocks forming a bridge"
+  },
+  {
+    "key": "subtopic-870",
+    "subject": "Türkçe",
+    "name": "Neden-Sonuç, Amaç-Sonuç ve Koşul-Sonuç Cümleleri",
+    "topic": "Oyun Dünyası",
+    "prompt": "falling dominoes, a seed growing into a tree"
+  },
+  {
+    "key": "subtopic-871",
+    "subject": "Türkçe",
+    "name": "Eş ve Yakın Anlamlı Cümleler, Çelişen Cümleler ve Örtülü Anlam",
+    "topic": "Oyun Dünyası",
+    "prompt": "two mirrors reflecting the same flower"
+  },
+  {
+    "key": "subtopic-872",
+    "subject": "Türkçe",
+    "name": "Cümlede Çeşitli Anlam ve Düşünceler",
+    "topic": "Oyun Dünyası",
+    "prompt": "colorful thought bubbles with different pictures"
+  },
+  {
+    "key": "subtopic-873",
+    "subject": "Türkçe",
+    "name": "Öznel ve Nesnel Anlatımlı Cümleler",
+    "topic": "Oyun Dünyası",
+    "prompt": "a ruler measuring a cake next to a child tasting the cake happily"
+  },
+  {
+    "key": "subtopic-874",
+    "subject": "Türkçe",
+    "name": "Duygusal ve Abartılı Anlatım",
+    "topic": "Oyun Dünyası",
+    "prompt": "a tiny ant carrying a huge watermelon, exaggerated fun"
+  },
+  {
+    "key": "subtopic-875",
+    "subject": "Türkçe",
+    "name": "Gerçek ve Hayal Ürünü Cümleler",
+    "topic": "Oyun Dünyası",
+    "prompt": "a real cat next to a flying cat with wings in the clouds"
+  },
+  {
+    "key": "subtopic-876",
+    "subject": "Türkçe",
+    "name": "Cümlede Anlam Genel İçerikler",
+    "topic": "Oyun Dünyası",
+    "prompt": "a row of picture cards forming a story chain"
+  },
+  {
+    "key": "topic-275",
+    "subject": "Türkçe",
+    "name": "Sağlıklı Yaşıyorum",
+    "topic": "Sağlıklı Yaşıyorum",
+    "prompt": "fresh fruits and vegetables, a water bottle and a jump rope"
+  },
+  {
+    "key": "subtopic-915",
+    "subject": "Türkçe",
+    "name": "Okuma Becerisi",
+    "topic": "Sağlıklı Yaşıyorum",
+    "prompt": "a child reading a book on a picnic blanket with fruit"
+  },
+  {
+    "key": "subtopic-918",
+    "subject": "Türkçe",
+    "name": "Metin Türleri",
+    "topic": "Sağlıklı Yaşıyorum",
+    "prompt": "a stack of three plain books with blank solid-color covers, a small whisk on the top one, a tiny dragon toy and a flower beside them; blank covers with no title, no lettering, no words"
+  }
+]

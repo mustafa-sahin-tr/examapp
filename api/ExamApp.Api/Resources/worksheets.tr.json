@@ -101,6 +101,10 @@
         "editForbidden": "Bu worksheet'i düzenleme yetkiniz yok.",
         "invalidContent": "Dosya içeriği geçerli bir PNG, JPEG veya WEBP görseli değil.",
         "updated": "Arka plan görseli güncellendi."
+      },
+      "cover": {
+        "updated": "Kapak görseli güncellendi.",
+        "unknown": "Bu hazır kapak bulunamadı."
       }
     },
 

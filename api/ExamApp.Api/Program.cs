@@ -236,6 +236,9 @@ builder.Services.AddSingleton<ExamApp.Api.Services.Storage.StorageAreaPolicy>();
 builder.Services.AddSingleton<ExamApp.Api.Services.Storage.IStorageUrlSigner, ExamApp.Api.Services.Storage.MinioStorageUrlSigner>();
 builder.Services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.Mvc.JsonOptions>,
     ExamApp.Api.Services.Storage.StorageUrlJsonOptionsSetup>();
+builder.Services.AddSingleton<ExamApp.Api.Services.TopicCovers.ITopicCoverCatalog, ExamApp.Api.Services.TopicCovers.TopicCoverCatalog>(); // #1406
+builder.Services.AddScoped<ExamApp.Api.Services.TopicCovers.ITopicCoverMapService, ExamApp.Api.Services.TopicCovers.TopicCoverMapService>();
+builder.Services.AddScoped<ExamApp.Api.Services.TopicCovers.IWorksheetCoverService, ExamApp.Api.Services.TopicCovers.WorksheetCoverService>();
 builder.Services.AddScoped<IExamService, ExamService>();
 builder.Services.AddScoped<ExamApp.Api.Services.Worksheets.IWorksheetAssignmentService, ExamApp.Api.Services.Worksheets.WorksheetAssignmentService>();
 builder.Services.AddScoped<ExamApp.Api.Services.Worksheets.ITestSessionService, ExamApp.Api.Services.Worksheets.TestSessionService>();

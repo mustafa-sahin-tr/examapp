@@ -285,6 +285,17 @@ export class TestService {
     );
   }
 
+  /** Issue #1406: ready-made cover by manifest key, or null to clear the image (automatic cover). */
+  setWorksheetCover(
+    worksheetId: number,
+    coverKey: string | null
+  ): Observable<{ success: boolean; message: string; imageUrl?: string | null }> {
+    return this.http.put<{ success: boolean; message: string; imageUrl?: string | null }>(
+      `${this.baseUrl}/${worksheetId}/cover`,
+      { coverKey }
+    );
+  }
+
   /** Öğretmen görünürlük eksenlerini günceller (issue #10). Sahibi/admin dışında 403 döner. */
   updateVisibility(
     worksheetId: number,

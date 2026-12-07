@@ -1,0 +1,12 @@
+[
+ {"key": "topic-292", "subject": "Fen Bilimleri", "name": "Gökyüzündeki Komşularımız ve Biz", "prompt": "the Sun, the Earth and the Moon in space with their orbits, stars twinkling, a small telescope in the corner"},
+ {"key": "topic-295", "subject": "Fen Bilimleri", "name": "Işığın Dünyası", "prompt": "a beam of white light passing through a glass prism and splitting into a rainbow, a flashlight and a mirror nearby"},
+ {"key": "topic-297", "subject": "Fen Bilimleri", "name": "Yaşamımızdaki Elektrik", "prompt": "a simple electric circuit with a battery, copper wires, a switch and a glowing light bulb"},
+ {"key": "topic-1446", "subject": "Matematik", "name": "Geometrik Şekiller", "prompt": "colorful 3D geometric shapes: a cube, a sphere, a cone, a cylinder and a triangular prism arranged on a table, with a ruler and a protractor"},
+ {"key": "topic-264", "subject": "Matematik", "name": "Kesirler", "prompt": "a round pizza and a chocolate bar divided into equal pieces, some pieces taken away to show fractions"},
+ {"key": "topic-272", "subject": "Türkçe", "name": "Duygularımı Tanıyorum", "prompt": "a group of round cartoon emotion faces showing happy, sad, surprised, calm and angry feelings, floating around an open storybook"},
+ {"key": "topic-277", "subject": "Sosyal Bilgiler", "name": "Evimiz Dünya", "prompt": "a world globe with green continents and blue oceans surrounded by a compass, a folded map, mountains and a river landscape"},
+ {"key": "topic-301", "subject": "Din Kültürü ve Ahlak Bilgisi", "name": "Kur'an-ı Kerim", "prompt": "a closed ornate book with a green cover and golden Islamic geometric patterns resting on a carved wooden book stand (rahle), soft light, a mosque dome silhouette in the background, no people"},
+ {"key": "topic-1362", "subject": "Beden Eğitimi ve Spor", "name": "Hareket ve Zindelik", "prompt": "sports equipment for children: a football, a skipping rope, a basketball, running shoes and a water bottle on a green field"},
+ {"key": "topic-1371", "subject": "Bilişim Teknolojileri ve Yazılım", "name": "Bilişim Etiği ve Siber Güvenlik", "prompt": "a laptop with a big shield and a padlock symbol in front of it, a key and small cloud icons around, friendly and safe feeling"}
+]

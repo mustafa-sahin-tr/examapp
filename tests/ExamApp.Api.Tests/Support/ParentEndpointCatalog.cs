@@ -194,6 +194,8 @@ public static class ParentEndpointCatalog
             "Feature switch only (#695): one boolean, no user data.",
         ["PingController.Ping"] =
             "Reachability probe (#1404): empty response, no user data.",
+        ["TopicCoverController.GetMap"] =
+            "Static catalog (#1406): topic/subtopic id to ready-made cover key, no user data.",
         ["AuthController.GetCurrentCulture"] =
             "Own session: active UI culture.",
         ["AuthController.Logout"] =

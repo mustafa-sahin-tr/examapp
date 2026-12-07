@@ -1,0 +1,86 @@
+[
+  {
+    "key": "general-deneme-0",
+    "subject": "Genel",
+    "name": "Deneme Sınavı",
+    "topic": "",
+    "prompt": "a cozy exam desk with a stack of booklets, sharpened pencils, an eraser and a small hourglass, plain blank paper"
+  },
+  {
+    "key": "general-deneme-1",
+    "subject": "Genel",
+    "name": "Deneme Sınavı",
+    "topic": "",
+    "prompt": "a group of floating school symbols around an open notebook: a microscope, a globe, a ruler with a triangle, an open storybook"
+  },
+  {
+    "key": "general-deneme-2",
+    "subject": "Genel",
+    "name": "Deneme Sınavı",
+    "topic": "",
+    "prompt": "a stopwatch, a checklist clipboard with colored tick marks and a trophy on a school desk, no writing"
+  },
+  {
+    "key": "general-deneme-3",
+    "subject": "Genel",
+    "name": "Deneme Sınavı",
+    "topic": "",
+    "prompt": "a school backpack opened with books, a globe, a calculator shape and a beaker peeking out, no symbols"
+  },
+  {
+    "key": "general-turkce-0",
+    "subject": "Türkçe",
+    "name": "Türkçe Genel",
+    "topic": "",
+    "prompt": "an open storybook with colorful speech bubbles holding little pictures and a feather quill"
+  },
+  {
+    "key": "general-turkce-1",
+    "subject": "Türkçe",
+    "name": "Türkçe Genel",
+    "topic": "",
+    "prompt": "a child reading a big book on a beanbag with a lamp and a bookshelf of plain books"
+  },
+  {
+    "key": "general-fen-0",
+    "subject": "Fen Bilimleri",
+    "name": "Fen Genel",
+    "topic": "",
+    "prompt": "a microscope, a magnifying glass, a green leaf, a magnet and a small planet on a lab table"
+  },
+  {
+    "key": "general-fen-1",
+    "subject": "Fen Bilimleri",
+    "name": "Fen Genel",
+    "topic": "",
+    "prompt": "colorful beakers and flasks with bubbles, a light bulb and a small rocket on a lab bench"
+  },
+  {
+    "key": "general-matematik-0",
+    "subject": "Matematik",
+    "name": "Matematik Genel",
+    "topic": "",
+    "prompt": "colorful 3D geometric shapes: a cube, a sphere, a cone and a pyramid with a ruler and a protractor, no numbers"
+  },
+  {
+    "key": "general-matematik-1",
+    "subject": "Matematik",
+    "name": "Matematik Genel",
+    "topic": "",
+    "prompt": "an abacus with colorful beads, building blocks and a balance scale, no numbers"
+  },
+  {
+    "key": "general-sosyal-0",
+    "subject": "Sosyal Bilgiler",
+    "name": "Sosyal Genel",
+    "topic": "",
+    "prompt": "a globe, a compass rose without letters, an old scroll and a small Anatolian house"
+  },
+  {
+    "key": "general-sosyal-1",
+    "subject": "Sosyal Bilgiler",
+    "name": "Sosyal Genel",
+    "topic": "",
+    "prompt": "a hot air balloon over green hills, a winding road, a village with a mosque dome and a castle"
+  }
+]

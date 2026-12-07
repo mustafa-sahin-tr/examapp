@@ -195,9 +195,15 @@ export class TestCreateEnhancedComponent implements OnInit {
   private static readonly CoverPickLimit = 12;
   private coverMemo: { sig: string; list: TopicCoverEntry[] } | null = null;
 
+  /** #1406: the questions' most common topic / subtopic, used while the test itself has none. */
+  private questionCoverTopics: { topicId: number | null; subTopicId: number | null } = { topicId: null, subTopicId: null };
+
   private coverTarget(): CoverTarget {
     const v = this.testForm?.value ?? {};
-    return { id: this.id ?? undefined, topicId: v.topicId ? +v.topicId : null, subTopicId: v.subtopicId ? +v.subtopicId : null };
+    const topicId = v.topicId ? +v.topicId : null;
+    const subTopicId = v.subtopicId ? +v.subtopicId : null;
+    if (topicId || subTopicId) return { id: this.id ?? undefined, topicId, subTopicId };
+    return { id: this.id ?? undefined, ...this.questionCoverTopics };
   }
 
   private get coverSubjectName(): string {
@@ -593,6 +599,7 @@ export class TestCreateEnhancedComponent implements OnInit {
               );
               this.testForm.patchValue({ bookTestId: exam.bookTestId ?? null }, { emitEvent: false });
               this.imagePreviewUrl = exam.imageUrl || null;
+              this.questionCoverTopics = { topicId: exam.coverTopicId ?? null, subTopicId: exam.coverSubTopicId ?? null };
 
               return this.subjectService.getSubjectsByGrade(exam.gradeId!).pipe(
                 switchMap((subjects) => {

@@ -849,6 +849,9 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
 - **Eşleme:** konu id'leri ortama göre değişir, kodlar değişmez. API manifest'i (csproj'da `Data/Packages/topic-covers.json`
   olarak kopyalanır) okur, `GET /api/exam/topic-covers/map` bu ortamın `{topics, subTopics}` id → kapak anahtarı haritasını
   döner (kodla; kodu olmayan seed satırı id ile; 1 saat önbellek).
+- **Testin konusu:** kitaptan aktarılan testlerde konu testte değil sorularda durur. Konusu boş testte liste / detay
+  DTO'su `CoverSubTopicId` / `CoverTopicId` taşır: sorularında en sık geçen alt konu ve konu (eşitlikte küçük id;
+  `CoverTopicResolver`, sayfa başına iki gruplu sorgu). Yalnız otomatik kapak ve öneri sırası için; filtreleri etkilemez.
 - **Otomatik kapak (DB'ye yazılmaz):** kendi görseli olmayan test kartında alt konu → konu → dersin genel kapağı (id'ye göre
   sabit seçim) → dersi yoksa deneme kapağı → yoksa eski 3B ders kapağı (`subjectCoverUrl`). Kod `shared/utils/topic-cover.ts`,
   servis `TopicCoverService`.

@@ -294,6 +294,7 @@ public class ExamService : IExamService
             return d;
         }).ToList();
 
+        await ExamApp.Api.Services.TopicCovers.CoverTopicResolver.FillAsync(_context, worksheetDtos); // #1406
         return new Paged<WorksheetDto>
         {
             PageNumber = dto.pageNumber,
@@ -493,6 +494,7 @@ public class ExamService : IExamService
             return d;
         }).ToList();
 
+        await ExamApp.Api.Services.TopicCovers.CoverTopicResolver.FillAsync(_context, worksheetDtos); // #1406
         return new Paged<WorksheetDto>
         {
             PageNumber = dto.pageNumber,
@@ -518,7 +520,7 @@ public class ExamService : IExamService
             .Include(t => t.WorksheetQuestions)
             .ToListAsync();
 
-        return worksheets.Select(t =>
+        var latest = worksheets.Select(t =>
         {
             var d = new WorksheetDto
             {
@@ -545,6 +547,8 @@ public class ExamService : IExamService
             ApplyOwnershipAndVisibility(d, t, requesterUserId: ownerUserId, isAdmin: false, isTeacher: ownerUserId.HasValue);
             return d;
         }).ToList();
+        await ExamApp.Api.Services.TopicCovers.CoverTopicResolver.FillAsync(_context, latest); // #1406
+        return latest;
     }
 
     public async Task<List<WorksheetDto>> GetPopularWorksheetsAsync(int? gradeId, int pageNumber, int pageSize, int sinceDays, int? ownerUserId = null)
@@ -583,7 +587,7 @@ public class ExamService : IExamService
             .Include(t => t.WorksheetQuestions)
             .ToListAsync();
 
-        return worksheets
+        var popular = worksheets
             .OrderByDescending(w => popMap[w.Id].SolveCount)
             .ThenByDescending(w => popMap[w.Id].LastSolvedAt)
             .Skip((pageNumber - 1) * pageSize)
@@ -615,6 +619,8 @@ public class ExamService : IExamService
                 return d;
             })
             .ToList();
+        await ExamApp.Api.Services.TopicCovers.CoverTopicResolver.FillAsync(_context, popular); // #1406
+        return popular;
     }
 
     public async Task<WorksheetDto?> GetWorksheetByIdAsync(int id, UserProfileDto userProfile, bool isAdmin)
@@ -685,6 +691,7 @@ public class ExamService : IExamService
         // Tekil detay: OwnerName admin, sahip, veya Public* paylaşım sayesinde görülen satır için doldurulur.
         ApplyOwnershipAndVisibility(result, worksheet, userProfile.Id, isAdmin, ownerName, populateOwnerName: isSharedRow,
             requesterSchoolId: requesterSchoolId, ownerSchoolId: ownerSchoolId, inBookAudience: inBookAudience);
+        await ExamApp.Api.Services.TopicCovers.CoverTopicResolver.FillAsync(_context, [result]); // #1406: edit screen picker
         return result;
     }
 

@@ -162,6 +162,9 @@ export interface Test {
   subjectId?: number;
   topicId?: number;
   subTopicId?: number;
+  /** #1406: without a topic, the most common subtopic / topic of the questions (automatic cover only). */
+  coverSubTopicId?: number | null;
+  coverTopicId?: number | null;
   /** Backend: (sahibi && CreateUserId>0) || admin */
   canEdit?: boolean;
   createdByUserId?: number | null;

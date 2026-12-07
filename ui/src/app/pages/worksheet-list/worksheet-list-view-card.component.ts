@@ -65,10 +65,21 @@ export class WorksheetListViewCardComponent {
    * topic → subject general → mixed), else the subject's default 3D cover (variant by topic, `subjectCoverUrl`).
    */
   get coverUrl(): string {
-    const c = this.course as { id?: number; topicId?: number; subTopicId?: number };
+    const c = this.course as {
+      id?: number;
+      topicId?: number;
+      subTopicId?: number;
+      coverTopicId?: number | null;
+      coverSubTopicId?: number | null;
+    };
+    const target = {
+      id: c.id,
+      topicId: c.topicId ?? c.coverTopicId,
+      subTopicId: c.subTopicId ?? (c.topicId ? null : c.coverSubTopicId),
+    };
     return (
       this.course.imageUrl ||
-      this.topicCovers.autoCoverUrl({ id: c.id, topicId: c.topicId, subTopicId: c.subTopicId }, this.subjectName) ||
+      this.topicCovers.autoCoverUrl(target, this.subjectName) ||
       subjectCoverUrl(this.subjectName, this.coverSeed, this.isActivity)
     );
   }

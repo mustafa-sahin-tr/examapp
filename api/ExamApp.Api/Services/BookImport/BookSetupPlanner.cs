@@ -207,12 +207,25 @@ public static class BookSetupPlanner
 
         // Bölüm adıyla eşleme yalnız anahtar da bölüm adlıysa: sayfada ad olup anahtarı "Ünite + Test n" olan kitapta (Define)
         // ad yalnız başlığa eklenir.
-        var series = firstRead.Concat(secondRead).Any(r => Fold(r.Series).Length > 0) ? SeriesIds(ordered) : [];
-        ordered = series.Count > 0
-            ? ordered.Select(p => p.Series is not null && series.TryGetValue(Fold(p.Series), out var id) && p.TestNo is > 0
-                ? p with { Unit = id }
-                : p with { Unit = null, TestNo = null }).ToList()
-            : InferUnits(FillUnits(ordered));
+        var seriesInKey = firstRead.Concat(secondRead).Any(r => SeriesKey(r.Series).Length > 0);
+        // #1409: "Test n" sayfaları ile adlı bölüm testleri ("Ünite Değerlendirme Testi 1") bir arada: bölüm adı kipi bütün kitaba
+        // uygulanmaz; adlı testler ünite + bölüm adı + numarayla normal yoldan geçer (bkz. MixedSeriesIds).
+        var mixed = seriesInKey ? MixedSeriesIds(ordered, firstRead, secondRead) : null;
+        var series = seriesInKey && mixed is null ? SeriesIds(ordered) : [];
+        if (mixed is not null)
+        {
+            ordered = EncodeSeries(InferUnits(FillUnits(ordered)), mixed);
+            firstRead = EncodeSeries(firstRead, mixed);
+            secondRead = EncodeSeries(secondRead, mixed);
+        }
+        else
+        {
+            ordered = series.Count > 0
+                ? ordered.Select(p => p.Series is not null && series.TryGetValue(Fold(p.Series), out var id) && p.TestNo is > 0
+                    ? p with { Unit = id }
+                    : p with { Unit = null, TestNo = null }).ToList()
+                : InferUnits(FillUnits(ordered));
+        }
         var drafts = CollectTests(ordered, printedUnits);
         var sectioned = drafts.Count == 0;
         Dictionary<(int Unit, int TestNo), AnswerKeyRow> first, second;
@@ -275,11 +288,18 @@ public static class BookSetupPlanner
 
         var planned = tests.Select(t => (t.Unit, t.TestNo)).ToHashSet();
         var labels = series.Count == 0 ? null : SeriesLabels(ordered, firstRead.Concat(secondRead), series);
+        var mixedLabels = mixed is null ? null : SeriesLabels(pages.ToList(), firstRead.Concat(secondRead), mixed);
         var orphanKeys = first.Keys.Concat(second.Keys).Distinct()
             .Where(k => !planned.Contains(k))
             .OrderBy(k => k.Unit).ThenBy(k => k.TestNo)
             .ToList();
-        string Label((int Unit, int TestNo) k) => labels is null ? $"{k.Unit}-{k.TestNo:D2}" : $"{labels[k.Unit]} {k.TestNo:D2}";
+        string Label((int Unit, int TestNo) k) =>
+            labels is not null ? $"{labels[k.Unit]} {k.TestNo:D2}"
+            : mixedLabels is not null && k.TestNo >= SeriesStride
+                ? $"{k.Unit}-{mixedLabels.GetValueOrDefault(k.TestNo / SeriesStride, "?")} {k.TestNo % SeriesStride:D2}"
+                : $"{k.Unit}-{k.TestNo:D2}";
+        if (mixed is not null)
+            tests = RenumberSeriesTests(tests);
         var plannedExams = drafts.Where(d => d.Exam).Select(d => d.TestNo).ToHashSet();
         var orphanExams = firstExams.Keys.Concat(secondExams.Keys).Distinct().Where(n => !plannedExams.Contains(n)).Order().ToList();
         var orphans = orphanKeys.Select(Label).Concat(orphanExams.Select(ExamLabel)).Concat(unmatched.Distinct()).ToList();
@@ -674,6 +694,62 @@ public static class BookSetupPlanner
     /// #1163: test sayfalarındaki bölüm adlarına (katlanmış: büyük/küçük harf, Türkçe harf ve boşluk farkı yok) kitaptaki ilk
     /// görülme sırasıyla geçici ünite no'su verir. Hiçbir test sayfasında bölüm adı yoksa boştur (kitap bölüm adlı değil).
     /// </summary>
+    /// <summary>#1409: karışık kitapta adlı bölüm testinin geçici test no'su = bölüm no × bu + sayfadaki no (planlama sonunda açılır).</summary>
+    private const int SeriesStride = 1000;
+
+    /// <summary>Bölüm adı katlanmış; düz "Test" (bölüm adı değil, "Test 3") boş sayılır.</summary>
+    private static string SeriesKey(string? series) => Fold(series) is var key && key != "test" ? key : "";
+
+    /// <summary>
+    /// #1409: anahtar bölüm adlıyken kitapta bölüm adsız "Test n" başlıkları da çoksa (en az iki ve başlıkların en az beşte biri)
+    /// kitap karışıktır: bölüm adlarına (sayfa, sonra anahtar sırasıyla) no verilir. Karışık değilse null (bölüm adı kipi, #1163).
+    /// </summary>
+    private static Dictionary<string, int>? MixedSeriesIds(List<SurveyedPage> pages, IReadOnlyList<AnswerKeyRow> firstRead,
+        IReadOnlyList<AnswerKeyRow> secondRead)
+    {
+        var headers = pages.Where(p => p.Kind == BookPageKind.Test && p.TestNo is > 0 && p.ExamNo is null).ToList();
+        var plain = headers.Count(p => SeriesKey(p.Series).Length == 0);
+        if (plain < 2 || plain * 5 < headers.Count)
+            return null;
+
+        var ids = new Dictionary<string, int>();
+        foreach (var key in headers.Select(p => SeriesKey(p.Series)).Concat(firstRead.Concat(secondRead).Select(r => SeriesKey(r.Series))))
+        {
+            if (key.Length > 0)
+                ids.TryAdd(key, ids.Count + 1);
+        }
+
+        return ids;
+    }
+
+    /// <summary>#1409: adlı bölüm sayfasının test no'sunu bölüme göre ayırır (aynı ünitedeki "Test 1" ile karışmasın).</summary>
+    private static List<SurveyedPage> EncodeSeries(List<SurveyedPage> pages, Dictionary<string, int> ids) =>
+        pages.Select(p => p.TestNo is > 0 and < SeriesStride && p.ExamNo is null && ids.TryGetValue(SeriesKey(p.Series), out var id)
+            ? p with { TestNo = id * SeriesStride + p.TestNo.Value }
+            : p).ToList();
+
+    private static IReadOnlyList<AnswerKeyRow> EncodeSeries(IReadOnlyList<AnswerKeyRow> rows, Dictionary<string, int> ids) =>
+        rows.Select(r => r.TestNo is > 0 and < SeriesStride && r.ExamNo is null && ids.TryGetValue(SeriesKey(r.Series), out var id)
+            ? r with { TestNo = id * SeriesStride + r.TestNo }
+            : r).ToList();
+
+    /// <summary>
+    /// #1409: adlı bölüm testleri ünitede bölüm adsız testlerden sonra, sayfa sırasıyla numaralanır ("1-14 · Ünite Değerlendirme
+    /// Testi: Güneş"); başlık bölüm adını taşır.
+    /// </summary>
+    private static List<PlannedTest> RenumberSeriesTests(List<PlannedTest> tests)
+    {
+        var next = tests.Where(t => t.TestNo < SeriesStride && !t.Flags.Contains(FlagExam)).GroupBy(t => t.Unit)
+            .ToDictionary(g => g.Key, g => g.Max(t => t.TestNo));
+        return tests.OrderBy(t => t.FileFrom).Select(t =>
+        {
+            if (t.TestNo < SeriesStride || t.Flags.Contains(FlagExam))
+                return t;
+            var no = next[t.Unit] = next.GetValueOrDefault(t.Unit) + 1;
+            return t with { TestNo = no };
+        }).OrderBy(t => t.Order).ToList();
+    }
+
     private static Dictionary<string, int> SeriesIds(List<SurveyedPage> pages)
     {
         var ids = new Dictionary<string, int>();

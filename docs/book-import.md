@@ -118,6 +118,13 @@ aktarım aracındaki Python portu referanstır (#1022).
   Bölüm adıyla eşleme yalnız anahtar da bölüm adlıysa yapılır (#1165; ör. Define soru bankası: başlık "Pusula Kavrama Testi - 1",
   numara ünite içinde türden bağımsız sıralı, anahtar "1. ÜNİTE: Test 1 …"). Değilse normal ünite + test no yolu: başlıkların
   çoğunda ünite yoksa ünite, test numarasının geri düşmesinden çıkar; bölüm adı başlığa eklenir ("Pusula Kavrama Testi: Güneş").
+- **Düz testler ve adlı bölüm testleri bir arada** (#1409; ör. Final Fen Soru Bankası: kitap boyunca "TEST – 1…39", her ünitenin
+  sonunda numarası ünitede başa dönen "Ünite Değerlendirme Testi 1…4"; anahtarda ünite başlığı altında "Test-n" ve
+  "ÜNİTE DEĞERLENDİRME TESTİ - n"): anahtar bölüm adlı ama bölüm adsız test başlıkları da çoksa (en az iki ve başlıkların beşte
+  biri) bölüm adı kipi bütün kitaba uygulanmaz. Bölüm adsız testler normal "ünite + test no" yolundan geçer; adlı testler ünite +
+  bölüm adı + numarayla anahtarın aynı ünite ve adlı satırına bağlanır, ünitede düz testlerden sonra sayfa sırasıyla numaralanır
+  ("1-14 · Ünite Değerlendirme Testi: …"). Bölüm adı olarak okunan düz "Test" yok sayılır. Sahipsiz adlı satır "1-Ünite
+  Değerlendirme Testi 02" olarak listelenir.
 - **Anahtar sayfası ünitenin devamıyla başlarsa** (#1167; Define s.225 "5. ÜNİTE"nin Test 3'üyle başlıyor): okuyucu üstünde
   başlık olmayan satıra ünite 0 verir, kurulum önceki satırın ünitesinden devam ettirir (ardışık anahtar sayfalarında; yeni anahtar
   aralığında 1). Onay ekranında sondaki kutuyu silmek anahtarı kısaltır (fazla okunan soru); aradaki boş kutu okunamadı sayılır.

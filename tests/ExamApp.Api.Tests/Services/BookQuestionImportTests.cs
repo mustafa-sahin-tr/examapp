@@ -270,6 +270,29 @@ public class BookQuestionImportTests : IDisposable
     }
 
     [Fact]
+    public async Task A_misread_key_does_not_keep_the_weaker_detection_when_printed_numbers_fit_issue1413()
+    {
+        // 6 soruluk test (basılı 2 + 4), anahtar yanlış okunmuş: 18 harf. Haiku pasajı üç etkinlik bloğu sanıyor (3, 4, 5 numara tutar).
+        EnableRecheck(rounds: 1);
+        var id = await SeedAsync([new(1, 1, 2, "BABDACBBCDCBDBDCDA", [2, 6])]);
+        _detections[1] =
+        [
+            Activity(100, 100, null, "A"), Activity(100, 600, null, "C"), Activity(100, 1300, null, "A"),
+            Question(100, 1800, 4), Question(100, 2500, 4),
+        ];
+        Detect(2, 4, 4, 4, 4);
+        _rechecks[1] = [[new PredictionDto { X = 100, Y = 100, Width = 900, Height = 1600, Kind = LabelingBlocks.InfoBox },
+            Question(100, 1800, 4), Question(100, 2500, 4)]];
+
+        await RunAsync(id);
+
+        _recheckCalls.ShouldBe([(1, Sonnet)]);
+        _saved.Single(r => r.FilePage == 1).Questions.Select(q => q.ItemLabel).ShouldBe(["1", "2"]);
+        _saved.Single(r => r.FilePage == 1).Passages.ShouldNotBeEmpty();
+        Flags(await SingleTestAsync()).ShouldNotContain(f => f.StartsWith(BookImportReviewFlag.ExtraQuestions));
+    }
+
+    [Fact]
     public async Task A_page_with_a_question_missing_options_is_asked_again()
     {
         EnableRecheck();
@@ -331,7 +354,7 @@ public class BookQuestionImportTests : IDisposable
         var pages = new List<BookQuestionImportStage.PageCount> { new(4, 4), new(8, null) };
 
         BookQuestionImportStage.SuspectPages(pages, 8).ShouldBe([1]);
-        BookQuestionImportStage.Mismatch(pages, 8).ShouldBe(8);
+        BookQuestionImportStage.Mismatch(pages, 8).ShouldBe(4);
         BookQuestionImportStage.Mismatch([new(4, 4), new(8, 4)], 8).ShouldBe(0);
         BookQuestionImportStage.Mismatch([new(4, 4), new(8, 4, BadOptions: 1)], 8).ShouldBe(1);
         BookQuestionImportStage.SuspectPages([new(4, 4, BadOptions: 1), new(8, 4)], 8).ShouldBe([0]);

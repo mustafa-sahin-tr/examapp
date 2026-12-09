@@ -706,12 +706,13 @@ internal sealed class BookQuestionImportStage(
                 var before = Mismatch(Counts(detected, keyLength), keyLength);
                 detected[index] = again;
                 var after = Mismatch(Counts(detected, keyLength), keyLength);
-                if (after >= before)
+                // Eşitlikte güçlü modelin sonucu kalır (yalnız kötüleşirse önceki).
+                if (after > before)
                     detected[index] = old;
                 logger.LogInformation(
                     "Book import job {JobId}: page {Page} recheck round {Round} with {Model}: {Old} → {New} questions, mismatch {Before} → {After}{Kept}",
                     job.Id, old.FilePage, round + 1, recheckModel, old.Questions?.Count, again.Questions?.Count, before, after,
-                    after >= before ? " (kept the previous result)" : "");
+                    after > before ? " (kept the previous result)" : "");
             }
         }
     }
@@ -751,8 +752,9 @@ internal sealed class BookQuestionImportStage(
     }
 
     /// <summary>
-    /// Testin uyuşmazlığı: sayfa başına beklenenden fark + anahtar uzunluğundan fark + şıkları hatalı soru; başarısız sayfa beklenen
-    /// kadar.
+    /// Testin uyuşmazlığı: sayfa başına beklenenden fark + şıkları hatalı soru (başarısız sayfa beklenen kadar); anahtar uzunluğundan
+    /// fark yalnız hiçbir sayfanın basılı numarası okunmadıysa — basılı numara varken yanlış okunmuş bir anahtar (#1413: 6 soruluk
+    /// teste 18 harf) doğru tespiti cezalandırmasın.
     /// </summary>
     internal static int Mismatch(IReadOnlyList<PageCount> pages, int? keyLength)
     {
@@ -767,7 +769,7 @@ internal sealed class BookQuestionImportStage(
                 : expected ?? 1;
         }
 
-        if (keyLength is { } n)
+        if (keyLength is { } n && pages.All(p => p.PrintedMax is null))
             total += Math.Abs(pages.Sum(p => p.Found ?? 0) - n);
         return total;
     }

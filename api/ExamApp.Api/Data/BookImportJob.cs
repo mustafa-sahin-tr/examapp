@@ -291,6 +291,12 @@ public class BookImportJobTest : BaseEntity
     /// <summary>Issue #1270: işaretlemede ilk elle düzeltmenin zamanı (inceleme ekranında "elle düzeltildi" işareti).</summary>
     public DateTime? FixedAt { get; set; }
 
+    /// <summary>
+    /// Issue #1413: kullanıcının istediği yapay zekâ ek turu (0 = yalnız ilk tespit). Test yeniden aktarılırken hatalı görünen sayfalar
+    /// <c>BookImport:RecheckModels</c> sırasının ilk bu kadar modeline sorulur (1 = Sonnet, 2 = Opus).
+    /// </summary>
+    public int RecheckRound { get; set; }
+
     [MaxLength(BookImportJob.MaxMessageLength)]
     public string? Error { get; set; }
 }

@@ -156,8 +156,12 @@ public class BookQuestionImportTests : IDisposable
     private readonly List<(int Page, string Model)> _recheckCalls = new();
     private List<int> _recheckedPages => _recheckCalls.Select(c => c.Page).ToList();
 
-    private void EnableRecheck()
+    /// <summary>#1413: tohumlanan testlerin istenmiş ek turu.</summary>
+    private int _recheckRound;
+
+    private void EnableRecheck(int rounds = 2)
     {
+        _recheckRound = rounds;
         _labeling.GetAiModels().Returns([
             new LabelingAiModelDto(Model, "Haiku", 1, 5, true), new LabelingAiModelDto(Sonnet, "Sonnet", 2, 10, false),
             new LabelingAiModelDto(Opus, "Opus", 4, 20, false),
@@ -235,6 +239,34 @@ public class BookQuestionImportTests : IDisposable
         _recheckCalls.ShouldBe([(2, Sonnet), (2, Opus)]);
         _saved.Single(r => r.FilePage == 2).Questions.Select(q => q.ItemLabel).ShouldBe(["5", "6", "7", "8"]);
         Flags(await SingleTestAsync()).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task The_first_import_never_asks_again_issue1413()
+    {
+        EnableRecheck(rounds: 0);
+        var id = await SeedAsync([new(1, 1, 2, "ABCDABCD", [4, 8])]);
+        Detect(1, 4, 4, 4, 4);
+        Detect(2, 4, 4, 4);
+
+        await RunAsync(id);
+
+        _recheckCalls.ShouldBeEmpty();
+        Flags(await SingleTestAsync()).ShouldContain(f => f.StartsWith(BookImportReviewFlag.MissingNumbers + " p2"));
+    }
+
+    [Fact]
+    public async Task Round_one_asks_only_sonnet_issue1413()
+    {
+        EnableRecheck(rounds: 1);
+        var id = await SeedAsync([new(1, 1, 2, "ABCDABCD", [4, 8])]);
+        Detect(1, 4, 4, 4, 4);
+        Detect(2, 4, 4, 4);
+        _rechecks[2] = [[Question(100, 100, 4), Question(100, 800, 4)]];
+
+        await RunAsync(id);
+
+        _recheckCalls.ShouldBe([(2, Sonnet)]);
     }
 
     [Fact]
@@ -1223,6 +1255,64 @@ public class BookQuestionImportTests : IDisposable
         reimported.WorksheetId.ShouldNotBe(tests[1].WorksheetId);
         (await check.BookImportJobTests.SingleAsync(t => t.Id == tests[0].Id)).Status.ShouldBe(BookImportTestStatus.Approved);
         (await check.BookImportJobs.SingleAsync()).Status.ShouldBe(BookImportJobStatus.ReadyForReview);
+    }
+
+    [Fact]
+    public async Task Another_ai_round_is_asked_per_test_or_for_the_whole_book_issue1413()
+    {
+        EnableRecheck(rounds: 0);
+        var id = await SeedAsync([new(1, 1, 2, "ABCDABCD", [4, 8]), new(2, 3, 3, "ABCD", [4]), new(3, 4, 4, "ABCD", [4])]);
+        Detect(1, 4, 4, 4, 4);
+        Detect(2, 4, 4, 4); // test 1'de eksik soru
+        Detect(3, 4, 4, 4, 4);
+        Detect(4, 4, 4, 4); // test 3'te eksik soru, elle düzeltilecek
+        await RunAsync(id);
+        _recheckCalls.ShouldBeEmpty();
+        var tests = await TestsAsync();
+        var full = Enumerable.Range(0, 4).Select(i => Question(100, 100 + i * 700, 4)).ToList();
+        _rechecks[2] = [full];
+        _rechecks[4] = [full];
+        await using (var ctx = _db.NewContext())
+        {
+            await ctx.BookImportJobTests.Where(t => t.Id == tests[2].Id)
+                .ExecuteUpdateAsync(u => u.SetProperty(t => t.FixedAt, DateTime.UtcNow));
+            var service = Service(ctx);
+            (await service.RecheckAsync(Owner, id, null, 3, default)).ShouldBe(RetryBookImportResult.InvalidState); // Opus'tan sonra yok
+            // Kitap geneli: yalnız işaretli ve elle düzeltilmemiş test 1.
+            (await service.RecheckAsync(Owner, id, null, 1, default)).ShouldBe(RetryBookImportResult.Queued);
+        }
+        _drafts.Clear();
+        await RunAsync(id);
+
+        _recheckCalls.ShouldBe([(2, Sonnet)]);
+        var after = await TestsAsync();
+        (after[0].RecheckRound, after[1].RecheckRound, after[2].RecheckRound).ShouldBe((1, 0, 0));
+        Flags(after[0]).ShouldBeEmpty();
+        (await SavedLabelsAsync(after[0])).ShouldBe(["1", "2", "3", "4", "5", "6", "7", "8"]);
+
+        await using (var ctx = _db.NewContext())
+        {
+            var service = Service(ctx);
+            (await service.RecheckAsync(Owner, id, null, 1, default)).ShouldBe(RetryBookImportResult.InvalidState); // uygun test kalmadı
+            (await service.RecheckAsync(Owner, id, tests[1].Id, null, default)).ShouldBe(RetryBookImportResult.InvalidState); // işaretsiz
+            (await service.RecheckAsync(Owner, id, tests[0].Id, null, default)).ShouldBe(RetryBookImportResult.InvalidState); // düzeldi
+            // Elle düzeltilmiş test tek başına istenebilir (ekran düzeltmelerin silineceğini sorar).
+            (await service.RecheckAsync(Owner, id, tests[2].Id, null, default)).ShouldBe(RetryBookImportResult.Queued);
+        }
+        _drafts.Clear();
+        await RunAsync(id);
+
+        _recheckCalls.ShouldBe([(2, Sonnet), (4, Sonnet)]);
+        var last = (await TestsAsync())[2];
+        (last.RecheckRound, last.FixedAt).ShouldBe((1, null));
+        Flags(last).ShouldBeEmpty();
+    }
+
+    private async Task<List<string?>> SavedLabelsAsync(BookImportJobTest test)
+    {
+        await using var check = _db.NewContext();
+        return await check.TestQuestions.IgnoreQueryFilters().Where(wq => wq.TestId == test.WorksheetId && !wq.IsDeleted)
+            .OrderBy(wq => wq.Order).Select(wq => wq.Question.Text).ToListAsync();
     }
 
     [Fact]
@@ -2263,6 +2353,7 @@ public class BookQuestionImportTests : IDisposable
             {
                 JobId = job.Id, Order = t.Order, Unit = 1, TestNo = t.Order, Title = $"Test {t.Order}",
                 FileFrom = t.FileFrom, FileTo = t.FileTo, AnswerKey = t.Key, KeyAnswers = t.Key?.Length ?? 0,
+                RecheckRound = _recheckRound,
             });
             for (var page = t.FileFrom; page <= t.FileTo; page++)
             {

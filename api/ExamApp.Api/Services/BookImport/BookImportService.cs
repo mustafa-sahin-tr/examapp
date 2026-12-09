@@ -153,6 +153,7 @@ public interface IBookImportService
     /// önbellekten gelir). Ör. numaralama düzeltmesinden sonra kayık cevaplı testi yeniden üretmek için.
     /// </summary>
     Task<RetryBookImportResult> ReimportTestAsync(BookImportOwner owner, Guid id, int testId, CancellationToken ct);
+    Task<RetryBookImportResult> RecheckAsync(BookImportOwner owner, Guid id, int? testId, int? round, CancellationToken ct);
 }
 
 /// <summary>
@@ -177,6 +178,9 @@ public sealed partial class BookImportService : IBookImportService
     private readonly long _maxUploadBytes;
     private readonly decimal? _maxJobCostUsd;
     private readonly TimeSpan _stallAfter;
+    /// <summary>#1413: incelemede istenebilecek ek turların modelleri (<c>BookImport:RecheckModels</c>).</summary>
+    private readonly IReadOnlyList<string> _recheckModels;
+    private int _maxRecheckRound => _recheckModels.Count;
 
     public BookImportService(AppDbContext db, IMinIoService minio, IBackgroundJobClient jobs, IEntitlementService entitlements,
         IBookRegistryService books, IConfiguration configuration)
@@ -193,6 +197,7 @@ public sealed partial class BookImportService : IBookImportService
         _uploadBucket = configuration["MinioConfig:BucketName"] ?? string.Empty;
         _maxPages = Math.Max(1, configuration.GetValue<int?>("BookImport:MaxPages") ?? BookImportJobRunner.DefaultMaxPages);
         _stallAfter = TimeSpan.FromMinutes(Math.Max(1, configuration.GetValue<int?>("BookImport:StallMinutes") ?? DefaultStallMinutes));
+        _recheckModels = BookImportJobRunner.RecheckModels(configuration);
     }
 
     public async Task<StartBookImportResult> StartAsync(BookImportOwner owner, StartBookImportRequest request, CancellationToken ct)
@@ -325,6 +330,7 @@ public sealed partial class BookImportService : IBookImportService
         var detail = new BookImportJobDetailDto();
         Fill(detail, job);
         detail.Stalled = IsStalled(job);
+        detail.RecheckModels = _recheckModels;
         if (CanChangeSharing(job))
         {
             detail.CanChangeSharing = true;
@@ -374,6 +380,7 @@ public sealed partial class BookImportService : IBookImportService
             FileTo = t.FileTo,
             Answerless = t.WorksheetId is { } w ? answerless.GetValueOrDefault(w) : 0,
             FixedAt = t.FixedAt,
+            RecheckRound = t.RecheckRound,
             KeyPages = t.AnswerKey is null ? [] : t.KeyFilePage is { } keyPage ? [keyPage] : bookKeyPages,
             CostUsd = owner.IsAdmin ? testCosts.GetValueOrDefault(t.Id) : null,
             Error = t.Error,

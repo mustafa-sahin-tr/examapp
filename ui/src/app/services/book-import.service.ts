@@ -302,6 +302,16 @@ export class BookImportService {
     return this.http.post<void>(`${this.baseUrl}/${id}/tests/${testId}/accept-count`, {});
   }
 
+  /** #1413: testte yapay zekâ ile bir tur daha. */
+  recheckTest(id: string, testId: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/tests/${testId}/recheck`, {});
+  }
+
+  /** #1413: `round`. turu kitabın uygun testlerine uygula. */
+  recheckBook(id: string, round: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/recheck`, {}, { params: { round } });
+  }
+
   /** Onaylanmamış testi baştan aktar: taslakları silinir, sayfa tespitleri önbellekten gelir. */
   reimportTest(id: string, testId: number): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${id}/tests/${testId}/reimport`, {});

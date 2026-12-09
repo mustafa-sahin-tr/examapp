@@ -778,6 +778,9 @@ namespace ExamApp.Api.Migrations
                     b.Property<int>("QuestionsSaved")
                         .HasColumnType("integer");
 
+                    b.Property<int>("RecheckRound")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ReviewFlagsJson")
                         .HasColumnType("text");
 

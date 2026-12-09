@@ -231,7 +231,7 @@ internal sealed class BookQuestionImportStage(
 
         // Sayısı tutmayan sayfalar güçlü modele bir kez daha sorulur (işaretleme ekranındaki "Tekrar AI'a sor"un otomatiği).
         if (bookId is not null && !job.HasLooseQuestions && !BookImportService.IsActivitySection(test))
-            await RecheckAsync(job, detected, key?.Length, importActivities, ct);
+            await RecheckAsync(job, detected, key?.Length, importActivities, test.RecheckRound, ct);
 
         var found = detected.Sum(d => d.Questions?.Count ?? 0);
         // #1052: hızlı eklemede anahtar yalnız bulunan sayı tutarsa uygulanır (sırayla eşlenir); tutmazsa sorular cevapsız kalır
@@ -663,17 +663,19 @@ internal sealed class BookQuestionImportStage(
     }
 
     /// <summary>
-    /// Hatalı görünen sayfaları (<see cref="SuspectPages"/>: soru sayısı tutmuyor, tespit başarısız ya da şık sayısı 4 olmayan soru
-    /// var) <c>BookImport:RecheckModels</c> sırasıyla yeniden tespit eder; işaretleme ekranındaki "Tekrar AI'a sor"un otomatiği. Her
-    /// model bir tur (varsayılan Sonnet, sonra Opus); hâlâ hatalı görünen sayfalar sonraki tura kalır. Aynı model sırada tekrar
+    /// #1411 / #1413: hatalı görünen sayfaları (<see cref="SuspectPages"/>: soru sayısı tutmuyor, tespit başarısız ya da şık sayısı 4
+    /// olmayan soru var) <c>BookImport:RecheckModels</c> sırasının ilk <paramref name="rounds"/> modeliyle yeniden tespit eder
+    /// (kullanıcının incelemede istediği "bir tur daha"; önceki turların sonuçları önbellekten ücretsiz). Her model bir tur (varsayılan
+    /// Sonnet, sonra Opus); hâlâ hatalı görünen sayfalar sonraki tura kalır. Aynı model sırada tekrar
     /// ederse önbelleksiz sorulur. Yeni sonuç testin uyuşmazlığını (<see cref="Mismatch"/>) azaltırsa alınır, yoksa eskisi kalır.
     /// Tespit modeliyle aynı ya da izinli modellerde olmayan model atlanır; yeniden sorma hatası sayfanın sonucunu bozmaz.
     /// </summary>
     private async Task RecheckAsync(BookImportJob job, List<DetectedPage> detected, int? keyLength, bool importActivities,
-        CancellationToken ct)
+        int rounds, CancellationToken ct)
     {
         var allowed = labeling.GetAiModels().Select(m => m.Id).ToHashSet();
-        var models = (recheckModels ?? []).Where(m => m != detectModel && allowed.Contains(m)).ToList();
+        // #1413: yalnız kullanıcının istediği tur kadar (ilk aktarımda 0: yeniden sorma yok).
+        var models = (recheckModels ?? []).Take(rounds).Where(m => m != detectModel && allowed.Contains(m)).ToList();
         for (var round = 0; round < models.Count; round++)
         {
             var recheckModel = models[round];

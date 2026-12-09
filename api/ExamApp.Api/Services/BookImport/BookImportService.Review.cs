@@ -413,10 +413,14 @@ public sealed partial class BookImportService
         return RetryBookImportResult.Queued;
     }
 
-    /// <summary>#1413: yeniden sormanın düzeltebileceği işaret (soru sayısı, şık sayısı, okunamayan sayfa) olan test.</summary>
+    /// <summary>
+    /// #1413: yeniden sormanın düzeltebileceği işaret (soru sayısı anahtarla ya da basılı numarayla tutmuyor, şık sayısı, kaydedilemeyen
+    /// soru, okunamayan sayfa) olan test.
+    /// </summary>
     internal static bool CanRecheck(BookImportJobTest test) =>
         BookImportReviewFlag.Parse(test.ReviewFlagsJson).Any(f => f.Code is BookImportReviewFlag.MissingNumbers
-            or BookImportReviewFlag.ExtraQuestions or BookImportReviewFlag.OptionCount or BookImportReviewFlag.DetectionFailed);
+            or BookImportReviewFlag.ExtraQuestions or BookImportReviewFlag.CountMismatch or BookImportReviewFlag.OptionCount
+            or BookImportReviewFlag.NotSaved or BookImportReviewFlag.DetectionFailed);
 
     /// <summary>Testlerin taslakları silinir ve testler yeniden aktarılmak üzere kuyruğa girer (#1023 yeniden aktar, #1413 ek tur).</summary>
     private async Task RequeueForReimportAsync(BookImportOwner owner, BookImportJob job, List<BookImportJobTest> tests, CancellationToken ct)

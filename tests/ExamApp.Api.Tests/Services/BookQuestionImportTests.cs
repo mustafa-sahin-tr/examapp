@@ -1308,6 +1308,19 @@ public class BookQuestionImportTests : IDisposable
         Flags(last).ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("countMismatch", true)]
+    [InlineData("notSaved", true)]
+    [InlineData("optionCount", true)]
+    [InlineData("noAnswer", false)]
+    [InlineData("activityInvalid", false)]
+    public void Only_flags_a_new_detection_can_fix_offer_another_round_issue1413(string code, bool offered)
+    {
+        var test = new BookImportJobTest { ReviewFlagsJson = $"[{{\"code\":\"{code}\",\"pages\":[1]}}]" };
+
+        BookImportService.CanRecheck(test).ShouldBe(offered);
+    }
+
     private async Task<List<string?>> SavedLabelsAsync(BookImportJobTest test)
     {
         await using var check = _db.NewContext();

@@ -303,7 +303,7 @@ Temizlikte silinen işaretler (`BookImportPage.MarksJson`: harf + kutu) cevap an
   1. Tespit: `ILabelingService.DetectForImportAsync` — işaretleme ekranının "Claude ile tespit"iyle aynı model listesi, etkin prompt,
      kayıt ve önbellek (`LabelingResults`); kullanıcı kotası yok, aktarım bütçesi ve maliyet aşağıda (#1024). Model `BookImport:DetectModel` (varsayılan `claude-haiku-5-5`, izinli listede olmalı).
      **Yapay zekâ ile bir tur daha (#1411, #1413):** ilk aktarım yalnız tespit modeliyle (Haiku) yapılır, yeniden sorma yok. İncelemede
-     yeniden sormanın düzeltebileceği işareti (eksik / fazla soru, şık sayısı, okunamayan sayfa) olan testte "Sonnet ile bir tur
+     yeniden sormanın düzeltebileceği işareti (eksik / fazla soru, anahtarla tutmayan soru sayısı, şık sayısı, kaydedilemeyen soru, okunamayan sayfa) olan testte "Sonnet ile bir tur
      daha", sonra "Opus ile bir tur daha" düğmesi çıkar (`BookImport:RecheckModels` sırası, varsayılan
      `claude-sonnet-5-5,claude-opus-5-5`, `off` kapatır; `BookImportJobTest.RecheckRound` yapılan tur). Tur testi yeniden aktarır
      (taslaklar silinir; Haiku ve önceki turların tespitleri önbellekten, ücretsiz): hatalı görünen sayfa (bulunan sayı basılı

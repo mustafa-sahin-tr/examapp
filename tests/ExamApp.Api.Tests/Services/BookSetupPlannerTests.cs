@@ -316,6 +316,72 @@ public class BookSetupPlannerTests
     }
 
     [Fact]
+    public void Plain_tests_and_named_unit_review_tests_in_one_book_are_planned_separately_issue1409()
+    {
+        // Final Fen Soru Bankası: "TEST – n" kitap boyunca numaralı, her ünitenin sonunda "Ünite Değerlendirme Testi 1, 2 …" (no
+        // ünitede başa döner); anahtar ünite başlığı altında "Test-n" ve yeşil "ÜNİTE DEĞERLENDİRME TESTİ - n" satırları.
+        const string review = "Ünite Değerlendirme Testi";
+        SurveyedPage Plain(int file, int unit, int testNo, int max) => Test(file, unit, testNo, "Güneş", maxQuestion: max, printed: file);
+        SurveyedPage Review(int file, int unit, int testNo, int max) =>
+            new(file, BookPageKind.Test, file, unit, testNo, "Güneş, Dünya ve Ay", null, max, "ÜNİTE DEĞERLENDİRME TESTİ");
+        var pages = new[]
+        {
+            Page(1, BookPageKind.Toc, 1),
+            Plain(2, 1, 1, 4), Plain(3, 1, 1, 8), Plain(4, 1, 2, 8), Plain(5, 1, 3, 8), Plain(6, 1, 4, 8),
+            Review(7, 1, 1, 6), Review(8, 1, 1, 12), Review(9, 1, 2, 10),
+            Plain(10, 2, 5, 8), Plain(11, 2, 6, 8), Review(12, 2, 1, 9),
+            Page(13, BookPageKind.AnswerKey, 13),
+        };
+        AnswerKeyRow Key(int unit, int testNo, string answers, string? series = null) =>
+            Row(unit, testNo, answers) with { KeyPage = 13, Series = series };
+        var first = new[]
+        {
+            Key(1, 1, "ABCDABCD"), Key(1, 2, "BCDABCDA"), Key(1, 3, "CDABCDAB"), Key(1, 4, "DABCDABC"),
+            Key(1, 1, "AABBCCDDAABB", review), Key(1, 2, "ABCDABCDAB", "Ünite Değerlendirme Testi"),
+            Key(2, 5, "ABCDABCD"), Key(2, 6, "DCBADCBA"), Key(2, 1, "ABCDABCDA", review),
+        };
+        // İkinci okuma bölüm adını "Test" yazan satırı bölüm adsız sayar.
+        var second = first.Select(r => r.Series is null && r.TestNo == 5 ? r with { Series = "TEST" } : r).ToArray();
+
+        var plan = BookSetupPlanner.Plan(pages, [], first, second);
+
+        plan.Tests.Select(t => (t.Unit, t.TestNo, t.Title, t.FileFrom, t.FileTo, t.AnswerKey)).ShouldBe(
+        [
+            (1, 1, "Güneş", 2, 3, "ABCDABCD"),
+            (1, 2, "Güneş", 4, 4, "BCDABCDA"),
+            (1, 3, "Güneş", 5, 5, "CDABCDAB"),
+            (1, 4, "Güneş", 6, 6, "DABCDABC"),
+            (1, 5, "ÜNİTE DEĞERLENDİRME TESTİ: Güneş, Dünya ve Ay", 7, 8, "AABBCCDDAABB"),
+            (1, 6, "ÜNİTE DEĞERLENDİRME TESTİ: Güneş, Dünya ve Ay", 9, 9, "ABCDABCDAB"),
+            (2, 5, "Güneş", 10, 10, "ABCDABCD"),
+            (2, 6, "Güneş", 11, 11, "DCBADCBA"),
+            (2, 7, "ÜNİTE DEĞERLENDİRME TESTİ: Güneş, Dünya ve Ay", 12, 12, "ABCDABCDA"),
+        ]);
+        plan.Tests.ShouldAllBe(t => !t.Flags.Contains(BookSetupPlanner.FlagNoKey) && !t.Flags.Contains(BookSetupPlanner.FlagKeyConflicts));
+        plan.OrphanKeys.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_review_key_row_without_its_test_is_reported_with_unit_and_section_name_issue1409()
+    {
+        var pages = new[]
+        {
+            Test(2, 1, 1, maxQuestion: 2), Test(3, 1, 2, maxQuestion: 2), Test(4, 1, 3, maxQuestion: 2),
+            Page(5, BookPageKind.AnswerKey, 5),
+        };
+        var read = new[]
+        {
+            Row(1, 1, "AB"), Row(1, 2, "CD"), Row(1, 3, "DA"),
+            Row(1, 2, "ABC") with { Series = "Ünite Değerlendirme Testi" },
+        };
+
+        var plan = BookSetupPlanner.Plan(pages, [], read, read);
+
+        plan.Tests.Select(t => (t.Unit, t.TestNo, t.AnswerKey)).ShouldBe([(1, 1, "AB"), (1, 2, "CD"), (1, 3, "DA")]);
+        plan.OrphanKeys.ShouldBe(["1-Ünite Değerlendirme Testi 02"]);
+    }
+
+    [Fact]
     public void Tests_numbered_through_the_book_take_unit_keys_by_unique_test_number()
     {
         // Sayfalar: Test 1–3 kitap boyunca (ünite yazmıyor → hepsi ünite 1); anahtar ünite ünite: "2. Ünite → Test 3".

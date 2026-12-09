@@ -290,6 +290,11 @@ Temizlikte silinen işaretler (`BookImportPage.MarksJson`: harf + kutu) cevap an
 - **Kurulumu yeniden çalıştır:** onay ekranında `POST /api/book-imports/{id}/setup/rerun` (iki tıklı düğme) işi `Setup`
   aşamasına geri kuyruğa alır: sayfalar ve temizlik kalır, tarama ve anahtar okuma baştan, test satırları yeniden yazılır
   (onay ekranındaki düzenlemeler gider, hak düşmez). Temizlik ya da "QR'dan al" sürerken ve demo kopyasında 409.
+- **Daha güçlü modelle kurulum (#1417):** varsayılan kurulum modeli Haiku kalır. Haiku kitabın yapısını kaçırırsa (ör. ünite
+  değerlendirme testi ünitenin ilk testine karışır) sahip onay ekranında "Sonnet ile yeniden çalıştır" der (sonra "Opus ile");
+  `setup/rerun?model=` yalnız yapay zekâ turu modellerini (`BookImport:RecheckModels`) kabul eder. Model `BookImportJob.SetupModel`'e
+  yazılır; o işin tarama, anahtar okuma ve eşleme çağrıları bu modelle yapılır, modelsiz yeniden çalıştırma da onu korur.
+  Maliyet kitap başına ~0,08 $ (Haiku) yerine birkaç dolar; soru tespiti etkilenmez.
 
 ## Soru aktarımı (#1022)
 

@@ -25,6 +25,9 @@ public sealed class BookSetupCost
 {
     internal BookImportBudget? Budget { get; init; }
 
+    /// <summary>#1417: işin kurulum modeli (<see cref="Data.BookImportJob.SetupModel"/>); boşken yapılandırılan modeller.</summary>
+    public string? Model { get; init; }
+
     public decimal Usd { get; private set; }
     public long InputTokens { get; private set; }
     public long OutputTokens { get; private set; }
@@ -232,7 +235,7 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
         }
 
         content.Add(new TextContent(SurveyInstruction));
-        var model = Model(_surveyModelId);
+        var model = Model(cost.Model ?? _surveyModelId);
         try
         {
             return await AskAsync<SurveyBatch>(model, SurveyOutputTokensPerPage * pages.Count + 1000, SurveySystemPrompt, content,
@@ -263,7 +266,7 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
     public async Task<IReadOnlyList<AnswerKeyRow>> ReadAnswerKeyAsync(BookPageImage page, bool tiled, bool strong, BookSetupCost cost,
         CancellationToken ct)
     {
-        var model = Model(strong ? _tieBreakModelId : _keyModelId);
+        var model = Model(cost.Model ?? (strong ? _tieBreakModelId : _keyModelId));
         var regions = tiled ? new[] { (Top: 0d, Share: TileShare), (Top: 1 - TileShare, Share: TileShare) } : [(0d, 1d)];
         var rows = new List<AnswerKeyRow>();
         foreach (var (top, share) in regions)
@@ -302,7 +305,7 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
             "Topics (id: name):\n" + string.Join("\n", topics.Select(t => $"{t.Id}: {t.Name}")) +
             "\n\nUnits (number: title):\n" + string.Join("\n", units.Where(u => u.Title is not null).Select(u => $"{u.Unit}: {u.Title}")) +
             "\n\nFor every unit give the id of the topic it mostly covers, or null when no topic fits.";
-        var model = Model(_surveyModelId);
+        var model = Model(cost.Model ?? _surveyModelId);
         UnitTopics mapping;
         try
         {
@@ -339,7 +342,7 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
             "\n\nAnswer key rows that matched no test (label: answers, key page):\n" +
             string.Join("\n", rows.Select(r => $"{r.Label}: {r.Answers} answers, page {r.KeyPage?.ToString() ?? "?"}")) +
             "\n\nFor every test give the label of its key row, or null.";
-        var model = Model(_surveyModelId);
+        var model = Model(cost.Model ?? _surveyModelId);
         KeyMatches matches;
         try
         {
@@ -392,7 +395,7 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
             "The book's tests in order (the test pages may number them through the whole book while the key groups them by unit " +
             "or section):\n" + string.Join("\n", neighbours.Select(Describe)) +
             $"\n\nFind the key row of test {Describe(test)} and give its answers in question order."));
-        var model = Model(strong ? _tieBreakModelId : _keyModelId);
+        var model = Model(cost.Model ?? (strong ? _tieBreakModelId : _keyModelId));
         FoundKey found;
         try
         {

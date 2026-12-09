@@ -91,6 +91,8 @@ public sealed partial class BookImportService
             AiCostUsd = job.AiCostUsd,
             SchemaRevision = summary.SchemaRevision,
             IsDemo = job.DemoSourceJobId is not null,
+            SetupModel = job.SetupModel,
+            SetupModels = _recheckModels,
             ExistingBook = job.BookId is null && job.DemoSourceJobId is null ? await FindBookByNameAsync(job.BookName, ct) : null,
             CanShareWithSchool = await _db.ResolveTeacherSchoolIdAsync(owner.UserId, ct) is not null,
             CanShareWithAudience = owner.IsAdmin,

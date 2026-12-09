@@ -101,7 +101,7 @@ internal sealed class BookSetupStage(
 
         budget.Stage = BookImportStage.Setup;
         budget.TestId = null;
-        var cost = new BookSetupCost { Budget = budget };
+        var cost = new BookSetupCost { Budget = budget, Model = job.SetupModel };
         try
         {
             var batches = pages.Chunk(surveyBatchSize).ToList();

@@ -41,6 +41,12 @@ public class BookImportJobRunner
     public const string DefaultDetectModel = "claude-haiku-5-5";
 
     /// <summary>
+    /// Hatalı görünen sayfayı yeniden soran modeller, tur başına biri (önce Sonnet, sonra Opus); <c>BookImport:RecheckModels</c>
+    /// (virgülle; "off" kapatır). İşaretleme ekranındaki "Tekrar AI'a sor"un otomatiği.
+    /// </summary>
+    public static readonly IReadOnlyList<string> DefaultRecheckModels = ["claude-sonnet-5-5", "claude-opus-5-5"];
+
+    /// <summary>
     /// #1346: bir Hangfire çalıştırmasının dilimi; <c>BookImport:RunSliceMinutes</c>. Dilim dolunca iş sıradaki adıma (kurulum ya da
     /// sıradaki test) geçmeden durur ve kilidi bıraktıktan sonra kendini yeniden kuyruğa verir; tek çalıştırma Hangfire'ın
     /// <c>InvisibilityTimeout</c>'unu aşmasın (aşınca iş başka bir işçiye yeniden verilir, #1344). 0: her adımdan sonra durur.
@@ -60,6 +66,7 @@ public class BookImportJobRunner
     private readonly int _maxPages;
     private readonly int _surveyBatchSize;
     private readonly string _detectModel;
+    private readonly IReadOnlyList<string> _recheckModels;
     private readonly decimal? _maxJobCostUsd;
     private readonly IFixedWindowCounterStore _budgetStore;
     private readonly LabelingAiOptions _aiOptions;
@@ -91,6 +98,12 @@ public class BookImportJobRunner
         _maxPages = Math.Max(1, configuration?.GetValue<int?>("BookImport:MaxPages") ?? DefaultMaxPages);
         _surveyBatchSize = Math.Clamp(configuration?.GetValue<int?>("BookImport:SurveyBatchSize") ?? DefaultSurveyBatchSize, 1, 20);
         _detectModel = configuration?["BookImport:DetectModel"] is { Length: > 0 } model ? model : DefaultDetectModel;
+        _recheckModels = configuration?["BookImport:RecheckModels"]?.Trim() switch
+        {
+            null or "" => DefaultRecheckModels,
+            "off" => [],
+            var list => list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+        };
         _maxJobCostUsd = MaxJobCost(configuration);
         _demoStep = TimeSpan.FromMilliseconds(Math.Max(0, configuration?.GetValue<int?>("BookImport:DemoStepMilliseconds") ?? BookImportDemoReplay.DefaultStepMilliseconds));
         _budgetStore = budgetStore ?? new InMemoryFixedWindowCounterStore();
@@ -224,7 +237,7 @@ public class BookImportJobRunner
                 await EnterStageAsync(job, BookImportStage.Questions);
             // #1346: dilim dolunca test arasında durur; kalan testler sonraki çalıştırmada.
             var finished = await new BookQuestionImportStage(_db, _minio, _labeling, _scopes, budget, _detectModel, _logger,
-                _activityStructure, _activityModel).RunAsync(job, sliceEnds);
+                _activityStructure, _activityModel, _recheckModels).RunAsync(job, sliceEnds);
             await BookQuestionImportStage.StopIfCancelledAsync(_db, job.Id, default);
             if (!finished)
                 return true;

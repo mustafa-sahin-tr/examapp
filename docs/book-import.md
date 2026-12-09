@@ -295,6 +295,12 @@ Temizlikte silinen işaretler (`BookImportPage.MarksJson`: harf + kutu) cevap an
   atlanır, yarım test baştan alınır, kaydedilmişler kırpma tekrarı sayılır). Sayfa başına:
   1. Tespit: `ILabelingService.DetectForImportAsync` — işaretleme ekranının "Claude ile tespit"iyle aynı model listesi, etkin prompt,
      kayıt ve önbellek (`LabelingResults`); kullanıcı kotası yok, aktarım bütçesi ve maliyet aşağıda (#1024). Model `BookImport:DetectModel` (varsayılan `claude-haiku-5-5`, izinli listede olmalı).
+     **Hatalı görünen sayfayı yeniden sorma (#1411):** testin bütün sayfaları tespit edildikten sonra bulunan soru sayısı basılı
+     numaradan beklenenle tutmayan (iki sayfalık testte anahtar uzunluğuyla), tespiti başarısız ya da şık sayısı 4 olmayan sorusu olan
+     sayfa güçlü modele yeniden sorulur: `BookImport:RecheckModels` sırası (varsayılan `claude-sonnet-5-5,claude-opus-5-5`, `off`
+     kapatır), model başına bir tur, turda en fazla 10 sayfa; Sonnet'in düzeltemediği sayfa Opus'a gider. Yeni sonuç testin
+     uyuşmazlığını azaltırsa alınır, yoksa önceki kalır. İşaretleme ekranındaki "Tekrar AI'a sor"un otomatiği; maliyet işin
+     bütçesine ve tavanına sayılır. Aynı model sırada tekrar ederse önbelleksiz sorulur (`DetectForImportAsync(force)`).
   2. Soru olarak yalnız `mcq_question` blokları (etkinlik blokları #1134, aşağıda); okuma sırası (sütun, sonra yukarıdan aşağı), şıksız kök + hemen altındaki şık kutusu birleşir.
   3. `BookQuestionLayout.Prepare`: soru kutusu taşan şıkları içine alır, şıklar Claude'un okuduğu harflere (tam takımsa, #1183)
      ya da (satır, x) sırasına dizilip dolgulanır (25 px),

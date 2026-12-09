@@ -58,7 +58,7 @@ public interface ILabelingService
     /// <c>CostUsd</c> bu çağrıda ödenen tutar: önbellekten 0, kullanılamayan ücretli yanıt da sayılır
     /// (<see cref="LabelingImportDetectException"/>).
     /// </summary>
-    Task<LabelingImportDetection> DetectForImportAsync(string imageBase64, string modelId, CancellationToken ct = default);
+    Task<LabelingImportDetection> DetectForImportAsync(string imageBase64, string modelId, bool force = false, CancellationToken ct = default);
 
     Task<LabelingPageDto> SaveManualAsync(LabelingSaveManualRequestDto request, LabelingActor actor, CancellationToken ct = default);
 
@@ -120,9 +120,10 @@ public sealed class LabelingService(
         };
     }
 
-    public async Task<LabelingImportDetection> DetectForImportAsync(string imageBase64, string modelId, CancellationToken ct = default)
+    public async Task<LabelingImportDetection> DetectForImportAsync(string imageBase64, string modelId, bool force = false,
+        CancellationToken ct = default)
     {
-        var (response, cost, usage) = await DetectAsync(imageBase64, modelId, force: false, ImportActor, enforceQuota: false, ct);
+        var (response, cost, usage) = await DetectAsync(imageBase64, modelId, force, ImportActor, enforceQuota: false, ct);
         return new LabelingImportDetection(response, cost, usage);
     }
 

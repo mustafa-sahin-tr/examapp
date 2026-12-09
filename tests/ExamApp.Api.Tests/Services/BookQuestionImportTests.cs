@@ -61,7 +61,7 @@ public class BookQuestionImportTests : IDisposable
         _minio.GetFileStreamAsync(Arg.Any<string>())
             .Returns(ci => Task.FromResult<Stream?>(new MemoryStream(Encoding.UTF8.GetBytes(ci.Arg<string>()))));
         _labeling.GetAiModels().Returns([new LabelingAiModelDto(Model, "Haiku", 1, 5, true)]);
-        _labeling.DetectForImportAsync(Arg.Any<string>(), Model, Arg.Any<CancellationToken>()).Returns(ci =>
+        _labeling.DetectForImportAsync(Arg.Any<string>(), Model, Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(ci =>
         {
             var url = Encoding.UTF8.GetString(Convert.FromBase64String(ci.ArgAt<string>(0).Split(',')[1]));
             var page = int.Parse(url[(url.LastIndexOf('/') + 1)..]);
@@ -145,6 +145,165 @@ public class BookQuestionImportTests : IDisposable
     {
         X = x, Y = y, Width = 900, Height = 400, Kind = LabelingBlocks.Activity, Component = component, InteractionType = interactionType,
     };
+
+    private const string Sonnet = "claude-sonnet-5-5";
+    private const string Opus = "claude-opus-5-5";
+
+    /// <summary>
+    /// Güçlü modellerin tespitleri: dosya sayfası → her sorulmada sıradaki cevap (son cevap tekrarlanır); sorulan sayfa ve model.
+    /// </summary>
+    private readonly Dictionary<int, List<List<PredictionDto>>> _rechecks = new();
+    private readonly List<(int Page, string Model)> _recheckCalls = new();
+    private List<int> _recheckedPages => _recheckCalls.Select(c => c.Page).ToList();
+
+    private void EnableRecheck()
+    {
+        _labeling.GetAiModels().Returns([
+            new LabelingAiModelDto(Model, "Haiku", 1, 5, true), new LabelingAiModelDto(Sonnet, "Sonnet", 2, 10, false),
+            new LabelingAiModelDto(Opus, "Opus", 4, 20, false),
+        ]);
+        foreach (var strong in new[] { Sonnet, Opus })
+            _labeling.DetectForImportAsync(Arg.Any<string>(), strong, Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(ci =>
+            {
+                var url = Encoding.UTF8.GetString(Convert.FromBase64String(ci.ArgAt<string>(0).Split(',')[1]));
+                var page = int.Parse(url[(url.LastIndexOf('/') + 1)..]);
+                var asked = _recheckCalls.Count(c => c.Page == page);
+                _recheckCalls.Add((page, strong));
+                if (!_rechecks.TryGetValue(page, out var answers))
+                    throw new LabelingAiException("Claude response could not be used.");
+                var predictions = answers[Math.Min(asked, answers.Count - 1)];
+                var response = new LabelingAiDetectResponseDto("live", new string('b', 64), new LabelingResultDto("Ai", strong,
+                    new PredictionListDto { Predictions = predictions }, null, null, 10, 10, 0.05m, 0, null, DateTime.UtcNow,
+                    DateTime.UtcNow, null));
+                return Task.FromResult(new LabelingImportDetection(response, 0.05m, new LabelingAiUsage(1000, 100)));
+            });
+    }
+
+    [Fact]
+    public async Task A_page_whose_question_count_does_not_fit_is_asked_again_with_the_stronger_model()
+    {
+        EnableRecheck();
+        var id = await SeedAsync([new(1, 1, 2, "ABCDABCD", [4, 8])]);
+        Detect(1, 4, 4, 4, 4);
+        Detect(2, 4, 4, 4); // Haiku 6. soruyu kaçırdı
+        _rechecks[2] = [Enumerable.Range(0, 4).Select(i => Question(100, 100 + i * 700, 4)).ToList()];
+
+        await RunAsync(id);
+
+        _recheckCalls.ShouldBe([(2, Sonnet)]);
+        _saved.Single(r => r.FilePage == 2).Questions.Select(q => q.ItemLabel).ShouldBe(["5", "6", "7", "8"]);
+        _saved.Single(r => r.FilePage == 2).Questions.Select(q => q.CorrectOptionIndex).ShouldBe([0, 1, 2, 3]);
+        var test = await SingleTestAsync();
+        Flags(test).ShouldBeEmpty();
+        await using var check = _db.NewContext();
+        // İki Haiku tespiti + bir Sonnet tespiti.
+        (await check.BookImportJobs.SingleAsync()).AiCostUsd.ShouldBe(0.07m);
+    }
+
+    [Fact]
+    public async Task A_recheck_that_fits_worse_keeps_the_first_detection()
+    {
+        EnableRecheck();
+        var id = await SeedAsync([new(1, 1, 2, "ABCDABCD", [4, 8])]);
+        Detect(1, 4, 4, 4, 4);
+        Detect(2, 4, 4, 4);
+        _rechecks[2] = [[Question(100, 100, 4), Question(100, 800, 4)]];
+
+        await RunAsync(id);
+
+        // İki tur da daha kötü: ilk tespit kalır.
+        _recheckCalls.ShouldBe([(2, Sonnet), (2, Opus)]);
+        _saved.Single(r => r.FilePage == 2).Questions.Count.ShouldBe(3);
+        Flags(await SingleTestAsync()).ShouldContain(f => f.StartsWith(BookImportReviewFlag.MissingNumbers + " p2"));
+    }
+
+    [Fact]
+    public async Task A_page_the_first_round_did_not_fix_is_asked_to_the_stronger_model_in_the_second_round()
+    {
+        EnableRecheck();
+        var id = await SeedAsync([new(1, 1, 2, "ABCDABCD", [4, 8])]);
+        Detect(1, 4, 4, 4, 4);
+        Detect(2, 4, 4, 4);
+        _rechecks[2] =
+        [
+            [Question(100, 100, 4), Question(100, 800, 4), Question(100, 1500, 4)],
+            Enumerable.Range(0, 4).Select(i => Question(100, 100 + i * 700, 4)).ToList(),
+        ];
+
+        await RunAsync(id);
+
+        _recheckCalls.ShouldBe([(2, Sonnet), (2, Opus)]);
+        _saved.Single(r => r.FilePage == 2).Questions.Select(q => q.ItemLabel).ShouldBe(["5", "6", "7", "8"]);
+        Flags(await SingleTestAsync()).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_page_with_a_question_missing_options_is_asked_again()
+    {
+        EnableRecheck();
+        var id = await SeedAsync([new(1, 1, 1, "ABCD", [4])]);
+        Detect(1, 4, 3, 4, 4);
+        _rechecks[1] = [Enumerable.Range(0, 4).Select(i => Question(100, 100 + i * 700, 4)).ToList()];
+
+        await RunAsync(id);
+
+        _recheckCalls.ShouldBe([(1, Sonnet)]);
+        _saved.Single().Questions.Select(q => q.Options.Count).ShouldBe([4, 4, 4, 4]);
+        Flags(await SingleTestAsync()).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Pages_that_fit_are_not_asked_again_and_recheck_can_be_turned_off()
+    {
+        EnableRecheck();
+        var id = await SeedAsync([new(1, 1, 2, "ABCDABCD", [4, 8])]);
+        Detect(1, 4, 4, 4, 4);
+        Detect(2, 4, 4, 4, 4);
+
+        await RunAsync(id);
+
+        _recheckedPages.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Recheck_model_off_never_asks_again()
+    {
+        EnableRecheck();
+        _config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["BookImport:RecheckModels"] = "off" })
+            .Build();
+        var id = await SeedAsync([new(1, 1, 2, "ABCDABCD", [4, 8])]);
+        Detect(1, 4, 4, 4, 4);
+        Detect(2, 4, 4, 4);
+
+        await RunAsync(id);
+
+        _recheckedPages.ShouldBeEmpty();
+        _saved.Single(r => r.FilePage == 2).Questions.Count.ShouldBe(3);
+    }
+
+    [Theory]
+    [InlineData(new[] { 4, 8 }, new[] { 4, 3 }, 8, new[] { 1 })]          // ikinci sayfada eksik
+    [InlineData(new[] { 4, 8 }, new[] { 4, 4 }, 8, new int[0])]           // tutuyor
+    [InlineData(new[] { 0, 0 }, new[] { 4, 3 }, 8, new[] { 0, 1 })]       // basılı no yok, iki sayfa, toplam tutmuyor
+    [InlineData(new[] { 0, 0, 0 }, new[] { 4, 3, 1 }, 9, new int[0])]     // basılı no yok, üç sayfa: hangisi belli değil
+    public void Suspect_pages_are_the_ones_whose_count_does_not_fit(int[] printed, int[] found, int key, int[] expected)
+    {
+        var pages = printed.Zip(found, (p, f) => new BookQuestionImportStage.PageCount(p > 0 ? p : null, f)).ToList();
+
+        BookQuestionImportStage.SuspectPages(pages, key).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void A_failed_page_is_suspect_and_counts_as_its_expected_questions()
+    {
+        var pages = new List<BookQuestionImportStage.PageCount> { new(4, 4), new(8, null) };
+
+        BookQuestionImportStage.SuspectPages(pages, 8).ShouldBe([1]);
+        BookQuestionImportStage.Mismatch(pages, 8).ShouldBe(8);
+        BookQuestionImportStage.Mismatch([new(4, 4), new(8, 4)], 8).ShouldBe(0);
+        BookQuestionImportStage.Mismatch([new(4, 4), new(8, 4, BadOptions: 1)], 8).ShouldBe(1);
+        BookQuestionImportStage.SuspectPages([new(4, 4, BadOptions: 1), new(8, 4)], 8).ShouldBe([0]);
+    }
 
     [Fact]
     public async Task Activity_blocks_are_extracted_and_saved_as_answerless_drafts_in_reading_order_issue1134()
@@ -527,7 +686,7 @@ public class BookQuestionImportTests : IDisposable
         await RunAsync(id);
 
         _saved.ShouldHaveSingleItem().FilePage.ShouldBe(2);
-        await _labeling.Received(1).DetectForImportAsync(Arg.Any<string>(), Model, Arg.Any<CancellationToken>());
+        await _labeling.Received(1).DetectForImportAsync(Arg.Any<string>(), Model, Arg.Any<bool>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -1654,7 +1813,7 @@ public class BookQuestionImportTests : IDisposable
         var tests = await TestsAsync();
         tests.Select(t => t.Status).ShouldBe([BookImportTestStatus.Done, BookImportTestStatus.Pending, BookImportTestStatus.Pending]);
         _saved.Select(s => s.FilePage).ShouldBe([1]);
-        await _labeling.Received(2).DetectForImportAsync(Arg.Any<string>(), Model, Arg.Any<CancellationToken>()); // sayfa 3 yok
+        await _labeling.Received(2).DetectForImportAsync(Arg.Any<string>(), Model, Arg.Any<bool>(), Arg.Any<CancellationToken>()); // sayfa 3 yok
 
         // Kalan taslaklar incelenebilir; iptal edilmiş iş yeniden denenemez.
         await using var ctx = _db.NewContext();

@@ -90,9 +90,14 @@ public sealed record BookImportReviewFlag(
 /// </summary>
 internal sealed class BookQuestionImportStage(
     AppDbContext db, IMinIoService minio, ILabelingService labeling, IServiceScopeFactory scopes, BookImportBudget budget,
-    string detectModel, ILogger logger, IActivityStructureService? activityStructure = null, string? activityModel = null)
+    string detectModel, ILogger logger, IActivityStructureService? activityStructure = null, string? activityModel = null,
+    IReadOnlyList<string>? recheckModels = null)
 {
     internal const int ExpectedOptions = 4;
+
+    /// <summary>Bir turda güçlü modele yeniden sorulan en fazla sayfa (maliyet sınırı).</summary>
+    internal const int MaxRecheckPages = 10;
+
 
     private readonly string _activityModel = string.IsNullOrEmpty(activityModel) ? detectModel : activityModel;
 
@@ -214,12 +219,7 @@ internal sealed class BookQuestionImportStage(
             try
             {
                 var imageBase64 = await LoadAsync(page);
-                var detection = await DetectAsync(imageBase64, ct);
-                var questions = BookQuestionLayout.MergeSplit(
-                    BookQuestionLayout.Order(ToLayout(detection.Response.Result.Predictions), page.Width), page.Width, page.Height);
-                var passages = BookQuestionLayout.AttachPassages(questions, ToStimuli(detection.Response.Result.Predictions), page.Width);
-                detected.Add(new DetectedPage(filePage, page, imageBase64, questions, passages,
-                    importActivities ? ToActivities(detection.Response.Result.Predictions) : []));
+                detected.Add(await DetectPageAsync(filePage, page, imageBase64, detectModel, importActivities, force: false, ct));
             }
             catch (Exception ex) when (ex is LabelingAiException or LabelingImportDetectException or LabelingValidationException
                                            or LabelingAiUnavailableException or BookImportFailure)
@@ -228,6 +228,10 @@ internal sealed class BookQuestionImportStage(
                 detected.Add(new DetectedPage(filePage, page, null, null, [], []));
             }
         }
+
+        // Sayısı tutmayan sayfalar güçlü modele bir kez daha sorulur (işaretleme ekranındaki "Tekrar AI'a sor"un otomatiği).
+        if (bookId is not null && !job.HasLooseQuestions && !BookImportService.IsActivitySection(test))
+            await RecheckAsync(job, detected, key?.Length, importActivities, ct);
 
         var found = detected.Sum(d => d.Questions?.Count ?? 0);
         // #1052: hızlı eklemede anahtar yalnız bulunan sayı tutarsa uygulanır (sırayla eşlenir); tutmazsa sorular cevapsız kalır
@@ -455,7 +459,11 @@ internal sealed class BookQuestionImportStage(
 
     /// <summary>Testin bir sayfasının tespiti; <c>Questions</c> null → sayfa görseli yok ya da tespit başarısız.</summary>
     private sealed record DetectedPage(int FilePage, BookImportPage? Page, string? ImageBase64, List<LayoutQuestion>? Questions,
-        List<LayoutPassage> Passages, List<ActivityBlock> Activities);
+        List<LayoutPassage> Passages, List<ActivityBlock> Activities)
+    {
+        /// <summary>Şık sayısı <see cref="ExpectedOptions"/> olmayan soru sayısı (yeniden sormanın ölçüsü).</summary>
+        public int BadOptions { get; init; }
+    }
 
     /// <summary>
     /// #1134: sayfadaki etkinlik bloğu; <c>InteractionType</c> tespitin bileşenden türettiği tip (yoksa null). <c>Number</c>: #1293
@@ -639,23 +647,146 @@ internal sealed class BookQuestionImportStage(
         return result;
     }
 
+    private async Task<DetectedPage> DetectPageAsync(int filePage, BookImportPage page, string imageBase64, string model,
+        bool importActivities, bool force, CancellationToken ct)
+    {
+        var detection = await DetectAsync(imageBase64, model, force, ct);
+        var predictions = detection.Response.Result.Predictions;
+        var questions = BookQuestionLayout.MergeSplit(BookQuestionLayout.Order(ToLayout(predictions), page.Width), page.Width, page.Height);
+        var passages = BookQuestionLayout.AttachPassages(questions, ToStimuli(predictions), page.Width);
+        var ink = BookQuestionLayout.InkOf(imageBase64, page.Width, page.Height);
+        var badOptions = questions.Count(q => BookQuestionLayout.Prepare(q, page.Width, page.Height, ink).Options.Count != ExpectedOptions);
+        return new DetectedPage(filePage, page, imageBase64, questions, passages, importActivities ? ToActivities(predictions) : [])
+        {
+            BadOptions = badOptions,
+        };
+    }
+
+    /// <summary>
+    /// Hatalı görünen sayfaları (<see cref="SuspectPages"/>: soru sayısı tutmuyor, tespit başarısız ya da şık sayısı 4 olmayan soru
+    /// var) <c>BookImport:RecheckModels</c> sırasıyla yeniden tespit eder; işaretleme ekranındaki "Tekrar AI'a sor"un otomatiği. Her
+    /// model bir tur (varsayılan Sonnet, sonra Opus); hâlâ hatalı görünen sayfalar sonraki tura kalır. Aynı model sırada tekrar
+    /// ederse önbelleksiz sorulur. Yeni sonuç testin uyuşmazlığını (<see cref="Mismatch"/>) azaltırsa alınır, yoksa eskisi kalır.
+    /// Tespit modeliyle aynı ya da izinli modellerde olmayan model atlanır; yeniden sorma hatası sayfanın sonucunu bozmaz.
+    /// </summary>
+    private async Task RecheckAsync(BookImportJob job, List<DetectedPage> detected, int? keyLength, bool importActivities,
+        CancellationToken ct)
+    {
+        var allowed = labeling.GetAiModels().Select(m => m.Id).ToHashSet();
+        var models = (recheckModels ?? []).Where(m => m != detectModel && allowed.Contains(m)).ToList();
+        for (var round = 0; round < models.Count; round++)
+        {
+            var recheckModel = models[round];
+            var force = models.Take(round).Contains(recheckModel);
+            var suspects = SuspectPages(Counts(detected, keyLength), keyLength).Take(MaxRecheckPages).ToList();
+            if (suspects.Count == 0)
+                return;
+            foreach (var index in suspects)
+            {
+                var old = detected[index];
+                if (old.Page is not { } page)
+                    continue;
+                await StopIfCancelledAsync(job, ct);
+                DetectedPage again;
+                try
+                {
+                    again = await DetectPageAsync(old.FilePage, page, old.ImageBase64 ?? await LoadAsync(page), recheckModel,
+                        importActivities, force, ct);
+                }
+                catch (Exception ex) when (ex is LabelingAiException or LabelingImportDetectException or LabelingValidationException
+                                               or LabelingAiUnavailableException or BookImportFailure)
+                {
+                    logger.LogWarning("Book import job {JobId}: recheck round {Round} failed on page {Page}: {Reason}",
+                        job.Id, round + 1, old.FilePage, ex.Message);
+                    continue;
+                }
+
+                var before = Mismatch(Counts(detected, keyLength), keyLength);
+                detected[index] = again;
+                var after = Mismatch(Counts(detected, keyLength), keyLength);
+                if (after >= before)
+                    detected[index] = old;
+                logger.LogInformation(
+                    "Book import job {JobId}: page {Page} recheck round {Round} with {Model}: {Old} → {New} questions, mismatch {Before} → {After}{Kept}",
+                    job.Id, old.FilePage, round + 1, recheckModel, old.Questions?.Count, again.Questions?.Count, before, after,
+                    after >= before ? " (kept the previous result)" : "");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sayfa başına basılı en büyük no, bulunan soru sayısı ve şık sayısı 4 olmayan soru sayısı; etkinlik blokları numaralamadaki
+    /// gibi yalnız sorular anahtardan azsa numara tutar (#1293).
+    /// </summary>
+    private static List<PageCount> Counts(List<DetectedPage> detected, int? keyLength)
+    {
+        var slotActivities = keyLength is not { } n || detected.Sum(d => d.Questions?.Count ?? 0) < n;
+        return detected.Select(d => new PageCount(d.Page?.MaxQuestionNumber,
+            d.Questions is null ? null : d.Questions.Count + (slotActivities ? d.Activities.Count : 0), d.BadOptions)).ToList();
+    }
+
+    /// <summary>Yeniden sormanın ölçtüğü sayfa: basılı en büyük no (yoksa null), bulunan (tespit başarısızsa null), şıkları hatalı soru.</summary>
+    internal readonly record struct PageCount(int? PrintedMax, int? Found, int BadOptions = 0);
+
+    /// <summary>
+    /// Yeniden sorulacak sayfalar: tespiti başarısız, bulunan sayısı basılı numarasından beklenenle tutmayan ya da şıkları hatalı sorusu
+    /// olan sayfa. Sayfa bazında işaret yoksa ama toplam anahtarla tutmuyorsa testin en fazla iki sayfası varsa hepsi.
+    /// </summary>
+    internal static IReadOnlyList<int> SuspectPages(IReadOnlyList<PageCount> pages, int? keyLength)
+    {
+        var numbering = NumberPages(pages.Select(p => (p.PrintedMax, p.Found)).ToList(), keyLength);
+        var suspects = new List<int>();
+        for (var i = 0; i < pages.Count; i++)
+        {
+            var (start, max) = numbering[i];
+            if (pages[i].Found is not { } found || max is { } m && found != m - start + 1 || pages[i].BadOptions > 0)
+                suspects.Add(i);
+        }
+
+        if (suspects.Count == 0 && keyLength is { } n && pages.Count <= 2 && pages.Sum(p => p.Found ?? 0) != n)
+            suspects.AddRange(Enumerable.Range(0, pages.Count));
+        return suspects;
+    }
+
+    /// <summary>
+    /// Testin uyuşmazlığı: sayfa başına beklenenden fark + anahtar uzunluğundan fark + şıkları hatalı soru; başarısız sayfa beklenen
+    /// kadar.
+    /// </summary>
+    internal static int Mismatch(IReadOnlyList<PageCount> pages, int? keyLength)
+    {
+        var numbering = NumberPages(pages.Select(p => (p.PrintedMax, p.Found)).ToList(), keyLength);
+        var total = 0;
+        for (var i = 0; i < pages.Count; i++)
+        {
+            var (start, max) = numbering[i];
+            var expected = max is { } m ? m - start + 1 : (int?)null;
+            total += pages[i].Found is { } found
+                ? (expected is { } e ? Math.Abs(found - e) : 0) + pages[i].BadOptions
+                : expected ?? 1;
+        }
+
+        if (keyLength is { } n)
+            total += Math.Abs(pages.Sum(p => p.Found ?? 0) - n);
+        return total;
+    }
+
     /// <summary>
     /// Issue #1024: önce bütçe ve tavan (doluysa <see cref="BookImportPause"/>; önbellekteki sayfa da bekler, devamda ücretsizdir),
-    /// sonra tespit; ödenen tutar testin maliyetine yazılır.
+    /// sonra tespit; ödenen tutar testin maliyetine yazılır. <paramref name="force"/>: önbelleği atlayıp yeniden sorar.
     /// </summary>
-    private async Task<LabelingImportDetection> DetectAsync(string imageBase64, CancellationToken ct)
+    private async Task<LabelingImportDetection> DetectAsync(string imageBase64, string model, bool force, CancellationToken ct)
     {
         await budget.EnsureAsync(ct);
         try
         {
-            var detection = await labeling.DetectForImportAsync(imageBase64, detectModel, ct);
-            budget.Record(detectModel, detection.Usage, detection.CostUsd);
+            var detection = await labeling.DetectForImportAsync(imageBase64, model, force, ct);
+            budget.Record(model, detection.Usage, detection.CostUsd);
             return detection;
         }
         catch (LabelingImportDetectException failed)
         {
             // Kullanılamayan yanıtın token'ı da ödendi.
-            budget.Record(detectModel, failed.Usage, failed.CostUsd);
+            budget.Record(model, failed.Usage, failed.CostUsd);
             throw;
         }
         catch (LabelingAiException ex) when (ClaudeTransient.Is(ex))

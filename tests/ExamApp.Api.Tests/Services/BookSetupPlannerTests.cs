@@ -362,6 +362,55 @@ public class BookSetupPlannerTests
     }
 
     [Fact]
+    public void Unit_review_tests_without_a_read_name_are_planned_from_unnumbered_pages_and_repeated_key_rows_issue1419()
+    {
+        // 5. Sınıf Fen Bilimleri Soru Bankası (Haiku okuması): "Test n" sayfasında ünite yok (ünite yanındaki sayfada), ünite sonundaki
+        // değerlendirme sayfalarında numara ve ad yok; anahtarda değerlendirme satırı ünitenin "Test 1"i diye okunuyor ve ilk testin
+        // anahtarına karışıyordu.
+        var pages = new[]
+        {
+            Page(1, BookPageKind.Toc, 1),
+            Test(2, testNo: 1, maxQuestion: 3), Test(3, unit: 1, maxQuestion: 6),
+            Test(4, testNo: 2, maxQuestion: 4), Test(5, unit: 1, maxQuestion: 8),
+            Page(6, BookPageKind.Other),
+            Test(7, unit: 1, maxQuestion: 10), Test(8, maxQuestion: 20),          // ünite 1 değerlendirme (20 soru)
+            Page(9, BookPageKind.Cover),
+            Test(10, testNo: 1, maxQuestion: 3), Test(11, unit: 2, maxQuestion: 6),
+            Page(12, BookPageKind.Other),
+            Test(13, maxQuestion: 9), Test(14, maxQuestion: 18),                   // ünite 2 değerlendirme
+            Test(15, maxQuestion: 10), Test(16, maxQuestion: 19),                  // soru no başa döndü: yarıyıl değerlendirmesi
+            Page(17, BookPageKind.AnswerKey, 17),
+        };
+        AnswerKeyRow Key(int unit, int testNo, string answers) => Row(unit, testNo, answers) with { KeyPage = 17 };
+        var read = new[]
+        {
+            Key(1, 1, "ABCDAB"), Key(1, 2, "BCDABCDA"),
+            Key(1, 2, "BCDABCDA"),                                                 // döşemelerin ortak satırı: aynı satır
+            Key(1, 1, "AABBCCDDAABBCCDDAABB"),
+            Key(2, 1, "DCBADC"), Key(2, 1, "ABCDABCDABCDABCDAB"), Key(2, 1, "BBBBCCCCDDDDAAAABBB"),
+        };
+
+        var plan = BookSetupPlanner.Plan(pages, [], read, read);
+
+        plan.Tests.Select(t => (t.Unit, t.TestNo, t.Title, t.FileFrom, t.FileTo, t.AnswerKey)).ShouldBe(
+        [
+            (1, 1, null, 2, 3, "ABCDAB"),
+            (1, 2, null, 4, 5, "BCDABCDA"),
+            (1, 3, BookSetupPlanner.ReviewSeries, 7, 8, "AABBCCDDAABBCCDDAABB"),
+            (2, 1, null, 10, 11, "DCBADC"),
+            (2, 2, BookSetupPlanner.ReviewSeries, 13, 14, "ABCDABCDABCDABCDAB"),
+            (2, 3, BookSetupPlanner.ReviewSeries, 15, 16, "BBBBCCCCDDDDAAAABBB"),
+        ]);
+        plan.Tests.ShouldAllBe(t => t.Flags.Count == 0);
+        plan.OrphanKeys.ShouldBeEmpty();
+
+        // Anahtarda ünitenin değerlendirme satırı yoksa numarasız dizi değerlendirme testi sayılmaz (deneme sınavı da olabilir).
+        var testsOnly = read.Where(r => r.Answers.Count <= 8).ToArray();
+        BookSetupPlanner.Plan(pages, [], testsOnly, testsOnly).Tests
+            .Select(t => (t.Unit, t.TestNo, t.FileFrom)).ShouldBe([(1, 1, 2), (1, 2, 4), (2, 1, 10)]);
+    }
+
+    [Fact]
     public void A_review_key_row_without_its_test_is_reported_with_unit_and_section_name_issue1409()
     {
         var pages = new[]

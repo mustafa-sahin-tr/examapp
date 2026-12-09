@@ -207,7 +207,10 @@ public static class BookSetupPlanner
 
         // Bölüm adıyla eşleme yalnız anahtar da bölüm adlıysa: sayfada ad olup anahtarı "Ünite + Test n" olan kitapta (Define)
         // ad yalnız başlığa eklenir.
-        var seriesInKey = firstRead.Concat(secondRead).Any(r => SeriesKey(r.Series).Length > 0);
+        // #1419: adı okunmamış ünite değerlendirme testleri (numarasız test sayfası dizisi, anahtarda ünitede tekrar eden satır)
+        // adlı bölüm testi gibi işaretlenir.
+        (ordered, firstRead, secondRead, var reviews) = MarkUnnamedReviews(ordered, firstRead, secondRead);
+        var seriesInKey = reviews || firstRead.Concat(secondRead).Any(r => SeriesKey(r.Series).Length > 0);
         // #1409: "Test n" sayfaları ile adlı bölüm testleri ("Ünite Değerlendirme Testi 1") bir arada: bölüm adı kipi bütün kitaba
         // uygulanmaz; adlı testler ünite + bölüm adı + numarayla normal yoldan geçer (bkz. MixedSeriesIds).
         var mixed = seriesInKey ? MixedSeriesIds(ordered, firstRead, secondRead) : null;
@@ -669,7 +672,8 @@ public static class BookSetupPlanner
     /// </summary>
     private static List<SurveyedPage> InferUnits(List<SurveyedPage> pages)
     {
-        var headers = pages.Where(p => p.Kind == BookPageKind.Test && p.TestNo is > 0).ToList();
+        // #1419: işaretlenen değerlendirme sayfasının ünitesi planlayıcının; kitabın başlıklarında ünite basılı mı kararına girmez.
+        var headers = pages.Where(p => p.Kind == BookPageKind.Test && p.TestNo is > 0 && p.Series != ReviewSeries).ToList();
         var inferUnits = headers.Count(p => p.Unit is > 0) * 2 < headers.Count;
         var unit = 1;
         var last = 0;
@@ -677,7 +681,8 @@ public static class BookSetupPlanner
         {
             if (p.Kind != BookPageKind.Test || p.TestNo is not > 0)
                 return p;
-            if (inferUnits)
+            // #1419: işaretlenen değerlendirme testi ünitenin sonundadır; numarası (1) yeni ünite saydırmaz.
+            if (inferUnits && p.Series != ReviewSeries)
             {
                 if (p.TestNo < last)
                     unit++;
@@ -694,6 +699,141 @@ public static class BookSetupPlanner
     /// #1163: test sayfalarındaki bölüm adlarına (katlanmış: büyük/küçük harf, Türkçe harf ve boşluk farkı yok) kitaptaki ilk
     /// görülme sırasıyla geçici ünite no'su verir. Hiçbir test sayfasında bölüm adı yoksa boştur (kitap bölüm adlı değil).
     /// </summary>
+    /// <summary>#1419: adı okunmadan tanınan ünite değerlendirme testinin bölüm adı.</summary>
+    internal const string ReviewSeries = "Ünite Değerlendirme Testi";
+
+    /// <summary>
+    /// #1419: test numaralı kitapta (Final Fen Soru Bankası) ünite sonundaki "Ünite Değerlendirme Testi" sayfalarında numara yok ve
+    /// model adı çoğu zaman yazmıyor; anahtarda da satır ünitenin "Test 1"i diye okunuyor (ilk testin anahtarına karışıyordu).
+    /// Adı okunmasa da iki iz kalır, ikisi de <see cref="ReviewSeries"/> bölümüyle işaretlenir (sonrası #1409 karışık kitap yolu):
+    /// <list type="bullet">
+    /// <item>Test olmayan sayfadan sonra başlayan numarasız test sayfası: önceki test sayfalarının ünitesinde sıradaki değerlendirme
+    /// testi (devam sayfaları ona katılır), yalnız anahtarda o ünitenin değerlendirme satırı (aşağıda) varsa: numarasız sayfa dizisi
+    /// deneme sınavı da olabilir (Sosyal Bilgiler soru bankası). Dizide soru numarası başa dönen sayfa yeni değerlendirme testidir.</item>
+    /// <item>Anahtarda bir okumada ünite + test no'su tekrar eden, ama cevap sayısı ya da cevapları önceki satırı tutmayan satır
+    /// (döşemelerde aynı satırın iki okuması tutar): ünitenin sıradaki değerlendirme testinin anahtarı.</item>
+    /// </list>
+    /// Kitapta bölüm adsız "Test n" başlıkları az ise (bölüm adlı kitap) dokunulmaz.
+    /// </summary>
+    private static (List<SurveyedPage>, IReadOnlyList<AnswerKeyRow>, IReadOnlyList<AnswerKeyRow>, bool) MarkUnnamedReviews(
+        List<SurveyedPage> pages, IReadOnlyList<AnswerKeyRow> firstRead, IReadOnlyList<AnswerKeyRow> secondRead)
+    {
+        var headers = pages.Where(p => p.Kind == BookPageKind.Test && p.TestNo is > 0 && p.ExamNo is null).ToList();
+        var plain = headers.Count(p => SeriesKey(p.Series).Length == 0);
+        if (plain < 2 || plain * 5 < headers.Count)
+            return (pages, firstRead, secondRead, false);
+
+        var marked = false;
+        var first = MarkReviewRows(firstRead, ref marked);
+        var second = MarkReviewRows(secondRead, ref marked);
+        var keyUnits = first.Concat(second).Where(r => r.Series == ReviewSeries).Select(r => r.Unit).ToHashSet();
+
+        var result = pages.ToList();
+        var reviewsByUnit = new Dictionary<int, int>();
+        int? lastUnit = null;
+        for (var i = 0; i < result.Count; i++)
+        {
+            var page = result[i];
+            if (page.Kind == BookPageKind.Test && page.TestNo is > 0)
+                lastUnit = page.Unit is > 0 ? page.Unit : lastUnit;
+            else if (page.Kind == BookPageKind.Test && page.Unit is > 0 && i > 0 && result[i - 1].Kind == BookPageKind.Test)
+                lastUnit = page.Unit;
+            if (!Unnumbered(page) || i == 0 || result[i - 1].Kind is BookPageKind.Test or BookPageKind.Activity
+                || !headers.Any(h => h.FilePage < page.FilePage))
+                continue;
+
+            var end = i;
+            while (end + 1 < result.Count && Unnumbered(result[end + 1]) && result[end + 1].FilePage == result[end].FilePage + 1)
+                end++;
+            var unit = result.Skip(i).Take(end - i + 1).FirstOrDefault(p => p.Unit is > 0)?.Unit ?? lastUnit ?? 1;
+            if (!keyUnits.Contains(unit))
+                continue;
+
+            // Dizide soru numarası başa dönen sayfa yeni değerlendirme testi başlatır.
+            int? previousMax = null;
+            for (var j = i; j <= end; j++)
+            {
+                var max = result[j].MaxQuestionNumber;
+                if (j == i || max is > 0 && previousMax is > 0 && max < previousMax)
+                {
+                    var no = reviewsByUnit[unit] = reviewsByUnit.GetValueOrDefault(unit) + 1;
+                    result[j] = result[j] with { Unit = unit, TestNo = no, Series = ReviewSeries };
+                    marked = true;
+                }
+                else
+                {
+                    result[j] = result[j] with { Unit = unit };
+                }
+
+                previousMax = max ?? previousMax;
+            }
+
+            i = end;
+        }
+
+        return (result, first, second, marked);
+
+        static bool Unnumbered(SurveyedPage p) =>
+            p.Kind == BookPageKind.Test && p.TestNo is null && p.ExamNo is null && SeriesKey(p.Series).Length == 0;
+    }
+
+    private static IReadOnlyList<AnswerKeyRow> MarkReviewRows(IReadOnlyList<AnswerKeyRow> rows, ref bool marked)
+    {
+        var seen = new Dictionary<(int, int), AnswerKeyRow>();
+        var reviews = new Dictionary<int, List<AnswerKeyRow>>();
+        var result = new List<AnswerKeyRow>(rows.Count);
+        foreach (var row in rows)
+        {
+            var k = (row.Unit, row.TestNo);
+            if (row.TestNo < 1 || row.ExamNo is not null || SeriesKey(row.Series).Length > 0)
+            {
+                result.Add(row);
+                continue;
+            }
+
+            if (!seen.TryGetValue(k, out var earlier))
+            {
+                seen[k] = row;
+                result.Add(row);
+                continue;
+            }
+
+            if (SameRow(earlier, row))
+            {
+                result.Add(row);
+                continue;
+            }
+
+            var unitReviews = reviews.TryGetValue(row.Unit, out var list) ? list : reviews[row.Unit] = [];
+            var index = unitReviews.FindIndex(r => SameRow(r, row));
+            if (index < 0)
+            {
+                unitReviews.Add(row);
+                index = unitReviews.Count - 1;
+            }
+
+            result.Add(row with { TestNo = index + 1, Series = ReviewSeries });
+            marked = true;
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Aynı anahtar satırının iki okuması: biri döşemenin kestiği parça (1. soru yok) ya da cevap sayısı aynı; ortak soruların en az
+    /// %70'i aynı harf.
+    /// </summary>
+    private static bool SameRow(AnswerKeyRow a, AnswerKeyRow b)
+    {
+        var whole = a.Answers.ContainsKey(1) && b.Answers.ContainsKey(1);
+        if (whole && a.Answers.Count != b.Answers.Count)
+            return false;
+        if (!whole)
+            return true;
+        var common = a.Answers.Keys.Where(b.Answers.ContainsKey).ToList();
+        return common.Count > 0 && common.Count(n => a.Answers[n] == b.Answers[n]) * 10 >= common.Count * 7;
+    }
+
     /// <summary>#1409: karışık kitapta adlı bölüm testinin geçici test no'su = bölüm no × bu + sayfadaki no (planlama sonunda açılır).</summary>
     private const int SeriesStride = 1000;
 

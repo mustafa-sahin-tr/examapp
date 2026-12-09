@@ -125,6 +125,14 @@ aktarım aracındaki Python portu referanstır (#1022).
   bölüm adı + numarayla anahtarın aynı ünite ve adlı satırına bağlanır, ünitede düz testlerden sonra sayfa sırasıyla numaralanır
   ("1-14 · Ünite Değerlendirme Testi: …"). Bölüm adı olarak okunan düz "Test" yok sayılır. Sahipsiz adlı satır "1-Ünite
   Değerlendirme Testi 02" olarak listelenir.
+- **Adı okunmamış ünite değerlendirme testleri** (#1419; 5. Sınıf Fen Bilimleri Soru Bankası): değerlendirme sayfalarında numara
+  yok, model adı çoğu zaman yazmıyor ve anahtardaki satırı ünitenin "Test 1"i diye okuyor (ilk testin anahtarına karışıyordu). Bölüm
+  adsız "Test n" kitabında (#1409 eşiği) planlayıcı iki izi kullanır: bir okumada ünite + test no'su tekrar eden ama önceki satırı
+  tutmayan anahtar satırı (cevap sayısı farklı ya da cevapların %70'inden azı aynı; 1. sorusu olmayan döşeme parçası aynı satırdır)
+  ünitenin sıradaki değerlendirme anahtarıdır; test olmayan sayfadan sonra gelen numarasız test sayfası dizisi, yalnız anahtarda o
+  ünitenin değerlendirme satırı varsa, ünitenin sıradaki değerlendirme testidir (soru no'su başa dönen sayfa yeni test). Anahtarda
+  kanıt yoksa dizi alınmaz: numarasız dizi deneme sınavı da olabilir. İkisi "Ünite Değerlendirme Testi" bölümüyle #1409 yolundan
+  geçer; bu sayfaların ünitesi, başlıklarda ünite basılı mı kararına (#1165) girmez.
 - **Anahtar sayfası ünitenin devamıyla başlarsa** (#1167; Define s.225 "5. ÜNİTE"nin Test 3'üyle başlıyor): okuyucu üstünde
   başlık olmayan satıra ünite 0 verir, kurulum önceki satırın ünitesinden devam ettirir (ardışık anahtar sayfalarında; yeni anahtar
   aralığında 1). Onay ekranında sondaki kutuyu silmek anahtarı kısaltır (fazla okunan soru); aradaki boş kutu okunamadı sayılır.

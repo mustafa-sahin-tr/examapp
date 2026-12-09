@@ -41,10 +41,19 @@ public class BookImportJobRunner
     public const string DefaultDetectModel = "claude-haiku-5-5";
 
     /// <summary>
-    /// Hatalı görünen sayfayı yeniden soran modeller, tur başına biri (önce Sonnet, sonra Opus); <c>BookImport:RecheckModels</c>
-    /// (virgülle; "off" kapatır). İşaretleme ekranındaki "Tekrar AI'a sor"un otomatiği.
+    /// #1413: kullanıcının incelemede istediği ek turların modelleri, tur başına biri (önce Sonnet, sonra Opus);
+    /// <c>BookImport:RecheckModels</c> (virgülle; "off" kapatır).
     /// </summary>
     public static readonly IReadOnlyList<string> DefaultRecheckModels = ["claude-sonnet-5-5", "claude-opus-5-5"];
+
+    /// <summary>#1413: ek tur modelleri (<see cref="DefaultRecheckModels"/>).</summary>
+    public static IReadOnlyList<string> RecheckModels(IConfiguration? configuration) =>
+        configuration?["BookImport:RecheckModels"]?.Trim() switch
+        {
+            null or "" => DefaultRecheckModels,
+            "off" => [],
+            var list => list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+        };
 
     /// <summary>
     /// #1346: bir Hangfire çalıştırmasının dilimi; <c>BookImport:RunSliceMinutes</c>. Dilim dolunca iş sıradaki adıma (kurulum ya da
@@ -98,12 +107,7 @@ public class BookImportJobRunner
         _maxPages = Math.Max(1, configuration?.GetValue<int?>("BookImport:MaxPages") ?? DefaultMaxPages);
         _surveyBatchSize = Math.Clamp(configuration?.GetValue<int?>("BookImport:SurveyBatchSize") ?? DefaultSurveyBatchSize, 1, 20);
         _detectModel = configuration?["BookImport:DetectModel"] is { Length: > 0 } model ? model : DefaultDetectModel;
-        _recheckModels = configuration?["BookImport:RecheckModels"]?.Trim() switch
-        {
-            null or "" => DefaultRecheckModels,
-            "off" => [],
-            var list => list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-        };
+        _recheckModels = RecheckModels(configuration);
         _maxJobCostUsd = MaxJobCost(configuration);
         _demoStep = TimeSpan.FromMilliseconds(Math.Max(0, configuration?.GetValue<int?>("BookImport:DemoStepMilliseconds") ?? BookImportDemoReplay.DefaultStepMilliseconds));
         _budgetStore = budgetStore ?? new InMemoryFixedWindowCounterStore();

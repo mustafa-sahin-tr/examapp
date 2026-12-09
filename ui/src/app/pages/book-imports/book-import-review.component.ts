@@ -40,7 +40,9 @@ import {
   compactNumbers,
   groupReviewFlags,
   labelingFixParams,
+  modelShortName,
   needsAttention,
+  RECHECK_FLAGS,
 } from '../../models/book-import';
 import { BookImportService } from '../../services/book-import.service';
 
@@ -113,6 +115,8 @@ export class BookImportReviewComponent implements OnInit {
   readonly deferChange = output<boolean>();
   /** #1231: "Sonra bakılacaklar"dan açılan test: görünür yapılır, uyarıları açılır ve satırına kaydırılır. */
   readonly focusTest = input<number | null>(null);
+  /** #1413: ek yapay zekâ turlarının modelleri, tur sırasıyla (boş: düğmeler yok). */
+  readonly recheckModels = input<readonly string[]>([]);
 
   readonly letters = ANSWER_LETTERS;
   readonly onlyAttention = signal(true);
@@ -130,6 +134,9 @@ export class BookImportReviewComponent implements OnInit {
   /** #1169: testten çıkarılması onay bekleyen soru. */
   readonly removingQuestionId = signal<number | null>(null);
   readonly removingId = signal<number | null>(null);
+  /** #1413: tur onayı açık test; kitap geneli tur onayı. */
+  readonly recheckingId = signal<number | null>(null);
+  readonly confirmingBookRecheck = signal(false);
   readonly reimportingId = signal<number | null>(null);
   /** Büyütülen önizleme sorusu (sıra); ok tuşları / düğmelerle önceki-sonraki. */
   readonly zoomIndex = signal<number | null>(null);
@@ -500,6 +507,59 @@ export class BookImportReviewComponent implements OnInit {
         },
         error: (e: HttpErrorResponse) => this.fail(e),
       });
+  }
+
+  /** #1413: testin sıradaki ek turu (1'den), yoksa null: işareti yeniden sormayla düzelmez ya da turlar bitti. */
+  nextRecheckRound(test: BookImportJobTest): number | null {
+    if (!this.api.recheckTest || !this.editable() || test.worksheetId == null) return null;
+    if (test.status !== 'Done' && test.status !== 'NeedsReview') return null;
+    if (!test.reviewFlags.some((f) => RECHECK_FLAGS.includes(f.code))) return null;
+    const next = (test.recheckRound ?? 0) + 1;
+    return next <= this.recheckModels().length ? next : null;
+  }
+
+  /** #1413: turun modelinin kısa adı (1. tur → "Sonnet"). */
+  recheckModel(round: number): string {
+    const id = this.recheckModels()[round - 1];
+    return id ? modelShortName(id) : '';
+  }
+
+  /**
+   * #1413: kitap geneli uygulanabilecek tur — uygun (işaretli, elle düzeltilmemiş) testlerin en küçük sıradaki turu ve o turu
+   * görmemiş test sayısı.
+   */
+  readonly bookRecheck = computed(() => {
+    if (!this.api.recheckBook) return null;
+    const rounds = this.open().filter((t) => !t.fixedAt).map((t) => this.nextRecheckRound(t)).filter((r): r is number => r != null);
+    if (rounds.length === 0) return null;
+    const round = Math.min(...rounds);
+    return { round, count: rounds.length, model: this.recheckModel(round) };
+  });
+
+  recheck(test: BookImportJobTest): void {
+    this.recheckingId.set(null);
+    const request = this.api.recheckTest?.(this.jobId(), test.id);
+    if (!request) return;
+    this.run(test.id, request, () => {
+      if (this.previewId() === test.id) this.previewId.set(null);
+    });
+  }
+
+  recheckBook(): void {
+    const plan = this.bookRecheck();
+    this.confirmingBookRecheck.set(false);
+    const request = plan ? this.api.recheckBook?.(this.jobId(), plan.round) : undefined;
+    if (!plan || !request) return;
+    this.busy.set('all');
+    this.error.set(null);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.busy.set(null);
+        this.previewId.set(null);
+        this.changed.emit();
+      },
+      error: (e: HttpErrorResponse) => this.fail(e),
+    });
   }
 
   private run(id: number, request: ReturnType<BookImportReviewApi['approveTest']>, done: () => void): void {

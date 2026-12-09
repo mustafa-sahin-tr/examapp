@@ -108,6 +108,8 @@ export interface BookImportJobTest {
   answerless: number;
   /** #1270: işaretlemede (ya da incelemede) elle düzeltildiyse ilk düzeltmenin zamanı. */
   fixedAt?: string | null;
+  /** #1413: yapılmış yapay zekâ ek turu (0 = yalnız ilk tespit; 1 = ilk ek model, 2 = ikinci). */
+  recheckRound?: number;
   /** #1176: cevap anahtarının okunduğu dosya sayfası; eski kurulumda kitabın bütün anahtar sayfaları. Anahtar yoksa boş. */
   keyPages?: number[];
   /** #1024: yalnız Admin'e — testin soru aktarımı maliyeti. */
@@ -224,6 +226,8 @@ export function groupReviewFlags(flags: readonly BookImportReviewFlag[]): {
 
 export interface BookImportJobDetail extends BookImportJob {
   tests: BookImportJobTest[];
+  /** #1413: ek turların modelleri, tur sırasıyla (boş: ek tur yok). */
+  recheckModels?: string[];
   /** #1266: kurulum onayından sonra paylaşım değiştirilebilir (iş bitmedi, demo değil); seçenekler onaydakiyle aynı. */
   canChangeSharing?: boolean;
   canShareWithSchool?: boolean;
@@ -572,12 +576,25 @@ export interface BookImportReviewApi {
   removeTest(id: string, testId: number): Observable<void>;
   /** Kitap aktarımı: onaylanmamış testi baştan aktar (hızlı eklemede yok). */
   reimportTest?(id: string, testId: number): Observable<void>;
+  /** #1413 Kitap aktarımı: testte yapay zekâ ile bir tur daha (hatalı görünen sayfalar sıradaki modele). */
+  recheckTest?(id: string, testId: number): Observable<void>;
+  /** #1413 Kitap aktarımı: `round`. turu kitabın bu turu görmemiş, uygun ve elle düzeltilmemiş testlerine uygula. */
+  recheckBook?(id: string, round: number): Observable<void>;
   /** #1169 Kitap aktarımı: hatalı tespit edilmiş taslak soruyu testten çıkar (hızlı eklemede yok). */
   removeQuestion?(id: string, testId: number, questionId: number): Observable<void>;
   /** #1303 Kitap aktarımı: soru sayısı doğru (anahtar fazla / eksik okunmuş); sayı uyuşmazlığı işareti kalkar. */
   acceptCount?(id: string, testId: number): Observable<void>;
   /** #1190 Kitap aktarımı: sayfanın görseli (hızlı eklemede yok); #1263 `original`: temizlenmemiş hali. */
   pageImage?(id: string, filePage: number, original?: boolean): Observable<Blob>;
+}
+
+/** #1413: yeniden sormanın düzeltebileceği inceleme işaretleri (sunucuda `BookImportService.CanRecheck`). */
+export const RECHECK_FLAGS: readonly string[] = ['missingNumbers', 'extraQuestions', 'optionCount', 'detectionFailed'];
+
+/** #1413: model kimliğinden kısa ad ("claude-sonnet-5-5" → "Sonnet"). */
+export function modelShortName(id: string): string {
+  const family = /(haiku|sonnet|opus|fable)/i.exec(id)?.[1];
+  return family ? family[0].toUpperCase() + family.slice(1).toLowerCase() : id;
 }
 
 /** #1134: kurulumun etkinlik bölümü olarak planladığı satır (çoktan seçmeli test değil; anahtar beklenmez). */

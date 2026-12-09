@@ -76,6 +76,71 @@ describe('BookImportReviewComponent (#1023)', () => {
     expect(rows().length).toBe(2);
   });
 
+  describe('ai rounds (#1413)', () => {
+    const missing = { code: 'missingNumbers', pages: [4], numbers: [4], found: null, expected: null };
+    const models = ['claude-sonnet-5-5', 'claude-opus-5-5'];
+    const recheckApi = () => ({ recheckTest: vi.fn().mockReturnValue(of(undefined)), recheckBook: vi.fn().mockReturnValue(of(undefined)) });
+    const withModels = () => {
+      fixture.componentRef.setInput('recheckModels', models);
+      fixture.componentInstance.onlyAttention.set(false);
+      fixture.detectChanges();
+    };
+
+    it('recheck_SuspectTest_AsksSonnetFirstThenOpus_AfterConfirm', () => {
+      setup([test({ status: 'NeedsReview', reviewFlags: [missing] }), test({ id: 2, order: 2, testNo: 2, recheckRound: 1, status: 'NeedsReview', reviewFlags: [missing] })],
+        true, recheckApi());
+      withModels();
+
+      expect(button(rows()[0], 'Sonnet ile bir tur daha')).toBeTruthy();
+      expect(button(rows()[1], 'Opus ile bir tur daha')).toBeTruthy();
+      expect(rows()[1].textContent).toContain('Sonnet turu');
+
+      button(rows()[0], 'Sonnet ile bir tur daha').click();
+      fixture.detectChanges();
+      expect(rows()[0].textContent).toContain('Testin taslakları yeniden yazılır.');
+      button(rows()[0], 'Sonnet ile sor').click();
+      expect(api.recheckTest).toHaveBeenCalledWith('a1', 1);
+      expect(changed).toBe(1);
+    });
+
+    it('recheck_NotOfferedForUnfixableFlagsOrAfterTheLastRound', () => {
+      const noAnswer = { code: 'noAnswer', pages: [4], numbers: [2], found: null, expected: null };
+      setup([test({ status: 'NeedsReview', reviewFlags: [noAnswer] }), test({ id: 2, order: 2, testNo: 2, recheckRound: 2, status: 'NeedsReview', reviewFlags: [missing] })],
+        true, recheckApi());
+      withModels();
+
+      expect(text()).not.toContain('ile bir tur daha');
+      expect(el().querySelector('[data-testid="recheck-book"]')).toBeNull();
+    });
+
+    it('recheck_FixedTest_WarnsThatManualFixesAreLost_AndBookRoundSkipsIt', () => {
+      setup([
+        test({ status: 'NeedsReview', reviewFlags: [missing], fixedAt: '2026-12-09T10:00:00Z' }),
+        test({ id: 2, order: 2, testNo: 2, status: 'NeedsReview', reviewFlags: [missing] }),
+        test({ id: 3, order: 3, testNo: 3, status: 'NeedsReview', reviewFlags: [missing] }),
+      ], true, recheckApi());
+      withModels();
+
+      button(rows()[0], 'Sonnet ile bir tur daha').click();
+      fixture.detectChanges();
+      expect(rows()[0].textContent).toContain('elle yaptığın düzeltmeler silinir');
+
+      const bulk = el().querySelector('[data-testid="recheck-book"]') as HTMLButtonElement;
+      expect(bulk.textContent).toContain('Sonnet turunu tüm kitapta uygula (2)');
+      bulk.click();
+      fixture.detectChanges();
+      button(el().querySelector('[data-testid="recheck-book-confirm"]')!, 'Onayla').click();
+      expect(api.recheckBook).toHaveBeenCalledWith('a1', 1);
+    });
+
+    it('recheck_HiddenWithoutModelsOrWhileImporting', () => {
+      setup([test({ status: 'NeedsReview', reviewFlags: [missing] })], false, recheckApi());
+      fixture.componentRef.setInput('recheckModels', models);
+      fixture.detectChanges();
+      expect(text()).not.toContain('ile bir tur daha');
+    });
+  });
+
   it('approve_IsDisabledWhileAnswersAreMissing', () => {
     setup(mixed());
     fixture.componentInstance.onlyAttention.set(false);

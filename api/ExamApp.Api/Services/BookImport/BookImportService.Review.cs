@@ -363,27 +363,88 @@ public sealed partial class BookImportService
         if (job.Status != BookImportJobStatus.ReadyForReview || !IsReviewable(test))
             return RetryBookImportResult.InvalidState;
 
+        await RequeueForReimportAsync(owner, job, [test], ct);
+        return RetryBookImportResult.Queued;
+    }
+
+    /// <summary>
+    /// Issue #1413: "yapay zekâ ile bir tur daha" — test yeniden aktarılır, hatalı görünen sayfaları <c>BookImport:RecheckModels</c>
+    /// sırasının sıradaki modeline de sorulur (ilk tespit ve önceki turlar önbellekten). <paramref name="testId"/> verilirse o test
+    /// bir sonraki tura geçer (elle düzeltmeleri silinir, ekran onay ister); verilmezse <paramref name="round"/>. tur kitabın bu turu
+    /// görmemiş, işaretleri yeniden sormayla düzelebilecek ve elle düzeltilmemiş bütün incelemedeki testlerine uygulanır.
+    /// </summary>
+    public async Task<RetryBookImportResult> RecheckAsync(BookImportOwner owner, Guid id, int? testId, int? round, CancellationToken ct)
+    {
+        var job = await Visible(owner).AsTracking().FirstOrDefaultAsync(j => j.Id == id, ct);
+        if (job is null)
+            return RetryBookImportResult.NotFound;
+        if (job.Status != BookImportJobStatus.ReadyForReview)
+            return RetryBookImportResult.InvalidState;
+
+        List<BookImportJobTest> tests;
+        if (testId is { } single)
+        {
+            var test = await ReviewTestAsync(owner, id, single, ct, tracking: true);
+            if (test is null)
+                return RetryBookImportResult.NotFound;
+            var next = test.RecheckRound + 1;
+            if (!IsReviewable(test) || next > _maxRecheckRound || round is { } wanted && wanted != next || !CanRecheck(test))
+                return RetryBookImportResult.InvalidState;
+            test.RecheckRound = next;
+            tests = [test];
+        }
+        else
+        {
+            if (round is not { } target || target < 1 || target > _maxRecheckRound)
+                return RetryBookImportResult.InvalidState;
+            tests = (await _db.BookImportJobTests.AsTracking()
+                    .Where(t => t.JobId == id && t.RecheckRound < target && t.FixedAt == null && t.WorksheetId != null
+                                && (t.Status == BookImportTestStatus.Done || t.Status == BookImportTestStatus.NeedsReview))
+                    .ToListAsync(ct))
+                .Where(CanRecheck).ToList();
+            if (tests.Count == 0)
+                return RetryBookImportResult.InvalidState;
+            foreach (var test in tests)
+                test.RecheckRound = target;
+        }
+
+        BookImportEvents.Add(_db, job, BookImportEvents.Rechecked, new { tests = tests.Count, rounds = tests.Select(t => t.RecheckRound).Max() });
+        await RequeueForReimportAsync(owner, job, tests, ct);
+        return RetryBookImportResult.Queued;
+    }
+
+    /// <summary>#1413: yeniden sormanın düzeltebileceği işaret (soru sayısı, şık sayısı, okunamayan sayfa) olan test.</summary>
+    internal static bool CanRecheck(BookImportJobTest test) =>
+        BookImportReviewFlag.Parse(test.ReviewFlagsJson).Any(f => f.Code is BookImportReviewFlag.MissingNumbers
+            or BookImportReviewFlag.ExtraQuestions or BookImportReviewFlag.OptionCount or BookImportReviewFlag.DetectionFailed);
+
+    /// <summary>Testlerin taslakları silinir ve testler yeniden aktarılmak üzere kuyruğa girer (#1023 yeniden aktar, #1413 ek tur).</summary>
+    private async Task RequeueForReimportAsync(BookImportOwner owner, BookImportJob job, List<BookImportJobTest> tests, CancellationToken ct)
+    {
         var strategy = _db.Database.CreateExecutionStrategy();
         await strategy.ExecuteAsync(async () =>
         {
             await using var tx = await _db.Database.BeginTransactionAsync(ct);
-            // Eski taslaklar silinir: kalırlarsa devam (ResumeDrafts) onları eski numara ve cevaplarıyla yeniden kullanırdı.
-            await DeleteTestDraftsAsync(test, owner.UserId, ct);
-            test.WorksheetId = null;
-            test.Status = BookImportTestStatus.Pending;
-            test.Error = null;
-            test.QuestionsFound = 0;
-            test.QuestionsSaved = 0;
-            test.DuplicatesSkipped = 0;
-            test.ReviewFlagsJson = null;
-            test.FixedAt = null;
+            foreach (var test in tests)
+            {
+                // Eski taslaklar silinir: kalırlarsa devam (ResumeDrafts) onları eski numara ve cevaplarıyla yeniden kullanırdı.
+                await DeleteTestDraftsAsync(test, owner.UserId, ct);
+                test.WorksheetId = null;
+                test.Status = BookImportTestStatus.Pending;
+                test.Error = null;
+                test.QuestionsFound = 0;
+                test.QuestionsSaved = 0;
+                test.DuplicatesSkipped = 0;
+                test.ReviewFlagsJson = null;
+                test.FixedAt = null;
+            }
             Requeue(job);
             job.Stage = BookImportStage.Questions;
             await _db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
         });
+        var id = job.Id;
         _jobs.Enqueue<BookImportJobRunner>(r => r.RunAsync(id));
-        return RetryBookImportResult.Queued;
     }
 
     /// <summary>Yalnız bu testin taslakları: onaylanmış (etkin) bir soru başka bir yerde kullanılıyor olabilir.</summary>

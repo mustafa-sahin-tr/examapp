@@ -17,6 +17,12 @@
       <mat-icon aria-hidden="true">schedule</mat-icon>{{ t('review.defer', { count: open().length }) }}
     </button>
     }
+    @if (bookRecheck(); as plan) {
+    <button mat-stroked-button type="button" data-testid="recheck-book" [disabled]="busy() !== null"
+      [attr.title]="t('review.recheckBookHint')" (click)="confirmingBookRecheck.set(true)">
+      <mat-icon aria-hidden="true">auto_awesome</mat-icon>{{ t('review.recheckBook', { model: plan.model, count: plan.count }) }}
+    </button>
+    }
     @if (actions() && open().length > 0) {
     <button mat-flat-button type="button" class="bir-head__bulk" [disabled]="approvable() === 0 || busy() !== null || (locked() && !importing())"
       (click)="openApproveAll()">
@@ -33,6 +39,16 @@
     @if (editable()) {
     <button mat-button type="button" data-testid="undefer" (click)="deferChange.emit(false)">{{ t('review.undefer') }}</button>
     }
+  </div>
+  }
+
+  @if (confirmingBookRecheck() && bookRecheck(); as plan) {
+  <div class="bir-confirm" role="alertdialog" aria-labelledby="bir-recheck-text" data-testid="recheck-book-confirm">
+    <span id="bir-recheck-text">{{ t('review.recheckBookConfirm', { model: plan.model, count: plan.count }) }}</span>
+    <div class="bir-confirm__actions">
+      <button mat-stroked-button type="button" (click)="confirmingBookRecheck.set(false)">{{ t('review.cancel') }}</button>
+      <button mat-flat-button type="button" (click)="recheckBook()">{{ t('review.confirm') }}</button>
+    </div>
   </div>
   }
 
@@ -107,6 +123,9 @@
         @if (test.fixedAt) {
         <span class="bir-chip bir-chip--fixed" data-testid="fixed-chip">{{ t('review.fixedChip') }}</span>
         }
+        @if (test.recheckRound && recheckModel(test.recheckRound); as model) {
+        <span class="bir-chip" data-testid="recheck-chip">{{ t('review.recheckChip', { model }) }}</span>
+        }
         @for (flag of test.reviewFlags; track flag.code) {
         <span class="bir-chip">{{ t('reviewFlags.' + flag.code, { found: flag.found, expected: flag.expected }) }}</span>
         }
@@ -149,6 +168,20 @@
           @if (busy() === test.id) { <mat-spinner diameter="16" aria-hidden="true"></mat-spinner> }
           {{ t('review.approve') }}
         </button>
+        @if (nextRecheckRound(test); as round) {
+        @if (recheckingId() === test.id) {
+        <span class="bir-inline-note">{{ t(test.fixedAt ? 'review.recheckFixedWarning' : 'review.recheckWarning') }}</span>
+        <button mat-stroked-button type="button" data-testid="recheck-confirm" (click)="recheck(test)">
+          {{ t('review.recheckConfirm', { model: recheckModel(round) }) }}
+        </button>
+        <button mat-button type="button" (click)="recheckingId.set(null)">{{ t('review.cancel') }}</button>
+        } @else {
+        <button mat-stroked-button type="button" data-testid="recheck-test" [disabled]="busy() !== null"
+          [attr.title]="t('review.recheckHint', { model: recheckModel(round) })" (click)="recheckingId.set(test.id)">
+          <mat-icon aria-hidden="true">auto_awesome</mat-icon>{{ t('review.recheck', { model: recheckModel(round) }) }}
+        </button>
+        }
+        }
         @if (canReimport()) {
         @if (reimportingId() === test.id) {
         <button mat-stroked-button type="button" (click)="reimport(test)">{{ t('review.reimportConfirm') }}</button>

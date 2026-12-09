@@ -666,6 +666,30 @@ public class BookImportController : BaseController
         return RetryResult(await _service.ReimportTestAsync(owner, id, testId, ct));
     }
 
+    /// <summary>Issue #1413: testte yapay zekâ ile bir tur daha (hatalı görünen sayfalar sıradaki güçlü modele; taslaklar yenilenir).</summary>
+    [HttpPost("{id:guid}/tests/{testId:int}/recheck")]
+    [RequiresEntitlement(EntitlementFeatures.BookImport, InPlanOnly = true)]
+    public async Task<IActionResult> RecheckTest(Guid id, int testId, CancellationToken ct)
+    {
+        var owner = await ResolveOwnerAsync(ct);
+        if (owner is null)
+            return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
+        return RetryResult(await _service.RecheckAsync(owner, id, testId, null, ct));
+    }
+
+    /// <summary>
+    /// Issue #1413: verilen turu kitabın bu turu görmemiş, işaretli ve elle düzeltilmemiş bütün incelemedeki testlerine uygula.
+    /// </summary>
+    [HttpPost("{id:guid}/recheck")]
+    [RequiresEntitlement(EntitlementFeatures.BookImport, InPlanOnly = true)]
+    public async Task<IActionResult> RecheckBook(Guid id, [FromQuery] int round, CancellationToken ct)
+    {
+        var owner = await ResolveOwnerAsync(ct);
+        if (owner is null)
+            return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
+        return RetryResult(await _service.RecheckAsync(owner, id, null, round, ct));
+    }
+
     /// <summary>Issue #1023: testi sil — yalnız o testin taslak testi ve taslak soruları.</summary>
     [HttpDelete("{id:guid}/tests/{testId:int}")]
     public async Task<IActionResult> RemoveTest(Guid id, int testId, CancellationToken ct)

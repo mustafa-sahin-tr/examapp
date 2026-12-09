@@ -116,6 +116,9 @@ public class BookImportJobDto
 /// <summary>Issue #1018: takip ekranı — iş + test satırları.</summary>
 public class BookImportJobDetailDto : BookImportJobDto
 {
+    /// <summary>Issue #1413: ek turların modelleri, tur sırasıyla (boş: kapalı).</summary>
+    public IReadOnlyList<string> RecheckModels { get; set; } = [];
+
     public List<BookImportJobTestDto> Tests { get; set; } = new();
 
     /// <summary>Issue #1266: kurulum onayından sonra testlerin paylaşımı değiştirilebilir mi (iş bitmemiş, demo değil, kitap).</summary>
@@ -168,6 +171,9 @@ public class BookImportJobTestDto
 
     /// <summary>Issue #1270: işaretlemede elle düzeltildiyse ilk düzeltmenin zamanı.</summary>
     public DateTime? FixedAt { get; set; }
+
+    /// <summary>Issue #1413: yapılmış yapay zekâ ek turu (0 = yalnız ilk tespit; 1 = Sonnet, 2 = Opus).</summary>
+    public int RecheckRound { get; set; }
 
     /// <summary>
     /// Issue #1176: cevap anahtarının okunduğu dosya sayfası; eski kurulumda kitabın bütün anahtar sayfaları. Anahtar yoksa boş.

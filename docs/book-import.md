@@ -302,12 +302,16 @@ Temizlikte silinen işaretler (`BookImportPage.MarksJson`: harf + kutu) cevap an
   atlanır, yarım test baştan alınır, kaydedilmişler kırpma tekrarı sayılır). Sayfa başına:
   1. Tespit: `ILabelingService.DetectForImportAsync` — işaretleme ekranının "Claude ile tespit"iyle aynı model listesi, etkin prompt,
      kayıt ve önbellek (`LabelingResults`); kullanıcı kotası yok, aktarım bütçesi ve maliyet aşağıda (#1024). Model `BookImport:DetectModel` (varsayılan `claude-haiku-5-5`, izinli listede olmalı).
-     **Hatalı görünen sayfayı yeniden sorma (#1411):** testin bütün sayfaları tespit edildikten sonra bulunan soru sayısı basılı
-     numaradan beklenenle tutmayan (iki sayfalık testte anahtar uzunluğuyla), tespiti başarısız ya da şık sayısı 4 olmayan sorusu olan
-     sayfa güçlü modele yeniden sorulur: `BookImport:RecheckModels` sırası (varsayılan `claude-sonnet-5-5,claude-opus-5-5`, `off`
-     kapatır), model başına bir tur, turda en fazla 10 sayfa; Sonnet'in düzeltemediği sayfa Opus'a gider. Yeni sonuç testin
-     uyuşmazlığını azaltırsa alınır, yoksa önceki kalır. İşaretleme ekranındaki "Tekrar AI'a sor"un otomatiği; maliyet işin
-     bütçesine ve tavanına sayılır. Aynı model sırada tekrar ederse önbelleksiz sorulur (`DetectForImportAsync(force)`).
+     **Yapay zekâ ile bir tur daha (#1411, #1413):** ilk aktarım yalnız tespit modeliyle (Haiku) yapılır, yeniden sorma yok. İncelemede
+     yeniden sormanın düzeltebileceği işareti (eksik / fazla soru, şık sayısı, okunamayan sayfa) olan testte "Sonnet ile bir tur
+     daha", sonra "Opus ile bir tur daha" düğmesi çıkar (`BookImport:RecheckModels` sırası, varsayılan
+     `claude-sonnet-5-5,claude-opus-5-5`, `off` kapatır; `BookImportJobTest.RecheckRound` yapılan tur). Tur testi yeniden aktarır
+     (taslaklar silinir; Haiku ve önceki turların tespitleri önbellekten, ücretsiz): hatalı görünen sayfa (bulunan sayı basılı
+     numaradan beklenenle ya da iki sayfalık testte anahtarla tutmuyor, tespit başarısız, şık sayısı 4 değil) sıradaki modele
+     sorulur, yeni sonuç testin uyuşmazlığını azaltırsa alınır; turda en fazla 10 sayfa. "Turu tüm kitapta uygula" aynı turu bu
+     turu görmemiş, işaretli ve elle düzeltilmemiş bütün incelemedeki testlere uygular (`POST …/recheck?round=n`); tek testte
+     (`POST …/tests/{id}/recheck`) elle düzeltilmiş test de istenebilir, ekran düzeltmelerin silineceğini söyler. Maliyet işin
+     bütçesine ve tavanına sayılır.
   2. Soru olarak yalnız `mcq_question` blokları (etkinlik blokları #1134, aşağıda); okuma sırası (sütun, sonra yukarıdan aşağı), şıksız kök + hemen altındaki şık kutusu birleşir.
   3. `BookQuestionLayout.Prepare`: soru kutusu taşan şıkları içine alır, şıklar Claude'un okuduğu harflere (tam takımsa, #1183)
      ya da (satır, x) sırasına dizilip dolgulanır (25 px),

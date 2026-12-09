@@ -25,6 +25,8 @@ public static class BookImportEvents
     public const string TestFinished = "testFinished";
     public const string Paused = "paused";
     public const string Retried = "retried";
+    /// <summary>#1413: incelemede "yapay zekâ ile bir tur daha" (test sayısı, tur).</summary>
+    public const string Rechecked = "rechecked";
     /// <summary>Kurulum onayında "Kurulumu yeniden çalıştır": tarama ve anahtar okuma baştan (sayfalar ve temizlik kalır).</summary>
     public const string SetupRerun = "setupRerun";
     public const string Continued = "continued";

@@ -40,6 +40,9 @@ public sealed class BookSetupSummary
     /// <summary>#1219: "QR'dan al" arka plan okuması (son başlatılan); hiç başlatılmadıysa null.</summary>
     public BookSetupQrRun? QrRun { get; set; }
 
+    /// <summary>#1421: the AI repair step's result; null when the plan had no problems (or the setup predates it).</summary>
+    public BookSetupRepairNote? Repair { get; set; }
+
     public long InputTokens { get; set; }
     public long OutputTokens { get; set; }
 
@@ -180,8 +183,13 @@ internal sealed class BookSetupStage(
             if (plan.Tests.Count == 0)
                 throw new BookImportFailure("No tests or activity pages were found in the book.");
 
+            BookSetupRepairNote? repair = null;
+            if (BookSetupRepair.Needed(plan))
+                (plan, repair) = await RepairAsync(job, plan, surveyed, firstRead.Concat(secondRead).ToList(),
+                    pages.ToDictionary(p => p.FilePage, p => p.ImageUrl), cost, ct);
+
             var topics = await MapUnitsAsync(job, plan, cost, ct);
-            await SaveAsync(job, plan, topics, qrLinks, cost, ct);
+            await SaveAsync(job, plan, topics, qrLinks, repair, cost, ct);
             logger.LogInformation(
                 "Book import job {JobId}: setup found {Tests} tests, {KeyPages} key pages; cost ${Cost:F4} ({Input} in / {Output} out tokens)",
                 job.Id, plan.Tests.Count, keyPages.Count, cost.Usd, cost.InputTokens, cost.OutputTokens);
@@ -192,6 +200,48 @@ internal sealed class BookSetupStage(
             await budget.FlushAsync();
             await db.SaveChangesAsync(CancellationToken.None);
         }
+    }
+
+    /// <summary>
+    /// #1421: the strong model proposes a corrected test list for a plan with problems; the proposal is used only when
+    /// <see cref="BookSetupRepair.Apply"/> accepts it. A failed call (other than a pause) keeps the plan.
+    /// </summary>
+    private async Task<(BookSetupPlan Plan, BookSetupRepairNote Note)> RepairAsync(BookImportJob job, BookSetupPlan plan,
+        IReadOnlyList<SurveyedPage> surveyed, IReadOnlyList<AnswerKeyRow> keyRows, IReadOnlyDictionary<int, string> images,
+        BookSetupCost cost, CancellationToken ct)
+    {
+        var before = BookSetupRepair.Problems(plan);
+        var (usd, input, output) = (cost.Usd, cost.InputTokens, cost.OutputTokens);
+        BookSetupRepairNote Note(int after, bool applied, string? reason) =>
+            new(before, after, applied, reason, cost.InputTokens - input, cost.OutputTokens - output, cost.Usd - usd);
+        job.StageTotal++;
+        await db.SaveChangesAsync(ct);
+        var doubtful = BookSetupRepair.DoubtfulPages(surveyed, keyRows).Where(images.ContainsKey).ToList();
+        var pageImages = new List<BookPageImage>(doubtful.Count);
+        foreach (var filePage in doubtful)
+            pageImages.Add(await LoadAsync(filePage, images[filePage]));
+
+        IReadOnlyList<RepairedTest> proposal;
+        try
+        {
+            proposal = await ai.RepairSetupAsync(BookSetupRepair.Brief(plan, surveyed, doubtful), pageImages, cost, ct);
+        }
+        catch (BookImportFailure ex)
+        {
+            logger.LogWarning("Book import job {JobId}: setup repair failed, plan kept: {Error}", job.Id, ex.Message);
+            return (plan, Note(before, false, "repair call failed"));
+        }
+        finally
+        {
+            job.StageProcessed++;
+            await db.SaveChangesAsync(ct);
+        }
+
+        var repaired = BookSetupRepair.Apply(plan, surveyed, proposal, doubtful, out var reason);
+        var note = repaired is null ? Note(before, false, reason) : Note(BookSetupRepair.Problems(repaired), true, null);
+        logger.LogInformation("Book import job {JobId}: setup repair {Result} ({Reason}); pages shown {Pages}; cost ${Cost:F4} ({Input} in / {Output} out tokens)",
+            job.Id, repaired is null ? "rejected" : "applied", reason, string.Join(',', doubtful), note.CostUsd, note.InputTokens, note.OutputTokens);
+        return (repaired ?? plan, note);
     }
 
     /// <summary>
@@ -265,7 +315,7 @@ internal sealed class BookSetupStage(
     }
 
     private async Task SaveAsync(BookImportJob job, BookSetupPlan plan, IReadOnlyDictionary<int, int?> topics,
-        IReadOnlyList<BookSetupQr> qrLinks, BookSetupCost cost, CancellationToken ct)
+        IReadOnlyList<BookSetupQr> qrLinks, BookSetupRepairNote? repair, BookSetupCost cost, CancellationToken ct)
     {
         // Başlıkta süre yoksa sınıf ve derse göre varsayılan süre (etkinlik bölümü süresiz kalır).
         var gradeCode = await db.Grades.AsNoTracking().Where(g => g.Id == job.GradeId).Select(g => g.Code).FirstOrDefaultAsync(ct);
@@ -307,6 +357,7 @@ internal sealed class BookSetupStage(
             OrphanRows = (plan.OrphanRows ?? []).ToList(),
             NoAnswerKey = plan.NoAnswerKey,
             QrLinks = qrLinks.ToList(),
+            Repair = repair,
             InputTokens = cost.InputTokens,
             OutputTokens = cost.OutputTokens,
         }.Serialize();

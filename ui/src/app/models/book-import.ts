@@ -338,6 +338,8 @@ export interface BookImportSetup {
   units: BookImportSetupUnit[];
   orphanKeys: string[];
   noAnswerKey: boolean;
+  /** #1421: the AI repair step (problems before / after); null when the plan needed none. */
+  repair?: { before: number; after: number; applied: boolean; inputTokens: number; outputTokens: number; costUsd: number } | null;
   /** #1219: "QR'dan al" kullanılabilir (QR'ı okunabilir test var ve ses hizmeti çalışıyor). */
   qrKeysAvailable?: boolean;
   /** #1219: son "QR'dan al" okuması; hiç başlatılmadıysa null. */

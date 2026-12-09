@@ -302,6 +302,14 @@ Temizlikte silinen işaretler (`BookImportPage.MarksJson`: harf + kutu) cevap an
   değerlendirme testi ünitenin ilk testine karışır) sahip onay ekranında "Sonnet ile yeniden çalıştır" der (sonra "Opus ile");
   `setup/rerun?model=` yalnız yapay zekâ turu modellerini (`BookImport:RecheckModels`) kabul eder. Model `BookImportJob.SetupModel`'e
   yazılır; o işin tarama, anahtar okuma ve eşleme çağrıları bu modelle yapılır, modelsiz yeniden çalıştırma da onu korur.
+- **Kurulum onarımı (#1421):** planda sorun varsa (anahtarsız test, anahtar ≠ sayfadaki soru sayısı, sahipsiz anahtar satırı;
+  kitapta anahtar varsa) kurulum bir kez güçlü modele (hakem modeli, Sonnet; işin `SetupModel`'i varsa o) sorar: metin özeti
+  (sayfa türü / başlık / en büyük soru no, plan, anahtar etiketleri `K<sıra>` ve sahipsiz satırlar) + şüpheli anahtar sayfalarının
+  görselleri (satır okunmayan ya da test sayfalarından önce gelen, en çok 12). Öneri kodda denetlenir (`BookSetupRepair.Apply`):
+  sayfa sınırı, çakışma, etkinlik bölümü, görülmemiş anahtar sayfası, anahtar iki kez, eski testin sayfası kaybolursa ret; sorun
+  sayısı azalmıyorsa ret. Kabulde değişen testler `repaired` bayrağıyla işaretlenir, kurulum özetine `Repair` (önce / sonra, token,
+  maliyet) yazılır; onay ekranı "Yapay zekâ kurulumu düzeltti" satırını, satır çipini ve onarımın maliyetini gösterir. Onay
+  kullanıcıda kalır. Örnek vakalar: Define Türkçe (test sayfaları anahtar sanıldı), Paragraf (denemenin son sayfası ayrı test).
   Maliyet kitap başına ~0,08 $ (Haiku) yerine birkaç dolar; soru tespiti etkilenmez.
 
 ## Soru aktarımı (#1022)

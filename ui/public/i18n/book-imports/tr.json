@@ -354,7 +354,12 @@
     "ready": "{{count}} test aktarılmaya hazır.",
     "confirm": "Onayla ve soruları aktar",
     "confirmFailed": "Kurulum onaylanamadı.",
-    "activitySection": "Çoktan seçmeli değil: etkinlikler cevapsız taslak olarak aktarılır."
+    "activitySection": "Çoktan seçmeli değil: etkinlikler cevapsız taslak olarak aktarılır.",
+    "repaired": "Yapay zekâ kurulumu düzeltti: {{before}} sorun → {{after}}. Değişen testler işaretli; onaylamadan önce bakın.",
+    "repairedRow": "AI düzeltti",
+    "repairedRowTitle": "Bu testin sayfalarını ya da anahtarını yapay zekâ düzeltti",
+    "repairCost": "Onarım",
+    "repairCostValue": "{{cost}} · {{input}} giriş / {{output}} çıkış token"
   },
   "reviewFlags": {
     "countMismatch": "{{found}} soru bulundu, anahtarda {{expected}}",

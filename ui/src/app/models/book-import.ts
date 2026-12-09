@@ -325,6 +325,9 @@ export function stageState(
 /** Issue #1021: kurulum onay ekranı. Anahtar: soru sırasıyla harf (A–E, okunamayan "?"); null = anahtar yok. */
 export interface BookImportSetup {
   isDemo?: boolean;
+  /** #1417: kurulumun çalıştığı model (boş: varsayılan) ve yeniden çalıştırırken seçilebilecek güçlü modeller. */
+  setupModel?: string | null;
+  setupModels?: string[];
   jobId: string;
   bookName: string;
   pageCount: number | null;

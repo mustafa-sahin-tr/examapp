@@ -71,8 +71,11 @@ public sealed partial class BookImportService
     /// tarama ve anahtar okuma yeniden yapılır, test satırları yeniden yazılır (onay ekranındaki düzenlemeler gider). Temizlik
     /// sürerken olmaz; hak onayda düştüğünden yeniden hak düşmez.
     /// </summary>
-    public async Task<RetryBookImportResult> RerunSetupAsync(BookImportOwner owner, Guid id, CancellationToken ct)
+    public async Task<RetryBookImportResult> RerunSetupAsync(BookImportOwner owner, Guid id, CancellationToken ct, string? model = null)
     {
+        // #1417: model verilmezse işin modeli korunur; yalnız daha güçlü modeller (yeniden sorma modelleri) seçilebilir.
+        if (model is not null && !_recheckModels.Contains(model))
+            return RetryBookImportResult.InvalidState;
         var job = await Visible(owner).AsTracking().FirstOrDefaultAsync(j => j.Id == id, ct);
         if (job is null)
             return RetryBookImportResult.NotFound;
@@ -82,7 +85,9 @@ public sealed partial class BookImportService
             || summary.QrRun is { } qrRun && BookQrKeyService.IsActive(qrRun))
             return RetryBookImportResult.InvalidState;
 
-        BookImportEvents.Add(_db, job, BookImportEvents.SetupRerun);
+        BookImportEvents.Add(_db, job, BookImportEvents.SetupRerun, model is null ? null : new { model });
+        if (model is not null)
+            job.SetupModel = model;
         job.Stage = BookImportStage.Setup;
         Requeue(job);
         await _db.SaveChangesAsync(ct);

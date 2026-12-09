@@ -614,6 +614,9 @@ namespace ExamApp.Api.Migrations
                     b.Property<string>("SetupJson")
                         .HasColumnType("text");
 
+                    b.Property<string>("SetupModel")
+                        .HasColumnType("text");
+
                     b.Property<int>("Source")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")

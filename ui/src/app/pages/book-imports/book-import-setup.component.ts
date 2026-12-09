@@ -33,6 +33,7 @@ import {
   ConfirmBookImportSetup,
   bookImportTestCode,
   isActivitySection,
+  modelShortName,
   BookAudienceSchool,
   BookAudienceTeacher,
 } from '../../models/book-import';
@@ -213,8 +214,19 @@ export class BookImportSetupComponent implements OnInit {
   private cleaningPoll?: Subscription;
   private destroyed = false;
   readonly saving = signal(false);
-  /** "Kurulumu yeniden çalıştır" ilk tıkta silahlanır: ikinci tık düzenlemeleri silip kurulumu baştan başlatır. */
-  readonly rerunArmed = signal(false);
+  /**
+   * "Kurulumu yeniden çalıştır" ilk tıkta silahlanır: ikinci tık düzenlemeleri silip kurulumu baştan başlatır. Değer silahlanan
+   * düğmenin modeli ('' = işin modeli; #1417 güçlü model düğmesi için model id'si).
+   */
+  readonly rerunArmed = signal<string | false>(false);
+  /** #1417: kurulumun çalıştığı modelden bir üst model (varsayılan → Sonnet → Opus); yoksa null. */
+  readonly strongerSetupModel = computed(() => {
+    const setup = this.setup();
+    const models = setup?.setupModels ?? [];
+    const current = setup?.setupModel ? models.indexOf(setup.setupModel) : -1;
+    return models[current + 1] ?? null;
+  });
+  readonly modelShortName = modelShortName;
   readonly error = signal<string | null>(null);
   /** Anahtar sayfalarının küçük resimleri (dosya sayfası → object URL); hepsi yan yana gösterilir. */
   readonly keyImages = signal<ReadonlyMap<number, string>>(new Map());
@@ -792,14 +804,13 @@ export class BookImportSetupComponent implements OnInit {
     this.noKeyAcknowledged.set(true);
   }
 
-  rerunSetup(): void {
-    if (!this.rerunArmed()) {
-      this.rerunArmed.set(true);
+  rerunSetup(model = ''): void {
+    if (this.rerunArmed() !== model) {
+      this.rerunArmed.set(model);
       return;
     }
     this.saving.set(true);
-    this.api
-      .rerunSetup(this.jobId())
+    (model ? this.api.rerunSetup(this.jobId(), model) : this.api.rerunSetup(this.jobId()))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.changed.emit(),

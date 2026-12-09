@@ -319,6 +319,37 @@ public class BookImportSetupTests : IDisposable
     }
 
     [Fact]
+    public async Task Rerun_setup_with_a_stronger_model_keeps_that_model_for_the_job_issue1417()
+    {
+        var id = await SetUpAsync();
+        _ai.SurveyModels.ShouldAllBe(m => m == null);
+        var owner = BookImportOwner.Create(OwnerId, []);
+
+        // Yalnız yeniden sorma modelleri seçilebilir.
+        await using (var ctx = _db.NewContext())
+            (await NewService(ctx).RerunSetupAsync(owner, id, default, "claude-made-up")).ShouldBe(RetryBookImportResult.InvalidState);
+        await using (var ctx = _db.NewContext())
+            (await NewService(ctx).RerunSetupAsync(owner, id, default, "claude-sonnet-5-5")).ShouldBe(RetryBookImportResult.Queued);
+
+        _ai.SurveyModels.Clear();
+        await RunAsync(id);
+        _ai.SurveyModels.ShouldNotBeEmpty();
+        _ai.SurveyModels.ShouldAllBe(m => m == "claude-sonnet-5-5");
+        await using (var ctx = _db.NewContext())
+        {
+            (await ctx.BookImportJobs.SingleAsync()).SetupModel.ShouldBe("claude-sonnet-5-5");
+            (await NewService(ctx).GetSetupAsync(owner, id, default))!.SetupModel.ShouldBe("claude-sonnet-5-5");
+        }
+
+        // Model verilmeden yeniden çalıştırma işin modelini korur.
+        await using (var ctx = _db.NewContext())
+            (await NewService(ctx).RerunSetupAsync(owner, id, default)).ShouldBe(RetryBookImportResult.Queued);
+        _ai.SurveyModels.Clear();
+        await RunAsync(id);
+        _ai.SurveyModels.ShouldAllBe(m => m == "claude-sonnet-5-5");
+    }
+
+    [Fact]
     public void Toc_ranges_follow_consecutive_tests_of_a_unit_so_a_misread_unit_does_not_overlap_the_others()
     {
         // 5 Fen: 4. ünite testleri "1" okundu; ünitenin en küçük–en büyük sayfası (1–8) 2. üniteyle çakışırdı.

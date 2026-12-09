@@ -589,6 +589,28 @@ describe('BookImportSetupComponent (#1021)', () => {
     expect(changed).toHaveBeenCalled();
   });
 
+  it('rerunWithStrongerModel_OffersTheNextModelAndSendsIt_issue1417', () => {
+    create(setupData({ setupModels: ['claude-sonnet-5-5', 'claude-opus-5-5'] }));
+    const strong = () => el().querySelector<HTMLButtonElement>('[data-testid="setup-rerun-model"]')!;
+    expect(strong().textContent).toContain('Sonnet');
+
+    strong().click();
+    fixture.detectChanges();
+    expect(api.rerunSetup).not.toHaveBeenCalled();
+    // Yalnız tıklanan düğme silahlanır.
+    expect(el().querySelector('[data-testid="setup-rerun"]')!.textContent).toContain(tr.setup.rerun);
+    strong().click();
+    expect(api.rerunSetup).toHaveBeenCalledWith('a1', 'claude-sonnet-5-5');
+  });
+
+  it('rerunWithStrongerModel_StepsToOpusThenHides_issue1417', () => {
+    create(setupData({ setupModel: 'claude-sonnet-5-5', setupModels: ['claude-sonnet-5-5', 'claude-opus-5-5'] }));
+    expect(el().querySelector('[data-testid="setup-rerun-model"]')!.textContent).toContain('Opus');
+    fixture.componentInstance.setup.set(setupData({ setupModel: 'claude-opus-5-5', setupModels: ['claude-sonnet-5-5', 'claude-opus-5-5'] }));
+    fixture.detectChanges();
+    expect(el().querySelector('[data-testid="setup-rerun-model"]')).toBeNull();
+  });
+
   it('nameTaken_ShowsExistingBookChoiceAndSendsItsId', () => {
     create(setupData({ tests: [setupData().tests[0]] }));
     api.confirmSetup.mockReturnValueOnce(throwError(() => new HttpErrorResponse({

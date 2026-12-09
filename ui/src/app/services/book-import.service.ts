@@ -352,8 +352,9 @@ export class BookImportService {
 
   /** #1234 "Sayfaları temizle": arka planda; işaret rengi verilirse öğrenilmez, bu renk kullanılır. */
   /** Kurulumu baştan çalıştır (tarama + anahtar okuma); onay ekranındaki düzenlemeler gider. */
-  rerunSetup(id: string): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${id}/setup/rerun`, {});
+  /** #1417: `model` verilirse kurulum bu güçlü modelle çalışır ve iş bu modelde kalır. */
+  rerunSetup(id: string, model?: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${id}/setup/rerun`, {}, model ? { params: { model } } : {});
   }
 
   startCleaning(id: string, markColour?: number[]): Observable<void> {

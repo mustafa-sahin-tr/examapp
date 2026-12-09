@@ -530,15 +530,16 @@ public class BookImportController : BaseController
     /// <summary>
     /// Kurulum onayındaki işin kurulumunu baştan çalıştır (tarama + anahtar okuma; sayfalar ve temizlik kalır, onay ekranındaki
     /// düzenlemeler gider). 204 kuyrukta; 409 onay beklemiyor, temizlik sürüyor ya da kitap aktarımı değil.
+    /// <paramref name="model"/> (#1417): kurulumu bu güçlü modelle çalıştır (yeniden sorma modellerinden biri); boş: işin modeli kalır.
     /// </summary>
     [HttpPost("{id:guid}/setup/rerun")]
     [RequiresEntitlement(EntitlementFeatures.BookImport, InPlanOnly = true)]
-    public async Task<IActionResult> RerunSetup(Guid id, CancellationToken ct)
+    public async Task<IActionResult> RerunSetup(Guid id, [FromQuery] string? model = null, CancellationToken ct = default)
     {
         var owner = await ResolveOwnerAsync(ct);
         if (owner is null)
             return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
-        return await _service.RerunSetupAsync(owner, id, ct) switch
+        return await _service.RerunSetupAsync(owner, id, ct, model) switch
         {
             RetryBookImportResult.Queued => NoContent(),
             RetryBookImportResult.NotFound => NotFound(new { message = _localizer["bookImport.notFound"].Value }),

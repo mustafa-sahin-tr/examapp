@@ -291,6 +291,11 @@ public class BookImportSetupDto
 {
     /// <summary>Issue #1032: düzenlemeler kaydedilmez, kitap kaydı yazılmaz.</summary>
     public bool IsDemo { get; set; }
+
+    /// <summary>#1417: kurulumun çalıştığı model (boş: varsayılan) ve kurulumu yeniden çalıştırırken seçilebilecek güçlü modeller.</summary>
+    public string? SetupModel { get; set; }
+    public IReadOnlyList<string> SetupModels { get; set; } = [];
+
     public Guid JobId { get; set; }
     public string BookName { get; set; } = string.Empty;
     public int? PageCount { get; set; }

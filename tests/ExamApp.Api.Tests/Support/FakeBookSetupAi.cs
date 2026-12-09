@@ -29,6 +29,9 @@ public sealed class FakeBookSetupAi : IBookSetupAi
     public List<IReadOnlyList<int>> SurveyBatches { get; } = new();
     public List<(int Page, bool Tiled)> KeyReads { get; } = new();
 
+    /// <summary>#1417: tarama çağrılarının modeli (<see cref="BookSetupCost.Model"/>; boş: varsayılan).</summary>
+    public List<string?> SurveyModels { get; } = new();
+
     /// <summary>#1122: hakem (güçlü model) okumaları; anahtar sayfası → sonuç (tanımsızsa tam sayfa okuması döner).</summary>
     public Dictionary<int, IReadOnlyList<AnswerKeyRow>> StrongKeys { get; } = new();
     public List<int> StrongReads { get; } = new();
@@ -44,6 +47,7 @@ public sealed class FakeBookSetupAi : IBookSetupAi
     {
         await cost.EnsureAsync(ct);
         SurveyBatches.Add(pages.Select(p => p.FilePage).ToList());
+        SurveyModels.Add(cost.Model);
         cost.Add(Model, new LabelingAiUsage(1000, 100));
         if (SurveyFailure is { } failure)
             throw new BookImportFailure(failure);

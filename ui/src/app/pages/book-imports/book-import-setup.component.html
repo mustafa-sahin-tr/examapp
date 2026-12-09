@@ -451,8 +451,16 @@
       @if (!s.isDemo) {
       <button mat-stroked-button type="button" data-testid="setup-rerun" [disabled]="saving() || cleaningRunning()"
         (click)="rerunSetup()" (blur)="rerunArmed.set(false)">
-        {{ rerunArmed() ? t('setup.rerunConfirm') : t('setup.rerun') }}
+        {{ rerunArmed() === '' ? t('setup.rerunConfirm') : t('setup.rerun') }}
       </button>
+      @if (strongerSetupModel(); as model) {
+      <button mat-stroked-button type="button" data-testid="setup-rerun-model" [disabled]="saving() || cleaningRunning()"
+        [title]="t('setup.rerunModelHint', { model: modelShortName(model) })"
+        (click)="rerunSetup(model)" (blur)="rerunArmed.set(false)">
+        {{ rerunArmed() === model ? t('setup.rerunModelConfirm', { model: modelShortName(model) })
+          : t('setup.rerunModel', { model: modelShortName(model) }) }}
+      </button>
+      }
       }
       <button mat-flat-button color="primary" type="button" [disabled]="!canConfirm()" (click)="confirm()">
         {{ t('setup.confirm') }}

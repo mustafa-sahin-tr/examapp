@@ -69,7 +69,7 @@ public sealed partial class BookKeyMatchService(AppDbContext db, IMinIoService m
         {
             Stage = BookImportStage.SetupConfirmation,
         };
-        var cost = new BookSetupCost { Budget = budget };
+        var cost = new BookSetupCost { Budget = budget, Model = job.SetupModel };
         try
         {
             var match = await FromOrphanRowsAsync(test, summary.OrphanRows, cost, ct)

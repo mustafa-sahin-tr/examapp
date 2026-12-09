@@ -354,7 +354,12 @@
     "ready": "{{count}} tests are ready to import.",
     "confirm": "Confirm and import questions",
     "confirmFailed": "The setup could not be confirmed.",
-    "activitySection": "Not multiple choice: activities are imported as drafts without answers."
+    "activitySection": "Not multiple choice: activities are imported as drafts without answers.",
+    "repaired": "AI repaired the setup: {{before}} problems → {{after}}. Changed tests are marked; check them before confirming.",
+    "repairedRow": "AI fixed",
+    "repairedRowTitle": "AI changed this test's pages or answer key",
+    "repairCost": "Repair",
+    "repairCostValue": "{{cost}} · {{input}} input / {{output}} output tokens"
   },
   "reviewFlags": {
     "countMismatch": "{{found}} questions found, {{expected}} in the key",

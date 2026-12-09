@@ -74,6 +74,13 @@ public sealed partial class BookImportService
             }).ToList(),
             OrphanKeys = summary.OrphanKeys,
             NoAnswerKey = summary.NoAnswerKey,
+            Repair = summary.Repair is { } repair
+                ? new BookImportSetupRepairDto
+                {
+                    Before = repair.Before, After = repair.After, Applied = repair.Applied, InputTokens = repair.InputTokens,
+                    OutputTokens = repair.OutputTokens, CostUsd = repair.CostUsd,
+                }
+                : null,
             QrRun = summary.QrRun is { } run
                 ? new BookImportQrRunDto
                 {

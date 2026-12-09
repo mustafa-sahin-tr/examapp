@@ -287,6 +287,17 @@ public class BookImportQuotaDto
 }
 
 /// <summary>Issue #1021: kurulum onay ekranı — kurulum özeti, üniteler ve düzenlenebilir test tablosu.</summary>
+/// <summary>#1421: what the AI repair step did to the setup plan.</summary>
+public class BookImportSetupRepairDto
+{
+    public int Before { get; set; }
+    public int After { get; set; }
+    public bool Applied { get; set; }
+    public long InputTokens { get; set; }
+    public long OutputTokens { get; set; }
+    public decimal CostUsd { get; set; }
+}
+
 public class BookImportSetupDto
 {
     /// <summary>Issue #1032: düzenlemeler kaydedilmez, kitap kaydı yazılmaz.</summary>
@@ -310,6 +321,9 @@ public class BookImportSetupDto
 
     /// <summary>Kitapta cevap anahtarı bulunamadı: sorular cevapsız aktarılır (devam / iptal).</summary>
     public bool NoAnswerKey { get; set; }
+
+    /// <summary>#1421: the AI repair step (problems before / after, applied); null when the plan needed none.</summary>
+    public BookImportSetupRepairDto? Repair { get; set; }
 
     /// <summary>#1219: "QR'dan al" kullanılabilir (ses hizmeti ayarlı ve çalışıyor).</summary>
     public bool QrKeysAvailable { get; set; }

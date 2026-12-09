@@ -38,6 +38,10 @@
       <div><dt>{{ t('setup.keyPages') }}</dt><dd>{{ keyPages().length ? keyPages().join(', ') : '—' }}</dd></div>
       <div><dt>{{ t('setup.selfAssessment') }}</dt><dd>{{ s.selfAssessmentPages.length ? s.selfAssessmentPages.join(', ') : '—' }}</dd></div>
       <div><dt>{{ t('setup.cost') }}</dt><dd>{{ '$' + s.aiCostUsd.toFixed(2) }}</dd></div>
+      @if (s.repair; as repair) {
+      <div data-testid="setup-repair-cost"><dt>{{ t('setup.repairCost') }}</dt>
+        <dd>{{ t('setup.repairCostValue', { cost: '$' + repair.costUsd.toFixed(3), input: repair.inputTokens.toLocaleString(), output: repair.outputTokens.toLocaleString() }) }}</dd></div>
+      }
     </dl>
     @if (s.units.length) {
     <ul class="bis-units" [attr.aria-label]="t('setup.units')">
@@ -50,6 +54,9 @@
       </li>
       }
     </ul>
+    }
+    @if (s.repair?.applied) {
+    <p class="bis-muted" data-testid="setup-repaired">{{ t('setup.repaired', { before: s.repair!.before, after: s.repair!.after }) }}</p>
     }
     @if (s.orphanKeys.length) {
     <details class="bis-orphans">
@@ -190,7 +197,11 @@
               <mat-checkbox [checked]="row.include" (change)="update(row, { include: $event.checked })"
                 [aria-label]="t('setup.includeTest', { unit: row.unit, no: row.testNo })"></mat-checkbox>
             </td>
-            <th scope="row" class="bis-code">{{ testCode(row) }}</th>
+            <th scope="row" class="bis-code">{{ testCode(row) }}
+              @if (row.flags.includes('repaired')) {
+              <span class="bis-chip bis-key__ai" data-testid="repaired-chip" [attr.title]="t('setup.repairedRowTitle')">{{ t('setup.repairedRow') }}</span>
+              }
+            </th>
             <td colspan="2">
               <mat-form-field class="bis-field bis-field--title" appearance="outline" subscriptSizing="dynamic">
                 <input matInput [ngModel]="row.title" (ngModelChange)="update(row, { title: $event })" maxlength="300"

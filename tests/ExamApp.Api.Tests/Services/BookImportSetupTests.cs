@@ -350,6 +350,50 @@ public class BookImportSetupTests : IDisposable
     }
 
     [Fact]
+    public async Task Setup_with_problems_is_repaired_by_ai_when_the_proposal_checks_out_issue1421()
+    {
+        // Test 1-02's key row was read as "3-07": the test has no key and the row is an orphan (2 problems).
+        _ai.Keys[5] = ([Row(1, 1, "ABCD"), Row(3, 7, "DDA")], [Row(1, 1, "ABCD"), Row(3, 7, "DDA")]);
+        _ai.Repair.AddRange([new RepairedTest(2, 3, 1, 1, null, false, "K1", 4), new RepairedTest(4, 4, 1, 2, null, false, "3-07", 3)]);
+        var id = await SetUpAsync();
+
+        _ai.RepairCalls.Single().Brief.ShouldContain("3-07: 3 answers");
+        await using var check = _db.NewContext();
+        var tests = await check.BookImportJobTests.Where(t => t.JobId == id).OrderBy(t => t.Order).ToListAsync();
+        tests.Select(t => (t.Unit, t.TestNo, t.AnswerKey)).ShouldBe([(1, 1, "ABCD"), (1, 2, "DDA")]);
+        tests[1].FlagsJson.ShouldBe("[\"repaired\"]");
+        var summary = BookSetupSummary.Parse((await check.BookImportJobs.SingleAsync()).SetupJson)!;
+        summary.OrphanKeys.ShouldBeEmpty();
+        summary.Repair.ShouldBe(new BookSetupRepairNote(2, 0, true, null, 3000, 300, 0.0033m)); // the fake repair call's usage
+        (await NewService(check).GetSetupAsync(BookImportOwner.Create(OwnerId, []), id, default))!.Repair!.Applied.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Setup_repair_is_skipped_for_a_clean_plan_issue1421()
+    {
+        await SetUpAsync();
+        _ai.RepairCalls.ShouldBeEmpty();
+        await using var check = _db.NewContext();
+        BookSetupSummary.Parse((await check.BookImportJobs.SingleAsync()).SetupJson)!.Repair.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Setup_repair_with_a_bad_proposal_keeps_the_plan_issue1421()
+    {
+        _ai.Keys[5] = ([Row(1, 1, "ABCD"), Row(3, 7, "DDA")], [Row(1, 1, "ABCD"), Row(3, 7, "DDA")]);
+        _ai.Repair.Add(new RepairedTest(2, 3, 1, 1, null, false, "K1", 4)); // drops test 1-02's page
+        var id = await SetUpAsync();
+
+        _ai.RepairCalls.Count.ShouldBe(1);
+        await using var check = _db.NewContext();
+        (await check.BookImportJobTests.Where(t => t.JobId == id).OrderBy(t => t.Order).Select(t => t.AnswerKey).ToListAsync())
+            .ShouldBe(["ABCD", null]);
+        var summary = BookSetupSummary.Parse((await check.BookImportJobs.SingleAsync()).SetupJson)!;
+        summary.OrphanKeys.ShouldBe(["3-07"]);
+        summary.Repair.ShouldBe(new BookSetupRepairNote(2, 2, false, "page 4 of a test is no longer covered", 3000, 300, 0.0033m));
+    }
+
+    [Fact]
     public void Toc_ranges_follow_consecutive_tests_of_a_unit_so_a_misread_unit_does_not_overlap_the_others()
     {
         // 5 Fen: 4. ünite testleri "1" okundu; ünitenin en küçük–en büyük sayfası (1–8) 2. üniteyle çakışırdı.

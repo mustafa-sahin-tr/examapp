@@ -36,6 +36,19 @@ public sealed class FakeBookSetupAi : IBookSetupAi
     public Dictionary<int, IReadOnlyList<AnswerKeyRow>> StrongKeys { get; } = new();
     public List<int> StrongReads { get; } = new();
 
+    /// <summary>#1421: the repair step's proposal (empty: none) and the briefs / pages it was asked with.</summary>
+    public List<RepairedTest> Repair { get; } = new();
+    public List<(string Brief, IReadOnlyList<int> Pages)> RepairCalls { get; } = new();
+
+    public async Task<IReadOnlyList<RepairedTest>> RepairSetupAsync(string brief, IReadOnlyList<BookPageImage> pages, BookSetupCost cost,
+        CancellationToken ct)
+    {
+        await cost.EnsureAsync(ct);
+        cost.Add(Model, new LabelingAiUsage(3000, 300));
+        RepairCalls.Add((brief, pages.Select(p => p.FilePage).ToList()));
+        return Repair.ToList();
+    }
+
     public static SurveyedPage DefaultPage(int filePage) =>
         new(filePage, BookPageKind.Test, filePage, filePage == 1 ? 1 : null, filePage == 1 ? 1 : null, filePage == 1 ? "Test" : null);
 

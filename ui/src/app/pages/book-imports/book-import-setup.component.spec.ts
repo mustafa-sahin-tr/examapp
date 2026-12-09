@@ -298,6 +298,29 @@ describe('BookImportSetupComponent (#1021)', () => {
     expect(text()).not.toContain(tr.setup.noKeyForTest);
   });
 
+  it('repair_ShowsWhatTheAiChanged_AndMarksRepairedTests_issue1421', () => {
+    create(setupData({
+      repair: { before: 3, after: 0, applied: true, inputTokens: 21500, outputTokens: 1800, costUsd: 0.0921 },
+      tests: [
+        { order: 1, unit: 1, testNo: 1, title: 'T', minutes: null, fileFrom: 1, fileTo: 2, expectedQuestions: 3,
+          answerKey: 'ABC', keyConflicts: null, flags: [] },
+        { order: 2, unit: 1, testNo: 2, title: 'U', minutes: null, fileFrom: 3, fileTo: 5, expectedQuestions: 3,
+          answerKey: 'DDA', keyConflicts: null, flags: ['repaired'] },
+      ],
+    }));
+
+    expect(el().querySelector('[data-testid="setup-repaired"]')!.textContent).toContain('3');
+    expect(el().querySelectorAll('[data-testid="repaired-chip"]').length).toBe(1);
+    expect(el().querySelector('[data-testid="setup-repair-cost"]')!.textContent).toContain('$0.092');
+  });
+
+  it('repair_NotApplied_ShowsNothing_issue1421', () => {
+    create(setupData({ repair: { before: 2, after: 2, applied: false, inputTokens: 900, outputTokens: 50, costUsd: 0.004 } }));
+    expect(el().querySelector('[data-testid="setup-repaired"]')).toBeNull();
+    // The call was paid for even when its proposal was rejected.
+    expect(el().querySelector('[data-testid="setup-repair-cost"]')!.textContent).toContain('$0.004');
+  });
+
   it('enterKey_OpensEmptyCellsForAKeylessTest_AndSendsTypedKey', () => {
     create(setupData({
       tests: [{ order: 1, unit: 1, testNo: 8, title: 'T', minutes: null, fileFrom: 7, fileTo: 8, expectedQuestions: 3,

@@ -90,6 +90,14 @@ public interface IBookSetupAi
     /// </summary>
     Task<string?> FindKeyAsync(IReadOnlyList<BookPageImage> keyPages, KeyMatchTest test, IReadOnlyList<KeyMatchTest> neighbours,
         bool tiled, bool strong, BookSetupCost cost, CancellationToken ct);
+
+    /// <summary>
+    /// #1421: proposes the corrected test list of an inconsistent setup plan (strong model; <paramref name="brief"/> from
+    /// <see cref="BookSetupRepair.Brief"/>, <paramref name="pages"/> the doubtful pages). Empty when the model has no proposal;
+    /// <see cref="BookSetupRepair.Apply"/> checks it.
+    /// </summary>
+    Task<IReadOnlyList<RepairedTest>> RepairSetupAsync(string brief, IReadOnlyList<BookPageImage> pages, BookSetupCost cost,
+        CancellationToken ct);
 }
 
 /// <summary>
@@ -100,8 +108,8 @@ public interface IBookSetupAi
 /// </summary>
 public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
 {
-    /// <summary>1: ilk sürüm (#1021). 2: test başlığı olmayan bölümlü kitaplar ve test numarasız anahtarlar (#1122). 5: "AI ile eşle" (sahipsiz anahtar satırı → anahtarsız test). 7: etkinlik sayfası türü (#1134). 8: ünite sayfa altından da okunur, şıklı soru olan sayfa test, etkinlik sayfasında test no, deneme sınavları (exam).</summary>
-    public const int SchemaRevision = 8;
+    /// <summary>1: ilk sürüm (#1021). 2: test başlığı olmayan bölümlü kitaplar ve test numarasız anahtarlar (#1122). 5: "AI ile eşle" (sahipsiz anahtar satırı → anahtarsız test). 7: etkinlik sayfası türü (#1134). 8: ünite sayfa altından da okunur, şıklı soru olan sayfa test, etkinlik sayfasında test no, deneme sınavları (exam). 9: kurulum onarımı (#1421).</summary>
+    public const int SchemaRevision = 9;
 
     public const string DefaultSurveyModel = "claude-haiku-5-5";
     public const string DefaultAnswerKeyModel = "claude-haiku-5-5";
@@ -175,6 +183,22 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
         "You find one test's row in the answer key (Cevap Anahtarı) pages of a Turkish school question bank and transcribe it " +
         "exactly as printed. Every answer is one letter A, B, C, D or E; use \"?\" for a cell you cannot read. Never infer an " +
         "answer that is not printed. If you are not sure which row belongs to the test, answer found=false.";
+
+    private const string RepairSystemPrompt =
+        "You repair the import plan of a scanned Turkish school question bank. The plan was built from a quick per-page survey " +
+        "and an answer key read separately; it has problems: tests without a key, a key whose answer count differs from the " +
+        "questions seen on the test's pages, or key rows that matched no test. Typical causes: a test's last page surveyed as a " +
+        "separate test, test pages surveyed as answer key pages, or tests numbered differently from the key. A test's questions " +
+        "are numbered from 1 and continue across its pages; a key row fits a test when its answer count equals the test's " +
+        "highest question number. Use only the given facts and images; when unsure keep the current test unchanged.";
+
+    private const string RepairInstruction =
+        "Give the corrected list of all tests (not the activity sections) in book order. For each: fileFrom, fileTo, unit, " +
+        "testNo, title, exam (true for exam / deneme sections), key (a key label from the plan or the unmatched rows, or null) " +
+        "and questions (the test's question count). Keep tests without problems exactly as they are (same pages and key label). " +
+        "Every page of a current test must stay in some test; never use a key label twice.";
+
+    private const int RepairMaxOutputTokens = 16000;
 
     private readonly IChatClient? _chat;
     private readonly LabelingAiOptions _options;
@@ -409,6 +433,36 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
         return found is { Found: true, Answers: { Length: > 0 } answers } ? answers.Trim().ToUpperInvariant() : null;
     }
 
+    public async Task<IReadOnlyList<RepairedTest>> RepairSetupAsync(string brief, IReadOnlyList<BookPageImage> pages,
+        BookSetupCost cost, CancellationToken ct)
+    {
+        var content = new List<AIContent> { new TextContent(brief) };
+        foreach (var page in pages)
+        {
+            content.Add(new TextContent($"File page {page.FilePage}:"));
+            content.Add(new DataContent(Encode(page.Image, SurveyImageEdge, null), "image/jpeg"));
+        }
+
+        content.Add(new TextContent(RepairInstruction));
+        var model = Model(cost.Model ?? _tieBreakModelId);
+        RepairPlan plan;
+        try
+        {
+            plan = await AskAsync<RepairPlan>(model, RepairMaxOutputTokens, RepairSystemPrompt, content, cost, ct, retryTruncated: true);
+        }
+        catch (LabelingAiException ex) when (ex.Truncated)
+        {
+            _logger.LogWarning("[BookSetup] Setup repair was truncated; no proposal");
+            return [];
+        }
+
+        return (plan.Tests ?? [])
+            .Where(t => t is not null)
+            .Select(t => new RepairedTest(t.FileFrom, t.FileTo, t.Unit, t.TestNo, t.Title, t.Exam, string.IsNullOrWhiteSpace(t.Key) ? null : t.Key.Trim(),
+                Positive(t.Questions)))
+            .ToList();
+    }
+
     public void Dispose() => _chat?.Dispose();
 
     private async Task<T> AskAsync<T>(LabelingAiModelOption model, int maxOutputTokens, string system, List<AIContent> content,
@@ -530,6 +584,14 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
     internal sealed record UnitTopics(List<UnitTopic> Units);
 
     internal sealed record KeyMatches(List<KeyMatch> Matches);
+
+    internal sealed record RepairPlan([property: Description("All tests except activity sections, in book order.")] List<RepairTestRow> Tests);
+
+    internal sealed record RepairTestRow(
+        int FileFrom, int FileTo, int Unit, int TestNo, string? Title,
+        [property: Description("True for an exam (deneme) section.")] bool Exam,
+        [property: Description("Key label from the plan (\"K12\") or the unmatched rows (\"1-09\", \"S03\"); null when none fits.")] string? Key,
+        [property: Description("The test's question count.")] int? Questions);
 
     internal sealed record FoundKey(
         bool Found,

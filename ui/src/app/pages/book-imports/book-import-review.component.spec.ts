@@ -133,6 +133,13 @@ describe('BookImportReviewComponent (#1023)', () => {
       expect(api.recheckBook).toHaveBeenCalledWith('a1', 1);
     });
 
+    it('recheck_OfferedForACountMismatchWithTheKey', () => {
+      const count = { code: 'countMismatch', pages: [], numbers: null, found: 6, expected: 18 };
+      setup([test({ status: 'NeedsReview', reviewFlags: [count] })], true, recheckApi());
+      withModels();
+      expect(button(rows()[0], 'Sonnet ile bir tur daha')).toBeTruthy();
+    });
+
     it('recheck_HiddenWithoutModelsOrWhileImporting', () => {
       setup([test({ status: 'NeedsReview', reviewFlags: [missing] })], false, recheckApi());
       fixture.componentRef.setInput('recheckModels', models);

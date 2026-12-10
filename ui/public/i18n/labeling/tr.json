@@ -29,6 +29,7 @@
     "banner": "Kitap aktarımı düzeltmesi: {{book}} · {{test}} · sayfa {{page}}. Kaydedince bu sayfanın taslak soruları bunlarla değişir.",
     "back": "İncelemeye dön",
     "loadingPage": "Sayfa yükleniyor…",
+    "flagsTitle": "İncelemedeki uyarılar:",
     "loading": "Aktarım sayfası açılıyor…",
     "loadFailed": "Aktarım sayfası açılamadı.",
     "save": "Taslakları değiştir",

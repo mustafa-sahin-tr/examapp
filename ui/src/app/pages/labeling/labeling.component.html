@@ -99,6 +99,22 @@
     <app-labeling-key-page [jobId]="f.jobId" [pages]="[f.filePage]" original />
     }
   </div>
+  @if (fixFlags(); as flags) {
+  <!-- #1427: incelemenin bu sayfa için verdiği uyarılar; neye bakılacağı tuvalde de görünsün. -->
+  <div class="lb-fix-flags" role="note" data-testid="labeling-fix-flags" *transloco="let b; prefix: 'book-imports'">
+    <mat-icon class="lb-fix-flags__icon" aria-hidden="true">flag</mat-icon>
+    <span class="lb-fix-flags__label">{{ t('fix.flagsTitle') }}</span>
+    @for (flag of flags.rest; track flag.code) {
+    <span class="lb-fix-flags__item">{{ b('reviewFlags.' + flag.code, { found: flag.found, expected: flag.expected }) }}</span>
+    }
+    @for (item of flags.items; track item.number) {
+    <span class="lb-fix-flags__item">
+      @if (item.number != null) { <b>{{ item.number }}:</b>{{ ' ' }} }
+      @for (code of item.codes; track code; let last = $last) {{{ b('reviewFlagsShort.' + code) }}{{ last ? '' : ', ' }}}
+    </span>
+    }
+  </div>
+  }
   } @else if (fixLoading()) {
   <div class="lb-state" role="status">
     <mat-spinner diameter="28" aria-hidden="true"></mat-spinner>

@@ -29,6 +29,7 @@
     "banner": "Book import fix: {{book}} · {{test}} · page {{page}}. Saving replaces this page's draft questions.",
     "back": "Back to review",
     "loadingPage": "Loading the page…",
+    "flagsTitle": "Review warnings:",
     "loading": "Opening the import page…",
     "loadFailed": "The import page could not be opened.",
     "save": "Replace drafts",

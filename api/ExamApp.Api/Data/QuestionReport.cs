@@ -9,7 +9,9 @@ public enum QuestionReportReason
     WrongAnswer = 1,
     Unreadable = 2,
     WrongContent = 3,
-    Other = 4
+    Other = 4,
+    /// <summary>#1425: sistem bulgusu — şık kesimi yazıyı bölüyor (#1423 taraması düzeltemedi).</summary>
+    OptionCut = 5
 }
 
 public enum QuestionReportStatus
@@ -41,10 +43,11 @@ public class QuestionReport : BaseEntity
     [ForeignKey(nameof(QuestionId))]
     public Question Question { get; set; } = null!;
 
-    public int ReporterUserId { get; set; }
+    /// <summary>Bildiren öğrenci; #1425 sistem bulgusunda null.</summary>
+    public int? ReporterUserId { get; set; }
 
-    /// <summary>Bildirimin yapıldığı test oturumu.</summary>
-    public int TestInstanceId { get; set; }
+    /// <summary>Bildirimin yapıldığı test oturumu; #1425 sistem bulgusunda null.</summary>
+    public int? TestInstanceId { get; set; }
 
     public QuestionReportReason Reason { get; set; }
 

@@ -30,6 +30,8 @@ const report = (overrides: Partial<QuestionReportItem> = {}): QuestionReportItem
   outcomeNote: null,
   reviewedAt: null,
   reviewedByMe: false,
+  fromSystem: false,
+  canEditLayout: false,
   ...overrides,
 });
 
@@ -147,6 +149,41 @@ describe('QuestionReportsComponent (#781)', () => {
     expect(outcome).toContain('Key is right');
     expect(outcome).toContain('Sen · 06.11.2026');
     expect(root().querySelector('[data-testid="report-fix"]')).toBeNull();
+  });
+
+  it('#1425: a system finding shows its chip and the choice editor opens, saving closes it as fixed', async () => {
+    flushList([report({ reason: 'optionCut', reasons: ['optionCut'], note: null, notes: [], fromSystem: true, canEditLayout: true })]);
+    expect(root().querySelector('[data-testid="report-system"]')?.textContent).toContain('Sistem buldu');
+    expect(root().textContent).toContain('Şık kesimi yazıyı bölüyor');
+
+    (root().querySelector('[data-testid="report-edit-layout"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    http.expectOne('/api/exam/questions/42/layout').flush({
+      questionId: 42, bookId: 3, filePage: 23, number: '8', pageWidth: 1000, pageHeight: 1400,
+      question: { x: 100, y: 100, width: 600, height: 400 },
+      choices: [{ x: 100, y: 300, width: 600, height: 50 }, { x: 100, y: 350, width: 600, height: 50 }],
+      suggested: [{ x: 100, y: 310, width: 600, height: 40 }, { x: 100, y: 350, width: 600, height: 60 }],
+      suggestionCut: false, cut: true,
+    });
+    http.expectOne('/api/exam/labeling/books/3/pages/23/image').flush(new Blob(['x']));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const overlay = document.body;
+    (overlay.querySelector('[data-testid="layout-suggest"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (overlay.querySelector('[data-testid="layout-save"]') as HTMLButtonElement).click();
+    const save = http.expectOne('/api/exam/questions/42/layout');
+    expect(save.request.method).toBe('PUT');
+    expect(save.request.body.choices[0]).toEqual({ x: 100, y: 310, width: 600, height: 40 });
+    expect(save.request.body.question).toEqual({ x: 100, y: 100, width: 600, height: 400 });
+    save.flush(null);
+    await fixture.whenStable();
+
+    const reviewed = http.expectOne('/api/exam/questions/reports/7/reviewed');
+    expect(reviewed.request.body).toEqual({ outcome: 'fixed', note: null });
+    reviewed.flush(null);
+    flushList([]);
   });
 
   it('shows a retry when the list cannot load', () => {

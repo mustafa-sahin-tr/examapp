@@ -361,9 +361,17 @@ Temizlikte silinen işaretler (`BookImportPage.MarksJson`: harf + kutu) cevap an
   tarafa kalır; sol / sağ kenar dışa, komşuya girmeden. Soru kutusu taşınan şıkları kapsar. Taşınamayan kenar (120 px içinde
   boşluk yok, görsel satırı, örtüşme) `optionCut` işaretidir ve sayfayı yeniden sorma turlarında şüpheli yapar. İşaretleme
   ekranının kitap düzeni (`PrepareForCanvas`) aynı kuralı uygular. Eski aktarımlar: `POST /api/exam/book-imports/{id}/option-cuts`
-  (`apply=false` rapor; `apply=true` düzeltilebilen şıkları `question.jpg`'den yeni anahtarla yeniden keser, en üst şık değiştiyse
-  `question-v2.jpg`'yi yeniden yazar, kalanları `optionCut` ile işaretler; `Done` test incelemeye döner, onaylı test durumunu korur).
-  Örnek kitapta (Define Din Kültürü SB) 680 sorudan 44'ü kesikti: 35'i düzeldi, 9'u işaretlendi.
+  (`apply=false` rapor; `apply=true` düzeltilebilenleri sayfadan yeniden keser, kalanları işaretler; `Done` test incelemeye döner,
+  onaylı test durumunu korur, sorusu kuyruğa düşer — #1425).
+  Örnek kitapta (Define Din Kültürü SB) 673 sorudan 44'ü kesik.
+- **Düzeltilecek sorular (#1425):** `/question-reports` öğrenci bildirimleriyle sistem bulgularını tek kuyrukta toplar
+  (`QuestionReport.ReporterUserId` / `TestInstanceId` null = sistem; neden `optionCut`; satırda "Sistem buldu"). Tarama onaylı
+  testte düzeltemediği soruya açık sistem bildirimi açar (soru başına bir), diğer testlerde test işareti kalır. Kitap sorusunda
+  (kaynakta kitap + kutu, aktarılmış sayfa) "Şıkları düzelt" sayfa üzerinde kutu düzenleyicisini açar: `GET/PUT
+  /api/exam/questions/{id}/layout` (soru sahibi / admin), mürekkep önerisi, kaydedince `QuestionLayoutService` soru, v2 ve şık
+  görsellerini kitap sayfasından YENİ klasöre keser (önbellek eski görseli vermez; v2 adı kuralı korunur), `Question` / `Answer` /
+  `QuestionSource` kutuları güncellenir, `CropSha256` değişmez (yeniden aktarımda soru yine atlanır); bildirim "Düzeltildi" ile
+  kapanır. Tarama da bu yeniden kesimi kullanır: soru kutusu taşan şıkları kapsayacak kadar büyür.
 - Takip ekranı test başına bulunan / anahtardaki / kaydedilen / atlanan sayıları ve işaretleri sayfa ve soru numarasıyla gösterir.
 
 ## Etkinlik sayfaları (#1134)

@@ -161,3 +161,10 @@
     flex-wrap: wrap;
   }
 }
+
+// #1425: sistem bulgusu etiketi.
+.report-tag--system {
+  border-color: var(--ms-info-border);
+  background: var(--ms-info-surface-weak);
+  color: var(--ms-info-text);
+}

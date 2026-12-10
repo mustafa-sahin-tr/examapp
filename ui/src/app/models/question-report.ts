@@ -1,5 +1,8 @@
 export type QuestionReportReason = 'wrongAnswer' | 'unreadable' | 'wrongContent' | 'other';
 
+/** #1425: listede görünen nedenler; `optionCut` sistem bulgusu (öğrenci seçemez). */
+export type QuestionReportListReason = QuestionReportReason | 'optionCut';
+
 export const QUESTION_REPORT_REASONS: readonly QuestionReportReason[] = [
   'wrongAnswer',
   'unreadable',
@@ -28,8 +31,8 @@ export interface QuestionReportItem {
   id: number;
   questionId: number;
   questionImageUrl: string | null;
-  reason: QuestionReportReason;
-  reasons: QuestionReportReason[];
+  reason: QuestionReportListReason;
+  reasons: QuestionReportListReason[];
   note: string | null;
   notes: string[];
   reportCount: number;
@@ -42,6 +45,10 @@ export interface QuestionReportItem {
   outcomeNote: string | null;
   reviewedAt: string | null;
   reviewedByMe: boolean;
+  /** #1425: satırda sistem bulgusu var. */
+  fromSystem: boolean;
+  /** #1425: kitap sorusu, şık kutuları sayfada düzenlenebilir. */
+  canEditLayout: boolean;
 }
 
 export interface ReviewQuestionReport {
@@ -52,4 +59,32 @@ export interface ReviewQuestionReport {
 export interface QuestionReportPage {
   totalCount: number;
   items: QuestionReportItem[];
+}
+
+/** #1425: sayfa pikseli kutu. */
+export interface PageBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** #1425: kitap sorusunun sayfadaki düzeni; `suggested` mürekkebe göre önerilen şık kutuları (kenarlar temizse null). */
+export interface QuestionLayout {
+  questionId: number;
+  bookId: number;
+  filePage: number;
+  number: string | null;
+  pageWidth: number;
+  pageHeight: number;
+  question: PageBox;
+  choices: PageBox[];
+  suggested: PageBox[] | null;
+  suggestionCut: boolean;
+  cut: boolean;
+}
+
+export interface SaveQuestionLayout {
+  question: PageBox;
+  choices: PageBox[];
 }

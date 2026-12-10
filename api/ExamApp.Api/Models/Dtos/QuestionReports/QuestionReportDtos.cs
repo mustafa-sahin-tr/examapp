@@ -69,6 +69,12 @@ public class QuestionReportItemDto
     public string? OutcomeNote { get; set; }
     public DateTime? ReviewedAt { get; set; }
     public bool ReviewedByMe { get; set; }
+
+    /// <summary>#1425: satırda sistem bulgusu var (öğrenci bildirimi değil).</summary>
+    public bool FromSystem { get; set; }
+
+    /// <summary>#1425: kitap sorusu; şık kutuları sayfa üzerinde düzenlenebilir.</summary>
+    public bool CanEditLayout { get; set; }
 }
 
 public class QuestionReportPageDto

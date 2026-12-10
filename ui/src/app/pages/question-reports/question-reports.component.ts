@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -15,6 +16,7 @@ import {
   QuestionReportOutcome,
 } from '../../models/question-report';
 import { QuestionReportService } from '../../services/question-report.service';
+import { QuestionLayoutDialogComponent, QuestionLayoutDialogData } from './question-layout-dialog.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
 const QUESTION_REPORTS_SCOPE = 'question-reports';
@@ -36,6 +38,7 @@ const PAGE_SIZE = 20;
 })
 export class QuestionReportsComponent implements OnInit {
   private readonly reports = inject(QuestionReportService);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly pageSize = PAGE_SIZE;
   protected readonly status = signal<QuestionReportListStatus>('Open');
@@ -70,6 +73,22 @@ export class QuestionReportsComponent implements OnInit {
 
   protected startFix(item: QuestionReportItem): void {
     this.fixing.update((ids) => new Set(ids).add(item.id));
+  }
+
+  /** #1425: kitap sorusunun şık kutularını sayfada düzenler; kaydedilince bildirim "Düzeltildi" ile kapanır. */
+  protected editLayout(item: QuestionReportItem): void {
+    this.dialog
+      .open<QuestionLayoutDialogComponent, QuestionLayoutDialogData, boolean>(QuestionLayoutDialogComponent, {
+        data: { questionId: item.questionId },
+        maxWidth: '96vw',
+        autoFocus: false,
+      })
+      .afterClosed()
+      .subscribe((saved) => {
+        if (saved) {
+          this.markReviewed(item, 'fixed');
+        }
+      });
   }
 
   protected askNoIssue(item: QuestionReportItem): void {

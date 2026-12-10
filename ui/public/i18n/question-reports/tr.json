@@ -1,6 +1,6 @@
 {
-  "title": "Soru Bildirimleri",
-  "subtitle": "Öğrencilerin sorularınla ilgili bildirdiği sorunlar. Bildirenin adı gösterilmez.",
+  "title": "Düzeltilecek Sorular",
+  "subtitle": "Öğrencilerin bildirdiği ve sistemin bulduğu sorunlar. Bildirenin adı gösterilmez.",
   "statusLabel": "Bildirim durumu",
   "status": {
     "open": "Bekleyen",
@@ -10,7 +10,8 @@
     "wrongAnswer": "Cevap yanlış olabilir",
     "unreadable": "Soru okunmuyor",
     "wrongContent": "Soruda hata var",
-    "other": "Başka bir sorun"
+    "other": "Başka bir sorun",
+    "optionCut": "Şık kesimi yazıyı bölüyor"
   },
   "imageAlt": "Bildirilen soru",
   "noImage": "Görselsiz soru",
@@ -37,5 +38,21 @@
     "noIssue": "Sorun yok",
     "reviewed": "İncelendi"
   },
-  "reviewedByMe": "Sen · {{date}}"
+  "reviewedByMe": "Sen · {{date}}",
+  "fromSystem": "Sistem buldu",
+  "editLayout": "Şıkları düzelt",
+  "layout": {
+    "title": "Şık kutuları",
+    "number": "{{n}}. soru",
+    "hint": "Kutuyu sürükle, sağ alt köşesinden boyutlandır. Kaydedince soru ve şık görselleri kitap sayfasından yeniden kesilir.",
+    "cutNoSuggestion": "Sistem bu soruyu kendiliğinden düzeltemedi; kutuları elle ayarla.",
+    "suggestionPartial": "Öneri bazı kenarları düzeltemedi; uyguladıktan sonra kontrol et.",
+    "suggest": "Öneriyi uygula",
+    "reset": "Geri al",
+    "cancel": "Vazgeç",
+    "save": "Kaydet ve kapat",
+    "loading": "Yükleniyor…",
+    "loadError": "Soru düzeni yüklenemedi.",
+    "saveError": "Kaydedilemedi. Tekrar dene."
+  }
 }

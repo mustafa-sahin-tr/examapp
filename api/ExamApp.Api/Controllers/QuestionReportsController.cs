@@ -1,6 +1,7 @@
 using ExamApp.Api.Data;
 using ExamApp.Api.Helpers;
 using ExamApp.Api.Models.Dtos.QuestionReports;
+using ExamApp.Api.Services.BookImport;
 using ExamApp.Api.Services.Questions;
 using ExamApp.Api.Services.Teachers.Authorization;
 using Microsoft.AspNetCore.Authorization;
@@ -54,5 +55,39 @@ public class QuestionReportsController : BaseController
     {
         var user = await GetAuthenticatedUserAsync(HttpContext.RequestAborted);
         return await _reports.MarkReviewedAsync(id, user.Id, IsAdmin, dto, HttpContext.RequestAborted) ? NoContent() : NotFound();
+    }
+
+    /// <summary>#1425: kitap sorusunun sayfadaki düzeni ve önerilen şık kutuları (şık düzenleyicisi). Soru sahibi ya da admin.</summary>
+    [HttpGet("{questionId:int}/layout")]
+    [Authorize(Roles = "Teacher,Admin")]
+    [Authorize(Policy = ApprovedTeacherPolicies.TeacherCapability)]
+    public async Task<IActionResult> GetLayout(int questionId, [FromServices] QuestionLayoutService layouts,
+        [FromServices] IQuestionOwnershipGuard ownership)
+    {
+        var ct = HttpContext.RequestAborted;
+        var user = await GetAuthenticatedUserAsync(ct);
+        if (await ownership.CanModifyQuestionAsync(questionId, user.Id, IsAdmin, ct) != QuestionAccessResult.Allowed)
+            return NotFound();
+        var layout = await layouts.GetAsync(questionId, ct);
+        return layout is null ? NotFound() : Ok(layout);
+    }
+
+    /// <summary>#1425: kutuları kaydeder; soru ve şık görselleri kitap sayfasından yeniden kesilir.</summary>
+    [HttpPut("{questionId:int}/layout")]
+    [Authorize(Roles = "Teacher,Admin")]
+    [Authorize(Policy = ApprovedTeacherPolicies.TeacherCapability)]
+    public async Task<IActionResult> SaveLayout(int questionId, [FromBody] SaveQuestionLayoutDto dto,
+        [FromServices] QuestionLayoutService layouts, [FromServices] IQuestionOwnershipGuard ownership)
+    {
+        var ct = HttpContext.RequestAborted;
+        var user = await GetAuthenticatedUserAsync(ct);
+        if (await ownership.CanModifyQuestionAsync(questionId, user.Id, IsAdmin, ct) != QuestionAccessResult.Allowed)
+            return NotFound();
+        return await layouts.SaveAsync(questionId, dto, ct) switch
+        {
+            QuestionLayoutSaveResult.Saved => NoContent(),
+            QuestionLayoutSaveResult.Invalid => BadRequest(new { message = "Boxes must lie inside the page and choices inside the question." }),
+            _ => NotFound(),
+        };
     }
 }

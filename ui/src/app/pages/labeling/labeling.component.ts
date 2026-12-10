@@ -72,8 +72,11 @@ import {
   BookImportPageFix,
   bookImportTestName,
   bookImportTestPages,
+  groupReviewFlags,
   matchPageDrafts,
   BookImportJobTest,
+  BookImportPageFlags,
+  BookImportReviewFlag,
 } from '../../models/book-import';
 import {
   ConfirmDialogComponent,
@@ -96,6 +99,8 @@ import { AnswerLetterPickerComponent } from '../../shared/components/answer-lett
 
 /** Sayfa metinleri kendi Transloco scope'unda: `public/i18n/labeling/<lang>.json`. */
 const LABELING_SCOPE = 'labeling';
+/** #1427: aktarım uyarılarının metinleri (`reviewFlags`, `reviewFlagsShort`) kitap aktarımı çevirisinden gelir. */
+const BOOK_IMPORTS_SCOPE = 'book-imports';
 /** Yalnız son seçilen şık sayısı saklanır (oturum sayaçları / havuz saklanmaz). */
 const ANSWER_COUNT_STORAGE_KEY = 'labeling.answerCount';
 const ANSWER_COUNTS = [3, 4, 5] as const;
@@ -148,7 +153,7 @@ type DrawMode = 'question' | 'answer';
     TranslocoDirective,
     ImageSelectorComponent,
   ],
-  providers: [provideTranslocoScope(LABELING_SCOPE)],
+  providers: [provideTranslocoScope(LABELING_SCOPE, BOOK_IMPORTS_SCOPE)],
   templateUrl: './labeling.component.html',
   styleUrls: ['./labeling.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -389,6 +394,13 @@ export class LabelingComponent {
       next: pages.find((p) => p > fix.filePage) ?? null,
       flagged: flagged.includes(fix.filePage),
     };
+  });
+  /** #1427: incelemedeki uyarılar; açık sayfanınkiler soru numarasıyla, testin geneline ait olanlar (sayı uyuşmazlığı) ayrıca. */
+  readonly fixFlags = computed(() => {
+    const fix = this.fix();
+    if (!fix) return null;
+    const items = fix.flags.pages.find((p) => p.page === fix.filePage)?.items ?? [];
+    return items.length || fix.flags.rest.length ? { items, rest: fix.flags.rest } : null;
   });
 
   /**
@@ -1325,6 +1337,7 @@ export class LabelingComponent {
             testName: kind === 'QuickAdd' ? (test.title ?? '') : bookImportTestName(test),
             kind,
             pages: bookImportTestPages(test),
+            flags: groupReviewFlags(test.reviewFlags ?? []),
             keyPages: kind === 'Book' ? (test.keyPages ?? []) : [],
             hasOriginal: kind === 'Book' && job.hasOriginalPages === true,
           };
@@ -1792,6 +1805,8 @@ export interface LabelingFixTarget {
   kind: BookImportJobKind;
   /** #1129: testin sayfaları (işaretliler `flagged`); tuvalde bunlar arasında gezilir. */
   pages: { page: number; flagged: boolean }[];
+  /** #1427: incelemedeki uyarılar sayfaya göre (`rest`: eşlemesi olmayan, testin geneline ait olanlar). */
+  flags: { pages: BookImportPageFlags[]; rest: BookImportReviewFlag[] };
   /** #1176: testin cevap anahtarı sayfaları (hızlı eklemede yok); şeritte küçük görsel, tıklayınca büyür. */
   keyPages: number[];
   /** #1260: sayfa temizlendi; orijinali (işaretli şıklar) ayrıca açılır. */

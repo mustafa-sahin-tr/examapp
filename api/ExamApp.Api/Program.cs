@@ -765,6 +765,7 @@ builder.Services.AddScoped<ExamApp.Api.Services.BookImport.IBookImportPageFixSer
 builder.Services.AddScoped<ExamApp.Api.Services.BookImport.IBookImportTrainingExport, ExamApp.Api.Services.BookImport.BookImportTrainingExport>();
 builder.Services.AddScoped<ExamApp.Api.Services.BookImport.BookImportJobRunner>();
 builder.Services.AddScoped<ExamApp.Api.Services.BookImport.BookKeyMatchService>(); // onay ekranında "AI ile bul"
+builder.Services.AddScoped<ExamApp.Api.Services.BookImport.QuestionLayoutService>(); // #1425 kitap sorusu düzeni / yeniden kesim
 builder.Services.AddScoped<ExamApp.Api.Services.BookImport.BookOptionCutScanner>(); // #1423 eski aktarımlarda şık kesimi taraması
 // #1219: onay ekranında "QR'dan al" — yayıncı çözüm sayfası (izinli alan adları, iç ağa bağlantı yok) + ses → yazı (question-detector).
 builder.Services.AddHttpClient(ExamApp.Api.Services.BookImport.QrSolutionClient.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(30))

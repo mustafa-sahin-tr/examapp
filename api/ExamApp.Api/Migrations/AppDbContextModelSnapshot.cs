@@ -4382,7 +4382,7 @@ namespace ExamApp.Api.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
 
-                    b.Property<int>("ReporterUserId")
+                    b.Property<int?>("ReporterUserId")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("ReviewedAt")
@@ -4396,7 +4396,7 @@ namespace ExamApp.Api.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
 
-                    b.Property<int>("TestInstanceId")
+                    b.Property<int?>("TestInstanceId")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("UpdateTime")

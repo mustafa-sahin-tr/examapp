@@ -217,6 +217,26 @@ public sealed class QuestionReportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task System_finding_merges_with_student_reports_and_is_marked_as_system()
+    {
+        await using (var ctx = _db.NewContext())
+        {
+            ctx.QuestionReports.Add(new QuestionReport { QuestionId = _questionId, Reason = QuestionReportReason.OptionCut });
+            await ctx.SaveChangesAsync();
+        }
+        (await ListAsync(OwnerUserId)).Items.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            i => i.FromSystem.ShouldBeTrue(),
+            i => i.Reason.ShouldBe("optionCut"),
+            i => i.CanEditLayout.ShouldBeFalse()); // kitap kaynağı yok
+
+        await CreateAsync(Dto());
+        var merged = (await ListAsync(OwnerUserId)).Items.ShouldHaveSingleItem();
+        merged.ReportCount.ShouldBe(2);
+        merged.FromSystem.ShouldBeTrue();
+        merged.Reasons.ShouldBe(["wrongAnswer", "optionCut"], ignoreOrder: true);
+    }
+
+    [Fact]
     public void List_item_does_not_carry_the_reporter()
     {
         typeof(QuestionReportItemDto).GetProperties().Select(p => p.Name)

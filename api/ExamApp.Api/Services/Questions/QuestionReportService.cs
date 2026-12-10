@@ -95,6 +95,7 @@ public class QuestionReportService : IQuestionReportService
                 r.OutcomeNote,
                 r.ReviewedAt,
                 r.ReviewedByUserId,
+                r.ReporterUserId,
             })
             .ToListAsync(ct);
 
@@ -120,6 +121,14 @@ public class QuestionReportService : IQuestionReportService
             .GroupBy(x => x.QuestionId)
             .Select(g => new { QuestionId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.QuestionId, x => x.Count, ct);
+
+        // #1425: kitap sorusu (kaynakta kitap + kutu, sayfa görseli aktarılmış) şık düzenleyicisiyle açılır.
+        var withLayout = (await _context.QuestionSources
+                .Where(s => questionIds.Contains(s.QuestionId) && s.BookId != null && s.BoxX != null
+                            && _context.BookImportPages.Any(p => p.Job.BookId == s.BookId && p.FilePage == s.FilePage))
+                .Select(s => s.QuestionId)
+                .ToListAsync(ct))
+            .ToHashSet();
 
         var byQuestion = reports.ToLookup(r => r.QuestionId);
         return new QuestionReportPageDto
@@ -154,6 +163,8 @@ public class QuestionReportService : IQuestionReportService
                     OutcomeNote = last.OutcomeNote,
                     ReviewedAt = last.ReviewedAt,
                     ReviewedByMe = last.ReviewedByUserId == userId,
+                    FromSystem = rows.Any(r => r.ReporterUserId == null),
+                    CanEditLayout = withLayout.Contains(g.QuestionId),
                 };
             }).ToList(),
         };

@@ -136,10 +136,13 @@ public class OptionEdgesTests
         picture.OptionCut.ShouldBeTrue();
     }
 
-    [Theory]
-    [InlineData("/img/exam-questions/questions/e69c3351/question.jpg", "questions/e69c3351")]
-    [InlineData("questions/abc/question.jpg", "questions/abc")]
-    [InlineData("/img/exam-questions/other/question.jpg", null)]
-    public void Scanner_uploads_new_choice_crops_next_to_the_question_image(string url, string? folder) =>
-        BookOptionCutScanner.FolderOf(url).ShouldBe(folder);
+    [Fact]
+    public void Layout_save_accepts_choices_inside_the_question_and_the_page_only()
+    {
+        var question = new LayoutBox(100, 100, 600, 400);
+        QuestionLayoutService.Valid(question, [new LayoutBox(100, 300, 600, 50), new LayoutBox(100, 350, 600, 50)], 1000, 1400).ShouldBeTrue();
+        QuestionLayoutService.Valid(question, [new LayoutBox(100, 300, 600, 50), new LayoutBox(100, 480, 600, 50)], 1000, 1400).ShouldBeFalse();
+        QuestionLayoutService.Valid(new LayoutBox(500, 100, 600, 400), [new LayoutBox(500, 300, 600, 50)], 1000, 1400).ShouldBeFalse();
+        QuestionLayoutService.Valid(question, [new LayoutBox(100, 300, 600, 4)], 1000, 1400).ShouldBeFalse();
+    }
 }

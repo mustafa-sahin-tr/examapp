@@ -6,7 +6,9 @@ import {
   QuestionReportCreated,
   QuestionReportListStatus,
   QuestionReportPage,
+  QuestionLayout,
   ReviewQuestionReport,
+  SaveQuestionLayout,
 } from '../models/question-report';
 
 /** Issue #781: öğrencinin soru bildirimi ve soru sahibinin listesi. */
@@ -27,5 +29,20 @@ export class QuestionReportService {
   /** #865: sonucu kaydeder; sorunun bekleyen tüm bildirimleri kapanır. */
   markReviewed(id: number, review: ReviewQuestionReport): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/reports/${id}/reviewed`, review);
+  }
+
+  /** #1425: kitap sorusunun sayfadaki düzeni. */
+  layout(questionId: number): Observable<QuestionLayout> {
+    return this.http.get<QuestionLayout>(`${this.apiUrl}/${questionId}/layout`);
+  }
+
+  /** #1425: kutuları kaydeder; görseller kitap sayfasından yeniden kesilir. */
+  saveLayout(questionId: number, layout: SaveQuestionLayout): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${questionId}/layout`, layout);
+  }
+
+  /** #1425: kitap sayfası görseli (WebP blob). */
+  pageImage(bookId: number, filePage: number): Observable<Blob> {
+    return this.http.get(`/api/exam/labeling/books/${bookId}/pages/${filePage}/image`, { responseType: 'blob' });
   }
 }

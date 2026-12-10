@@ -1,0 +1,9 @@
+.layout { min-width: min(720px, 80vw); }
+.layout__hint { margin: 0 0 8px; color: var(--ms-text-medium); font-size: 0.9rem; }
+.layout__warn { display: block; margin-top: 4px; color: var(--ms-warning-text); }
+.layout__error { color: var(--ms-danger-text); }
+.layout__page { display: block; width: 100%; max-height: 68vh; touch-action: none; user-select: none; background: var(--white); }
+.layout__question { fill: transparent; stroke: var(--ms-info-text); stroke-width: 3; stroke-dasharray: 12 8; cursor: move; }
+.layout__choice { fill: color-mix(in srgb, var(--ms-warning-surface) 35%, transparent); stroke: var(--ms-warning-text); stroke-width: 3; cursor: move; }
+.layout__handle { fill: var(--ms-text); cursor: nwse-resize; }
+.layout__letter { fill: var(--ms-warning-text); font-weight: 700; pointer-events: none; }

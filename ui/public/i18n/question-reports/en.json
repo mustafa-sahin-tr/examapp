@@ -1,6 +1,6 @@
 {
-  "title": "Question Reports",
-  "subtitle": "Problems students reported about your questions. The reporter's name is not shown.",
+  "title": "Questions to Fix",
+  "subtitle": "Problems reported by students and found by the system. Reporters are not shown.",
   "statusLabel": "Report status",
   "status": {
     "open": "Open",
@@ -10,7 +10,8 @@
     "wrongAnswer": "The answer may be wrong",
     "unreadable": "The question cannot be read",
     "wrongContent": "The question has a mistake",
-    "other": "Another problem"
+    "other": "Another problem",
+    "optionCut": "Choice crop cuts text"
   },
   "imageAlt": "Reported question",
   "noImage": "Question without an image",
@@ -37,5 +38,21 @@
     "noIssue": "No issue",
     "reviewed": "Reviewed"
   },
-  "reviewedByMe": "You · {{date}}"
+  "reviewedByMe": "You · {{date}}",
+  "fromSystem": "Found by system",
+  "editLayout": "Fix choices",
+  "layout": {
+    "title": "Choice boxes",
+    "number": "question {{n}}",
+    "hint": "Drag a box, resize it from its bottom-right corner. Saving re-cuts the question and choice images from the book page.",
+    "cutNoSuggestion": "The system could not fix this question on its own; adjust the boxes by hand.",
+    "suggestionPartial": "The suggestion could not fix every edge; check it after applying.",
+    "suggest": "Apply suggestion",
+    "reset": "Undo",
+    "cancel": "Cancel",
+    "save": "Save and close",
+    "loading": "Loading…",
+    "loadError": "Could not load the question layout.",
+    "saveError": "Could not save. Try again."
+  }
 }

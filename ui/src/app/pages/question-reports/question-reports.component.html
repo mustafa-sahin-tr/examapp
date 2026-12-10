@@ -34,6 +34,9 @@
               @for (reason of item.reasons; track reason; let first = $first) {
                 <span class="report-tag" [class.report-tag--reason]="first">{{ t('reason.' + reason) }}</span>
               }
+              @if (item.fromSystem) {
+                <span class="report-tag report-tag--system" data-testid="report-system">{{ t('fromSystem') }}</span>
+              }
               @if (item.reportCount > 1) {
                 <span class="report-tag" data-testid="report-count">{{ t('reportCount', { n: item.reportCount }) }}</span>
               }
@@ -84,6 +87,9 @@
           </div>
           <div class="report-row__actions">
             @if (item.status === 'open') {
+              @if (item.canEditLayout) {
+                <button mat-flat-button type="button" (click)="editLayout(item)" data-testid="report-edit-layout">{{ t('editLayout') }}</button>
+              }
               @if (fixing().has(item.id)) {
                 <button mat-flat-button type="button" [disabled]="saving()" (click)="markReviewed(item, 'fixed')"
                   data-testid="report-fixed">{{ t('markFixed') }}</button>

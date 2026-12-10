@@ -3,7 +3,7 @@
   <!-- Ekran okuyucu için kalıcı canlı bölge: yalnız metin değişir, kapsayıcı hep DOM'da (görsel örtü ayrı). -->
   <div class="ms-sr-only" role="status" aria-live="polite">
     @if (inProgress()) {
-      {{ t('messages.analysisInProgress') }}
+      {{ busyLabel ?? t('messages.analysisInProgress') }}
     }
   </div>
   <div [ngClass]="{ 'form-container': !previewMode() }">
@@ -118,7 +118,7 @@
               (mousedown)="$event.stopPropagation(); $event.preventDefault()" (click)="$event.stopPropagation()"
               (contextmenu)="$event.stopPropagation(); $event.preventDefault()">
               <mat-spinner diameter="40"></mat-spinner>
-              <span class="ms-analysis-overlay__text">{{ t('messages.analysisInProgress') }}</span>
+              <span class="ms-analysis-overlay__text">{{ busyLabel ?? t('messages.analysisInProgress') }}</span>
             </div>
           }
         </div>

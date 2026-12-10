@@ -497,6 +497,12 @@ olarak aktarılır. Yalnız kitap aktarımında; hızlı ekleme ve karışık g�
   uyuşmazlığı testin güncel soru sayısıyla; işaret kalmazsa test `Done`. Başarısız testte (taslak testi yok) düzeltme taslak
   testi açar. Boş sayfa kaydı onayla sayfanın taslaklarını siler. Kayıt başarısızsa test değişmez. Kırpması başka bir aktarımda
   ya da bankada etkin olan soru tekrar sayılır ve bağlanmaz (aktarımla aynı kural).
+  **Tuval taslaklardan (#1429):** düzeltme tuvali Claude'a gitmeden sayfanın şu anki taslaklarıyla açılır:
+  `GET {id}/tests/{testId}/pages/{filePage}/layout` soru kutusu (`QuestionSources.Box*`) + şıklar (sayfa pikseli, sırayla harfli)
+  ve etkinlik kutularını `PredictionList` olarak verir; ek turlar, şık kenarı düzeltmesi (#1423) ve yeniden kesimler (#1425) böylece
+  görünür, kayıt onları eskiyle ezmez. Kutusu ya da şık kutusu olmayan taslak varsa `success: false`, istemci eski yoldan (kayıtlı
+  Claude tespiti) açar. Taslak olmayan bloklar (gürültü, bilgi kutusu, anahtar) sayfanın kayıtlı tespitinden eklenir; kaynak
+  kartı "aktarımın taslakları" der, "Tekrar AI'a sor" yine çalışır. Yükleme örtüsü "Sayfa yükleniyor…".
   **Yetim taslak (#1320):** yeni taslaklar kaydedildikten sonra bağlama istek iptaliyle kesilmez; yine başarısız olursa yeni
   taslaklar silinir. Sayfanın hiçbir teste bağlı olmayan taslakları (işin sahibinin, bu kitap sayfası; eski kesik kayıtlardan)
   düzeltmede `ReplacingQuestionIds`'e girer, kopya sayılmaz ve silinir; sayılara / işaretlere girmez. Kitapta soru alan bir iş

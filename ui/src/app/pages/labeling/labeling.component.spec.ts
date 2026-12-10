@@ -71,6 +71,8 @@ class ImageSelectorStub {
     advanceOnTrain = true;
     @Input()
     externalDetection = false;
+    @Input()
+    busyLabel: string | null = null;
     @Output()
     trained = new EventEmitter<TrainedPage>();
     @Output()
@@ -255,6 +257,8 @@ describe('LabelingComponent', () => {
             pageImage: vi.fn().mockName('BookImportService.pageImage'),
             replacePage: vi.fn().mockName('BookImportService.replacePage'),
             pageDrafts: vi.fn().mockName('BookImportService.pageDrafts').mockReturnValue(of([])),
+            // #1429: varsayılan taslaklardan kurulamadı → eski yol (kayıtlı tespit).
+            pageLayout: vi.fn().mockName('BookImportService.pageLayout').mockReturnValue(of({ success: false, predictions: [] })),
         } as unknown as MockedObject<BookImportService>;
         quickAddApi = {
             get: vi.fn().mockName('QuickAddService.get'),
@@ -2284,6 +2288,40 @@ describe('LabelingComponent', () => {
 
             expect(component.preferredSource()).toBe('Model');
             expect(labelingApi.aiDetect).toHaveBeenCalledWith(expect.objectContaining({ model: 'claude-a', force: false, bookLayout: true }));
+        });
+
+        // #1429: tuval sayfanın kayıtlı taslaklarıyla açılır (ek turlar, kenar düzeltmeleri); Claude'a gidilmez. Gürültü gibi
+        // taslak olmayan bloklar aktarımın kayıtlı tespitinden gelir.
+        it('fix_OpensTheCanvasFromTheSavedDrafts_WithoutAskingClaude', async () => {
+            routeUrl = '/?bookImport=j1&test=3&page=12';
+            const claude: LabelingAiModel = { id: 'claude-a', displayName: 'Claude A', inputUsdPerMTok: 3, outputUsdPerMTok: 15, isDefault: true };
+            const option = (x: number) => ({ class_id: 0, x, y: 60, width: 30, height: 20, subpredictions: [] });
+            const draftQuestion = { class_id: 0, x: 10, y: 10, width: 200, height: 80, kind: 'mcq_question' as const,
+                subpredictions: [option(10), option(50), option(90), option(130)] };
+            const noise = { class_id: 0, x: 0, y: 0, width: 300, height: 8, kind: 'noise' as const, subpredictions: [] };
+            const oldQuestion = { class_id: 0, x: 400, y: 400, width: 50, height: 50, kind: 'mcq_question' as const, subpredictions: [] };
+            await setupWith(() => {
+                pageResponses();
+                bookImportsApi.pageLayout.mockReturnValue(of({ success: true, predictions: [draftQuestion] }));
+                labelingApi.getPage.mockReturnValue(of({
+                    imageSha256: 'f'.repeat(64), width: 100, height: 100,
+                    results: [{
+                        source: 'Ai', modelName: 'claude-a', predictions: { success: true, predictions: [oldQuestion, noise] },
+                        baseSource: null, baseModelName: null, inputTokens: 1, outputTokens: 1, estimatedCostUsd: 0.001,
+                        promptVersion: 0, createdByName: 'Book import', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z',
+                    } as LabelingResult],
+                }));
+            }, [claude]);
+
+            expect(bookImportsApi.pageLayout).toHaveBeenCalledWith('j1', 3, 12);
+            expect(labelingApi.aiDetect).not.toHaveBeenCalled();
+            expect(selector().applyExternalPrediction).toHaveBeenCalledWith(
+                expect.any(Number),
+                { success: true, predictions: [draftQuestion, noise] },
+                { kind: 'Ai', modelName: 'claude-a', promptVersion: 0, fromDrafts: true });
+            selector().detectionSource.set({ kind: 'Ai', modelName: 'claude-a', fromDrafts: true });
+            fixture.detectChanges();
+            expect((fixture.nativeElement as HTMLElement).textContent).toContain(labelingTr.source.drafts);
         });
 
         it('fix_HidesTheLabeledPagesError', async () => {

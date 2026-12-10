@@ -47,6 +47,14 @@ public interface IBookImportPageFixService
     /// </summary>
     Task<(BookImportPageFixError Error, IReadOnlyList<BookImportPageDraftDto> Drafts)> GetPageDraftsAsync(BookImportOwner owner,
         Guid id, int testId, int filePage, CancellationToken ct);
+
+    /// <summary>
+    /// #1429: sayfanın kayıtlı taslaklarından tuval kutuları (sayfa pikseli): soru kutusu + şıklar (harfiyle), etkinlik kutusu.
+    /// Ek turların ve şık kenarı düzeltmelerinin sonucu budur; tuval Claude'a gitmeden bununla açılır. Kutusu ya da şık kutusu
+    /// bilinmeyen bir soru varsa <c>null</c> (istemci eski yoldan, kayıtlı tespitten açar).
+    /// </summary>
+    Task<(BookImportPageFixError Error, IReadOnlyList<PredictionDto>? Layout)> GetPageLayoutAsync(BookImportOwner owner,
+        Guid id, int testId, int filePage, CancellationToken ct);
 }
 
 /// <summary>
@@ -278,6 +286,49 @@ public sealed class BookImportPageFixService(
                 Passage = passages.GetValueOrDefault(l.QuestionId),
             };
         }).ToList());
+    }
+
+    public async Task<(BookImportPageFixError Error, IReadOnlyList<PredictionDto>? Layout)> GetPageLayoutAsync(
+        BookImportOwner owner, Guid id, int testId, int filePage, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        var (error, job, test, _) = await TargetAsync(owner, id, testId, filePage, ct);
+        if (error != BookImportPageFixError.None)
+            return (error, null);
+        var drafts = (await LinksAsync(test!.WorksheetId, job!.BookId, ct))
+            .Where(l => l.FilePage == filePage && l.IsDraft).ToList();
+        if (drafts.Any(l => l.Box is null))
+            return (error, null);
+        var questionIds = drafts.Where(l => !l.IsActivity).Select(l => l.QuestionId).ToList();
+        var answers = (await db.Answers.AsNoTracking()
+                .Where(a => questionIds.Contains(a.QuestionId) && !a.IsDeleted)
+                .Select(a => new { a.QuestionId, a.Id, a.Order, a.X, a.Y, a.Width, a.Height })
+                .ToListAsync(ct))
+            .GroupBy(a => a.QuestionId)
+            .ToDictionary(g => g.Key, g => g.OrderBy(a => a.Order).ThenBy(a => a.Id).ToList());
+        var layout = new List<PredictionDto>();
+        foreach (var draft in drafts.OrderBy(l => l.Box!.Value.Y).ThenBy(l => l.Box!.Value.X))
+        {
+            var box = draft.Box!.Value;
+            var prediction = new PredictionDto
+            {
+                X = box.X, Y = box.Y, Width = box.Width, Height = box.Height,
+                Kind = draft.IsActivity ? LabelingBlocks.Activity : LabelingBlocks.McqQuestion,
+            };
+            if (!draft.IsActivity)
+            {
+                var options = answers.GetValueOrDefault(draft.QuestionId) ?? [];
+                if (options.Count < 2 || options.Any(a => a.X is null || a.Y is null || a.Width is not > 0 || a.Height is not > 0))
+                    return (error, null);
+                prediction.Subpredictions = options.Select((a, i) => new PredictionDto
+                {
+                    X = box.X + (int)Math.Round(a.X!.Value), Y = box.Y + (int)Math.Round(a.Y!.Value),
+                    Width = a.Width!.Value, Height = a.Height!.Value, Label = OptionLetters.At(i),
+                }).ToList();
+            }
+            layout.Add(prediction);
+        }
+        return (error, layout);
     }
 
     /// <summary>İş, test ve sayfa; düzeltilebilir değilse hata (#1023 kuralları).</summary>

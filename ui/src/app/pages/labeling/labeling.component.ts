@@ -14,7 +14,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoPipe, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import {
   ActiveInspector,
   ImageSelectorComponent,
@@ -26,6 +26,9 @@ import {
   BLOCK_KINDS,
   BlockInteractionType,
   BlockKind,
+  PredictionList,
+  blockKindOf,
+  isExcludedBlockKind,
 } from '../../models/prediction';
 import { DRAG_PLACE } from '../../models/drag-place';
 import { MATCH } from '../../models/match';
@@ -151,6 +154,7 @@ type DrawMode = 'question' | 'answer';
     MatTooltipModule,
     RouterLink,
     TranslocoDirective,
+    TranslocoPipe,
     ImageSelectorComponent,
   ],
   providers: [provideTranslocoScope(LABELING_SCOPE, BOOK_IMPORTS_SCOPE)],
@@ -372,6 +376,8 @@ export class LabelingComponent {
   readonly fix = signal<LabelingFixTarget | null>(null);
   /** Issue #1173: düzeltilen sayfanın taslakları; tespit uygulanınca kutulara numara ve doğru şık olarak işlenir. */
   private fixDrafts: BookImportPageDraft[] = [];
+  /** #1429: düzeltilen sayfanın kayıtlı taslaklarından kutular (null: taslaklardan kurulamadı, kayıtlı tespitle açılır). */
+  private fixLayout: PredictionList | null = null;
   readonly fixLoading = signal(false);
   readonly fixError = signal(false);
   readonly fixSaving = signal(false);
@@ -672,6 +678,22 @@ export class LabelingComponent {
       return;
     }
     this.pageRecord.set(page);
+    // #1429: aktarım düzeltmesi sayfanın şu anki taslaklarıyla açılır (ek turlar, şık kenarı düzeltmeleri dahil); Claude'a ya da
+    // kayıtlı tespite gidilmez. Taslak olmayan bloklar (gürültü, bilgi kutusu, anahtar) aktarımın kayıtlı tespitinden eklenir.
+    if (this.fix() && this.fixLayout) {
+      const ai = page?.results
+        .filter((r) => r.source === 'Ai')
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+      const extras = (ai?.predictions.predictions ?? []).filter((p) => isExcludedBlockKind(blockKindOf(p)));
+      this.aiOrigin.set('cached');
+      selector.applyExternalPrediction(
+        seq,
+        { success: true, predictions: [...this.fixLayout.predictions, ...extras] },
+        { kind: 'Ai', modelName: ai?.modelName ?? null, promptVersion: ai?.promptVersion ?? null, fromDrafts: true }
+      );
+      this.prefillFromDrafts();
+      return;
+    }
     const manual = page?.results.find((r) => r.source === 'Manual');
     if (manual) {
       selector.applyExternalPrediction(seq, manual.predictions, manualDetectionSource(manual));
@@ -1320,13 +1342,26 @@ export class LabelingComponent {
               return of([] as BookImportPageDraft[]);
             })
           );
-          return forkJoin({ blob: image(filePage), drafts }).pipe(map(({ blob, drafts }) => ({ job, test, blob, drafts })));
+          // #1429: kitap düzeltmesinde tuval kayıtlı taslaklarla açılır; okunamazsa eski yol (kayıtlı tespit).
+          const layout =
+            kind === 'Book'
+              ? this.bookImports.pageLayout(jobId, testId, filePage).pipe(
+                  catchError((error) => {
+                    console.error('labeling book import page layout failed', error);
+                    return of(null);
+                  })
+                )
+              : of(null);
+          return forkJoin({ blob: image(filePage), drafts, layout }).pipe(
+            map(({ blob, drafts, layout }) => ({ job, test, blob, drafts, layout }))
+          );
         }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe({
-        next: ({ job, test, blob, drafts }) => {
+        next: ({ job, test, blob, drafts, layout }) => {
           this.fixDrafts = drafts;
+          this.fixLayout = layout?.success ? layout : null;
           const name = `page_${String(filePage).padStart(3, '0')}.webp`;
           const file = new File([blob], name, { type: blob.type || 'image/webp' });
           const target: LabelingFixTarget = {

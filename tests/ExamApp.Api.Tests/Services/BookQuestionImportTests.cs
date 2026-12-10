@@ -98,8 +98,12 @@ public class BookQuestionImportTests : IDisposable
                     Text = q.ItemLabel!, IsDraft = true, InteractionType = activity?.InteractionType ?? "mcq",
                     InteractionPlan = activity?.PlanJson,
                 };
-                question.Answers = Enumerable.Range(0, q.Options.Count)
-                    .Select(o => new Answer { Text = ((char)('A' + o)).ToString(), Order = o }).ToList();
+                // Tuvaldeki gibi şık kutusu soru kutusuna göre (#1429 düzeltme tuvali bunlardan kurulur).
+                question.Answers = q.Options.Select((o, i) => new Answer
+                {
+                    Text = ((char)('A' + i)).ToString(), Order = i, IsCanvasQuestion = true,
+                    X = o.X - q.X, Y = o.Y - q.Y, Width = o.Width, Height = o.Height,
+                }).ToList();
                 ctx.Questions.Add(question);
                 ctx.QuestionSources.Add(new QuestionSource
                 {
@@ -1623,6 +1627,38 @@ public class BookQuestionImportTests : IDisposable
     }
 
     /// <summary>Issue #1173: düzeltme tuvali sayfanın taslaklarını numara, kutu ve doğru şıkla alır.</summary>
+    [Fact]
+    public async Task Page_layout_rebuilds_the_canvas_from_the_saved_drafts_and_their_option_boxes()
+    {
+        var id = await SeedAsync([new(1, 1, 1, "B", [2])]);
+        Detect(1, 4, 4);
+        await RunAsync(id);
+        var test = await SingleTestAsync();
+
+        await using var ctx = _db.NewContext();
+        var (error, layout) = await Fix(ctx).GetPageLayoutAsync(Owner, id, test.Id, 1, default);
+
+        error.ShouldBe(BookImportPageFixError.None);
+        layout.ShouldNotBeNull();
+        var sources = await ctx.QuestionSources.IgnoreQueryFilters().AsNoTracking().OrderBy(s => s.BoxY).ToListAsync();
+        layout.Select(p => (p.X, p.Y, p.Width, p.Height, p.Kind))
+            .ShouldBe(sources.Select(s => (s.BoxX!.Value, s.BoxY!.Value, s.BoxWidth!.Value, s.BoxHeight!.Value, (string?)LabelingBlocks.McqQuestion)));
+        // Şıklar sayfa pikselinde (soru kutusu + şıkkın göreli konumu), sırayla harfli.
+        var first = sources[0];
+        var answers = await ctx.Answers.AsNoTracking().Where(a => a.QuestionId == first.QuestionId && !a.IsDeleted)
+            .OrderBy(a => a.Order).ThenBy(a => a.Id).ToListAsync();
+        layout[0].Subpredictions.Select(o => (o.X, o.Y, o.Width, o.Height, o.Label)).ShouldBe(answers.Select((a, i) =>
+            (first.BoxX!.Value + (int)Math.Round(a.X!.Value), first.BoxY!.Value + (int)Math.Round(a.Y!.Value), a.Width!.Value,
+                a.Height!.Value, OptionLetters.At(i))));
+
+        // Şık kutusu bilinmeyen soru varsa taslaklardan kurulmaz: istemci kayıtlı tespitle açar.
+        await using (var clear = _db.NewContext())
+            await clear.Answers.Where(a => a.QuestionId == first.QuestionId).ExecuteUpdateAsync(a => a.SetProperty(x => x.X, (double?)null));
+        (await Fix(ctx).GetPageLayoutAsync(Owner, id, test.Id, 1, default)).Layout.ShouldBeNull();
+        (await Fix(ctx).GetPageLayoutAsync(BookImportOwner.Create(OwnerId + 1, "QuestionTrainer"), id, test.Id, 1, default)).Error
+            .ShouldBe(BookImportPageFixError.NotFound);
+    }
+
     [Fact]
     public async Task Page_drafts_list_numbers_boxes_and_correct_options_for_the_canvas()
     {

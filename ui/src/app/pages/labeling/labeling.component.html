@@ -434,6 +434,7 @@
   <div class="lb-work" [class.lb-work--hidden]="!current()" [class.lb-work--no-inspector]="!showInspector()">
     <div class="lb-stage">
       <app-image-selector [navigationLocked]="true" [advanceOnTrain]="false" [externalDetection]="true"
+        [busyLabel]="fix() ? ('labeling.fix.loadingPage' | transloco) : null"
         (trained)="onTrained($event)" (pageReady)="onPageReady($event)"
         (manualSaved)="onManualSaved($event)"></app-image-selector>
     </div>
@@ -470,7 +471,7 @@
         @case ('Ai') {
         <p class="lb-source__main">
           <mat-icon aria-hidden="true">auto_awesome</mat-icon>{{ aiModelName(detectionSource()?.modelName ?? null) }}
-          <span class="lb-pill">{{ aiOrigin() === 'cached' ? s('cached') : s('live') }}</span>
+          <span class="lb-pill">{{ detectionSource()?.fromDrafts ? s('drafts') : aiOrigin() === 'cached' ? s('cached') : s('live') }}</span>
         </p>
         @if (aiRecord(); as r) {
         <p class="lb-hint-sm">

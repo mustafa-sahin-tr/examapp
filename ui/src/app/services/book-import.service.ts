@@ -40,6 +40,7 @@ import {
   StartBookImportRequest,
 } from '../models/book-import';
 import { LabelingBankBox, LabelingBankPassage, LabelingBankQuestion } from '../models/labeling';
+import { PredictionList } from '../models/prediction';
 import { WorksheetTeacherSharing } from '../models/test-instance';
 
 /** Aktarım listesinin bir sayfası ("Daha fazla göster" bu kadar ekler). */
@@ -339,6 +340,11 @@ export class BookImportService {
   /** Issue #1173: düzeltilecek sayfanın taslakları (numara, kutu, doğru şık). */
   pageDrafts(id: string, testId: number, filePage: number): Observable<BookImportPageDraft[]> {
     return this.http.get<BookImportPageDraft[]>(`${this.baseUrl}/${id}/tests/${testId}/pages/${filePage}/questions`);
+  }
+
+  /** #1429: düzeltme tuvalinin kutuları sayfanın kayıtlı taslaklarından; `success: false` = taslaklardan kurulamadı. */
+  pageLayout(id: string, testId: number, filePage: number): Observable<PredictionList> {
+    return this.http.get<PredictionList>(`${this.baseUrl}/${id}/tests/${testId}/pages/${filePage}/layout`);
   }
 
   /** Sayfa görseli (WebP, #1020); yetkili istek olduğundan <img src> yerine blob. */

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using ExamApp.Api.Data;
 using ExamApp.Api.Helpers;
 using ExamApp.Api.Models.Dtos;
+using ExamApp.Api.Models.Dtos.Labeling;
 using ExamApp.Api.Services.BookImport;
 using ExamApp.Api.Services.Entitlements;
 using ExamApp.Api.Services.Labeling;
@@ -748,6 +749,25 @@ public class BookImportController : BaseController
         return error switch
         {
             BookImportPageFixError.None => Ok(drafts),
+            BookImportPageFixError.NotFound => NotFound(new { message = _localizer["bookImport.notFound"].Value }),
+            _ => Conflict(new { code = "bookImport.notInReview", message = _localizer["bookImport.notInReview"].Value }),
+        };
+    }
+
+    /// <summary>#1429: düzeltme tuvali sayfanın kayıtlı taslaklarıyla açılır (Claude'a gidilmez); <c>null</c> = taslaklardan kurulamadı.</summary>
+    [HttpGet("{id:guid}/tests/{testId:int}/pages/{filePage:int}/layout")]
+    [RequiresEntitlement(EntitlementFeatures.BookImport, InPlanOnly = true)]
+    [ProducesResponseType(typeof(PredictionListDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> PageLayout(Guid id, int testId, int filePage, [FromServices] IBookImportPageFixService fix,
+        CancellationToken ct)
+    {
+        var owner = await ResolveOwnerAsync(ct);
+        if (owner is null)
+            return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
+        var (error, layout) = await fix.GetPageLayoutAsync(owner, id, testId, filePage, ct);
+        return error switch
+        {
+            BookImportPageFixError.None => Ok(new PredictionListDto { Success = layout is not null, Predictions = layout?.ToList() ?? [] }),
             BookImportPageFixError.NotFound => NotFound(new { message = _localizer["bookImport.notFound"].Value }),
             _ => Conflict(new { code = "bookImport.notInReview", message = _localizer["bookImport.notInReview"].Value }),
         };

@@ -109,6 +109,8 @@ export interface DetectionSource {
   /** `Ai` kaynağında sonucu üreten prompt sürümü. */
   promptVersion?: number | null;
   base?: { source: 'Model' | 'Ai'; modelName: string | null; promptVersion?: number | null } | null;
+  /** #1429: aktarım düzeltmesinde kutular sayfanın kayıtlı taslaklarından (ek turlar ve şık kenarı düzeltmeleri dahil). */
+  fromDrafts?: boolean;
 }
 
 export interface LabelingBankBox {

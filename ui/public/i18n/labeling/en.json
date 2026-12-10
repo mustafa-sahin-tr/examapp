@@ -28,6 +28,7 @@
   "fix": {
     "banner": "Book import fix: {{book}} · {{test}} · page {{page}}. Saving replaces this page's draft questions.",
     "back": "Back to review",
+    "loadingPage": "Loading the page…",
     "loading": "Opening the import page…",
     "loadFailed": "The import page could not be opened.",
     "save": "Replace drafts",
@@ -210,6 +211,7 @@
     "cardTitle": "Source",
     "modelLive": "YOLO model (live prediction)",
     "live": "live",
+    "drafts": "import drafts",
     "cached": "saved",
     "tokens": "{{input}} / {{output}} tokens",
     "askAgain": "Ask AI again",

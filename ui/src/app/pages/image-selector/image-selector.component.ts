@@ -546,6 +546,8 @@ export class ImageSelectorComponent {
    * kaynağı (manuel kayıt / YOLO / Claude) seçip `predict()` ya da `applyExternalPrediction()` çağırır.
    */
   @Input() externalDetection = false;
+  /** #1429: meşgul örtüsünün metni (verilmezse "Sayfa analiz ediliyor…"); tespit yapılmayan yüklemede başka söz için. */
+  @Input() busyLabel: string | null = null;
   /**
    * Issue #1087: otomatik soru tespiti (`auto-detect`) planda yoksa `predict()` detector'a gitmez; sayfa boş tuvalle açılır
    * (`detectOrBlank`), kutular elle çizilir.

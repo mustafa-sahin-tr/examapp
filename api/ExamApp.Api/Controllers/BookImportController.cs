@@ -691,6 +691,23 @@ public class BookImportController : BaseController
         return RetryResult(await _service.RecheckAsync(owner, id, null, round, ct));
     }
 
+    /// <summary>
+    /// Issue #1423: aktarımın kayıtlı sorularında şık kesimi taraması; <paramref name="apply"/> false ise yalnız rapor, true ise
+    /// düzeltilebilen şıklar yeniden kesilir, kalanlar <c>optionCut</c> ile işaretlenir.
+    /// </summary>
+    [HttpPost("{id:guid}/option-cuts")]
+    [RequiresEntitlement(EntitlementFeatures.BookImport, InPlanOnly = true)]
+    public async Task<IActionResult> ScanOptionCuts(Guid id, [FromQuery] bool apply, [FromServices] BookOptionCutScanner scanner,
+        CancellationToken ct)
+    {
+        var owner = await ResolveOwnerAsync(ct);
+        if (owner is null)
+            return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
+        if (await _service.GetAsync(owner, id, ct) is null)
+            return NotFound();
+        return Ok(await scanner.ScanAsync(id, apply, ct));
+    }
+
     /// <summary>Issue #1023: testi sil — yalnız o testin taslak testi ve taslak soruları.</summary>
     [HttpDelete("{id:guid}/tests/{testId:int}")]
     public async Task<IActionResult> RemoveTest(Guid id, int testId, CancellationToken ct)

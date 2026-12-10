@@ -82,6 +82,7 @@
     "missingNumbers": "Bazı soru numaraları bulunamadı; fotoğrafta eksik soru olabilir.",
     "extraQuestions": "Beklenenden fazla soru kutusu bulundu.",
     "optionCount": "Bazı soruların şık sayısı 4 değil.",
+    "optionCut": "Bazı soruların şık kesimi yazının ortasından geçiyor; şıkları kontrol edin.",
     "noAnswer": "Cevabı olmayan sorular var; incelemede cevabı girin.",
     "notSaved": "Bazı sorular kaydedilemedi (ikiden az şık).",
     "detectionFailed": "Fotoğrafta soru tespit edilemedi.",

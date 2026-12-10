@@ -419,7 +419,7 @@ public sealed partial class BookImportService
     /// </summary>
     internal static bool CanRecheck(BookImportJobTest test) =>
         BookImportReviewFlag.Parse(test.ReviewFlagsJson).Any(f => f.Code is BookImportReviewFlag.MissingNumbers
-            or BookImportReviewFlag.ExtraQuestions or BookImportReviewFlag.CountMismatch or BookImportReviewFlag.OptionCount
+            or BookImportReviewFlag.ExtraQuestions or BookImportReviewFlag.CountMismatch or BookImportReviewFlag.OptionCount or BookImportReviewFlag.OptionCut
             or BookImportReviewFlag.NotSaved or BookImportReviewFlag.DetectionFailed);
 
     /// <summary>Testlerin taslakları silinir ve testler yeniden aktarılmak üzere kuyruğa girer (#1023 yeniden aktar, #1413 ek tur).</summary>

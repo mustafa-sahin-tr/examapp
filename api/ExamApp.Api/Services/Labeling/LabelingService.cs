@@ -110,12 +110,13 @@ public sealed class LabelingService(
             return response;
         // #1301: kitap aktarımı düzeltmesi kutuları aktarımın kaydettiği gibi görür (kayıt değişmez, yalnız yanıt).
         var header = LabelingImage.ReadHeader(request.ImageBase64);
+        var ink = BookImport.BookQuestionLayout.PageInkOf(request.ImageBase64, header.Width, header.Height);
         return response with
         {
             Result = response.Result with
             {
                 Predictions = BookImport.BookQuestionLayout.PrepareForCanvas(response.Result.Predictions, header.Width, header.Height,
-                    BookImport.BookQuestionLayout.InkOf(request.ImageBase64, header.Width, header.Height))
+                    ink?.Rows, ink?.Counter)
             }
         };
     }

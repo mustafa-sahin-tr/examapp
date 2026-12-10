@@ -595,7 +595,7 @@ export interface BookImportReviewApi {
 
 /** #1413: yeniden sormanın düzeltebileceği inceleme işaretleri (sunucuda `BookImportService.CanRecheck`). */
 export const RECHECK_FLAGS: readonly string[] = [
-  'missingNumbers', 'extraQuestions', 'countMismatch', 'optionCount', 'notSaved', 'detectionFailed',
+  'missingNumbers', 'extraQuestions', 'countMismatch', 'optionCount', 'optionCut', 'notSaved', 'detectionFailed',
 ];
 
 /** #1413: model kimliğinden kısa ad ("claude-sonnet-5-5" → "Sonnet"). */

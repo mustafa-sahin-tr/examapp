@@ -351,8 +351,19 @@ Temizlikte silinen işaretler (`BookImportPage.MarksJson`: harf + kutu) cevap an
      sayılır (`DuplicatesSkipped`). Rol özniteliği, saatlik kota ve sayfa "kaydedildi" kilidi yok.
 - **İşaretler** (`BookImportJobTests.ReviewFlagsJson`, sayfa / soru referanslı): `countMismatch` (bulunan ≠ anahtar), `missingNumbers`,
   `extraQuestions`, `optionCount` (≠ 4), `noAnswer`, `notSaved` (ikiden az şık), `detectionFailed`, `saveFailed`,
-  `activityUnsupported` / `activityInvalid` (#1134, aşağıda). İşaretli test
+  `activityUnsupported` / `activityInvalid` (#1134, aşağıda), `optionCut` (#1423, aşağıda). İşaretli test
   `NeedsReview`, işaretsiz `Done`; her sayfası düşen test `Failed`. Bir sayfa ya da test diğerlerini durdurmaz.
+- **Şık kesimi (#1423):** tespit bir satır kayınca şık görseli yazıyı keserdi (son satırın alt yarısı sonraki şıkka gider ya da
+  şık harf satırını kaybeder); şık sayısı ve anahtar tuttuğu için işaret düşmezdi. `BookQuestionLayout.Prepare` sayfanın mürekkep
+  haritasıyla (`PageInk.Count`) her şık kenarını denetler (`OptionEdges`): kenar satırı ve 4 px üstü / altı yazıysa (satırın
+  %0,4–%85'i koyu; tam genişlikte kural çizgisi yazı değil) kenar en yakın boşluğa taşınır. Asılı girintide harf sütununda başlayan
+  satır yeni şıkkındır (üstteki şıkkın kendi ilk satırı değilse), diğerleri üsttekinin; girinti yoksa satır büyük kısmını tutan
+  tarafa kalır; sol / sağ kenar dışa, komşuya girmeden. Soru kutusu taşınan şıkları kapsar. Taşınamayan kenar (120 px içinde
+  boşluk yok, görsel satırı, örtüşme) `optionCut` işaretidir ve sayfayı yeniden sorma turlarında şüpheli yapar. İşaretleme
+  ekranının kitap düzeni (`PrepareForCanvas`) aynı kuralı uygular. Eski aktarımlar: `POST /api/exam/book-imports/{id}/option-cuts`
+  (`apply=false` rapor; `apply=true` düzeltilebilen şıkları `question.jpg`'den yeni anahtarla yeniden keser, en üst şık değiştiyse
+  `question-v2.jpg`'yi yeniden yazar, kalanları `optionCut` ile işaretler; `Done` test incelemeye döner, onaylı test durumunu korur).
+  Örnek kitapta (Define Din Kültürü SB) 680 sorudan 44'ü kesikti: 35'i düzeldi, 9'u işaretlendi.
 - Takip ekranı test başına bulunan / anahtardaki / kaydedilen / atlanan sayıları ve işaretleri sayfa ve soru numarasıyla gösterir.
 
 ## Etkinlik sayfaları (#1134)

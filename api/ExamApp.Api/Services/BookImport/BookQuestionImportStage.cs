@@ -39,6 +39,9 @@ public sealed record BookImportReviewFlag(
     /// <summary>Şık sayısı 4 değil.</summary>
     public const string OptionCount = "optionCount";
 
+    /// <summary>#1423: bir şık kenarı yazı satırını kesiyor ve boşluğa taşınamadı (şık görseli yazının bir kısmını kaybediyor).</summary>
+    public const string OptionCut = "optionCut";
+
     /// <summary>Cevapsız kaydedildi (anahtar yok, anahtarda yok ya da okunamadı).</summary>
     public const string NoAnswer = "noAnswer";
 
@@ -279,13 +282,15 @@ internal sealed class BookQuestionImportStage(
             var toSave = new List<LabelingBankQuestionDto>();
             var savedIndexes = new Dictionary<int, int>();
             var marks = BookMarkKeys.Parse(page.MarksJson);
-            var ink = BookQuestionLayout.InkOf(imageBase64, width, height);
+            var pageInk = BookQuestionLayout.PageInkOf(imageBase64, width, height);
             for (var i = 0; i < questions.Count; i++)
             {
                 var number = questionNumbers[i];
-                var prepared = BookQuestionLayout.Prepare(questions[i], width, height, ink);
+                var prepared = BookQuestionLayout.Prepare(questions[i], width, height, pageInk?.Rows, pageInk?.Counter);
                 if (prepared.Options.Count != ExpectedOptions)
                     flags.Add(BookImportReviewFlag.OptionCount, filePage, [number]);
+                if (prepared.OptionCut)
+                    flags.Add(BookImportReviewFlag.OptionCut, filePage, [number]);
                 if (prepared.Options.Count is < LabelingBankService.MinOptions or > LabelingBankService.MaxOptions)
                 {
                     flags.Add(BookImportReviewFlag.NotSaved, filePage, [number]);
@@ -461,7 +466,7 @@ internal sealed class BookQuestionImportStage(
     private sealed record DetectedPage(int FilePage, BookImportPage? Page, string? ImageBase64, List<LayoutQuestion>? Questions,
         List<LayoutPassage> Passages, List<ActivityBlock> Activities)
     {
-        /// <summary>Şık sayısı <see cref="ExpectedOptions"/> olmayan soru sayısı (yeniden sormanın ölçüsü).</summary>
+        /// <summary>Şık sayısı <see cref="ExpectedOptions"/> olmayan ya da şık kenarı yazıyı kesen (#1423) soru sayısı (yeniden sormanın ölçüsü).</summary>
         public int BadOptions { get; init; }
     }
 
@@ -654,8 +659,11 @@ internal sealed class BookQuestionImportStage(
         var predictions = detection.Response.Result.Predictions;
         var questions = BookQuestionLayout.MergeSplit(BookQuestionLayout.Order(ToLayout(predictions), page.Width), page.Width, page.Height);
         var passages = BookQuestionLayout.AttachPassages(questions, ToStimuli(predictions), page.Width);
-        var ink = BookQuestionLayout.InkOf(imageBase64, page.Width, page.Height);
-        var badOptions = questions.Count(q => BookQuestionLayout.Prepare(q, page.Width, page.Height, ink).Options.Count != ExpectedOptions);
+        var pageInk = BookQuestionLayout.PageInkOf(imageBase64, page.Width, page.Height);
+        // #1423: kenarı yazıyı kesen şıklı soru da hatalı sayılır (yeniden sorma turu o sayfayı da sorar).
+        var badOptions = questions.Count(q => BookQuestionLayout.Prepare(q, page.Width, page.Height,
+            pageInk?.Rows, pageInk?.Counter) is var prepared
+            && (prepared.Options.Count != ExpectedOptions || prepared.OptionCut));
         return new DetectedPage(filePage, page, imageBase64, questions, passages, importActivities ? ToActivities(predictions) : [])
         {
             BadOptions = badOptions,

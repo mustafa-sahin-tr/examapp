@@ -20,7 +20,11 @@ public readonly record struct LayoutBox(int X, int Y, int Width, int Height)
 /// Tespit edilen soru kutusu ve şıkları; <paramref name="Letters"/> şıkların Claude'un okuduğu harfleri (#1183, şıklarla aynı
 /// sırada, okunamayan null; YOLO / eski kayıtta yok).
 /// </summary>
-public sealed record LayoutQuestion(LayoutBox Box, IReadOnlyList<LayoutBox> Options, IReadOnlyList<string?>? Letters = null);
+public sealed record LayoutQuestion(LayoutBox Box, IReadOnlyList<LayoutBox> Options, IReadOnlyList<string?>? Letters = null)
+{
+    /// <summary>#1423: <see cref="BookQuestionLayout.Prepare"/> sonrası bir şık kenarı hâlâ yazı satırını kesiyor (<see cref="OptionEdges"/>).</summary>
+    public bool OptionCut { get; init; }
+}
 
 /// <summary>Sorudan ayrı çerçevedeki uyaran (<c>info_box</c>); <paramref name="SharedQuestions"/> kaç soruya ortak olduğu.</summary>
 public sealed record LayoutStimulus(LayoutBox Box, int SharedQuestions = 1);
@@ -127,7 +131,7 @@ public static class BookQuestionLayout
     /// sırasına (satır, x) dizilir, dolgulanır, hizalanır ve komşuya taşan dolgu tespit kutularının ortasından kesilir.
     /// <paramref name="ink"/> verilirse yukarı dolgu üstteki mürekkebe (soru kökünün son satırı) taşmaz (<see cref="FitTops"/>).
     /// </summary>
-    public static LayoutQuestion Prepare(LayoutQuestion question, int pageWidth, int pageHeight, RowInk? ink = null)
+    public static LayoutQuestion Prepare(LayoutQuestion question, int pageWidth, int pageHeight, RowInk? ink = null, InkCount? inkCount = null)
     {
         var pad = (int)(25 * pageWidth / BaseWidth);
         var q = question.Box;
@@ -149,7 +153,16 @@ public static class BookQuestionLayout
         var options = TrimOverlaps(ordered, AlignChoices(ordered.Select(o => Padded(o, q, pad)).ToList(), pageWidth));
         if (ink is not null)
             options = FitTops(ordered, options, ink);
-        return new LayoutQuestion(q, options);
+        if (inkCount is null || options.Count == 0)
+            return new LayoutQuestion(q, options);
+
+        // #1423: kenarı yazı satırını kesen şık en yakın boşluğa taşınır; soru kutusu taşınan şıkları kapsar.
+        var (snapped, cut) = OptionEdges.Snap(options, inkCount, pageWidth, pageHeight);
+        var left = Math.Min(q.X, snapped.Min(o => o.X));
+        var top = Math.Min(q.Y, snapped.Min(o => o.Y));
+        var right = Math.Max(q.Right, snapped.Max(o => o.Right));
+        var bottom = Math.Max(q.Bottom, snapped.Max(o => o.Bottom));
+        return new LayoutQuestion(new LayoutBox(left, top, right - left, bottom - top), snapped) { OptionCut = cut };
     }
 
     /// <summary>
@@ -174,8 +187,11 @@ public static class BookQuestionLayout
     }
 
     /// <summary>Sayfa görselinin mürekkep okuyucusu; görsel çözülemez ya da kutuların boyutunda değilse null (kural atlanır).</summary>
-    public static RowInk? InkOf(string? imageBase64, int pageWidth, int pageHeight) =>
-        PageInk.FromBase64(imageBase64) is { } ink && ink.Width == pageWidth && ink.Height == pageHeight ? ink.RowHasInk : null;
+    public static RowInk? InkOf(string? imageBase64, int pageWidth, int pageHeight) => PageInkOf(imageBase64, pageWidth, pageHeight)?.Rows;
+
+    /// <summary>Sayfa görselinin mürekkep haritası; çözülemez ya da kutuların boyutunda değilse null.</summary>
+    public static PageInk? PageInkOf(string? imageBase64, int pageWidth, int pageHeight) =>
+        PageInk.FromBase64(imageBase64) is { } ink && ink.Width == pageWidth && ink.Height == pageHeight ? ink : null;
 
     private static int FitTop(LayoutBox raw, int top, RowInk ink)
     {
@@ -193,7 +209,8 @@ public static class BookQuestionLayout
     /// şıkları <see cref="Prepare"/> sırasıyla dizilir, paylanır ve soru şıkları kapsayacak kadar büyür (ham kutularla kaydedilen
     /// soru şık satırını keserdi). Girdi değişmez (önbellekteki kayıt); diğer bloklar aynen kalır.
     /// </summary>
-    public static PredictionListDto PrepareForCanvas(PredictionListDto predictions, int pageWidth, int pageHeight, RowInk? ink = null)
+    public static PredictionListDto PrepareForCanvas(PredictionListDto predictions, int pageWidth, int pageHeight, RowInk? ink = null,
+        InkCount? inkCount = null)
     {
         var copy = JsonSerializer.Deserialize<PredictionListDto>(JsonSerializer.Serialize(predictions)) ?? new PredictionListDto();
         var row = 60 * pageWidth / BaseWidth;
@@ -207,7 +224,7 @@ public static class BookQuestionLayout
                 ? subs.Zip(letters).OrderBy(x => x.Second, StringComparer.Ordinal).Select(x => x.First).ToList()
                 : subs.OrderBy(o => (int)(o.Y / row)).ThenBy(o => o.X).ToList();
             var prepared = Prepare(new LayoutQuestion(BoxOf(p), ordered.Select(BoxOf).ToList(),
-                ordered.Select(o => OptionLetters.Normalize(o.Label)).ToList()), pageWidth, pageHeight, ink);
+                ordered.Select(o => OptionLetters.Normalize(o.Label)).ToList()), pageWidth, pageHeight, ink, inkCount);
             SetBox(p, prepared.Box);
             for (var i = 0; i < ordered.Count; i++)
                 SetBox(ordered[i], prepared.Options[i]);

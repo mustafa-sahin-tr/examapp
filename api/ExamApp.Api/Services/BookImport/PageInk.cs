@@ -83,6 +83,31 @@ public sealed class PageInk
     private static byte Luma(byte r, byte g, byte b, byte a) =>
         a < 128 ? (byte)255 : (byte)((r * 299 + g * 587 + b * 114) / 1000);
 
+    /// <summary>Satır okuyucusu (<see cref="RowHasInk"/>) ve sayaç (<see cref="Count"/>) temsilci olarak.</summary>
+    public RowInk Rows => RowHasInk;
+
+    public InkCount Counter => Count;
+
+    /// <summary>#1423: dikdörtgendeki (<c>[x0, x1) × [y0, y1)</c>) koyu piksel sayısı; sayfa dışı kısım sayılmaz (<see cref="InkCount"/>).</summary>
+    public int Count(int x0, int y0, int x1, int y1)
+    {
+        x0 = Math.Max(0, x0);
+        y0 = Math.Max(0, y0);
+        x1 = Math.Min(Width, x1);
+        y1 = Math.Min(Height, y1);
+        var dark = 0;
+        for (var y = y0; y < y1; y++)
+        {
+            var row = y * Width;
+            for (var x = x0; x < x1; x++)
+            {
+                if (_luma[row + x] < DarkLuma)
+                    dark++;
+            }
+        }
+        return dark;
+    }
+
     /// <summary>Satır parçasında en az iki koyu piksel var mı (tek nokta gürültüsü sayılmaz).</summary>
     public bool RowHasInk(int y, int x0, int x1)
     {

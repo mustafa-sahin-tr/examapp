@@ -82,6 +82,7 @@
     "missingNumbers": "Some question numbers were not found; the photo may be missing questions.",
     "extraQuestions": "More question boxes were found than expected.",
     "optionCount": "Some questions do not have 4 choices.",
+    "optionCut": "Some choice crops cut through text; check the choices.",
     "noAnswer": "Some questions have no answer; enter it during review.",
     "notSaved": "Some questions could not be saved (fewer than two choices).",
     "detectionFailed": "No questions could be detected in the photo.",

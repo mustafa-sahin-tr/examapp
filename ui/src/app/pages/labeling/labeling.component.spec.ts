@@ -36,6 +36,7 @@ import {
 } from '../../models/labeling';
 import { translocoTestingModule } from '../../shared/testing/transloco-testing';
 import labelingTr from '../../../../public/i18n/labeling/tr.json';
+import bookImportsTr from '../../../../public/i18n/book-imports/tr.json';
 
 interface StubAnswer {
     label: string;
@@ -263,7 +264,7 @@ describe('LabelingComponent', () => {
         } as unknown as MockedObject<QuickAddService>;
         beforeCreate?.();
         TestBed.configureTestingModule({
-            imports: [LabelingComponent, translocoTestingModule({ langs: { 'labeling/tr': labelingTr } })],
+            imports: [LabelingComponent, translocoTestingModule({ langs: { 'labeling/tr': labelingTr, 'book-imports/tr': bookImportsTr } })],
             providers: [
                 provideNoopAnimations(),
                 provideRouter([]),
@@ -2112,6 +2113,32 @@ describe('LabelingComponent', () => {
             expect(el.textContent).not.toContain(labelingTr.source.prompt);
             expect(el.textContent).not.toContain(labelingTr.sharing.label);
             expect(el.querySelector('.lb-train')).toBeNull();
+        });
+
+        // #1427: incelemenin bu sayfa için verdiği uyarılar (soru numarasıyla) ve testin geneline ait olanlar şeridin altında.
+        it('fix_ShowsTheReviewWarningsOfTheOpenPage', async () => {
+            routeUrl = '/?bookImport=j1&test=3&page=12';
+            const flagged = {
+                ...test, fileFrom: 11, fileTo: 14,
+                reviewFlags: [
+                    { code: 'optionCut', pages: [12], numbers: [2], found: null, expected: null, byPage: { '12': [2] } },
+                    { code: 'missingNumbers', pages: [12, 14], numbers: [5, 9], found: null, expected: null, byPage: { '12': [5], '14': [9] } },
+                    { code: 'countMismatch', pages: [], numbers: null, found: 9, expected: 10 },
+                ],
+            } as BookImportJobTest;
+            await setupWith(() => {
+                bookImportsApi.get.mockReturnValue(of({ ...job, tests: [flagged] }));
+                bookImportsApi.pageImage.mockReturnValue(of(new Blob(['webp'], { type: 'image/webp' })));
+            });
+
+            const text = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="labeling-fix-flags"]')?.textContent
+                ?.replace(/\s+/g, ' ') ?? '';
+            expect(text).toContain(labelingTr.fix.flagsTitle);
+            expect(text).toContain('2: ' + bookImportsTr.reviewFlagsShort.optionCut);
+            expect(text).toContain('5: ' + bookImportsTr.reviewFlagsShort.missingNumbers);
+            expect(text).toContain('9 soru bulundu, anahtarda 10');
+            expect(text).not.toContain('9: ');
+            expect(component.fixFlags()?.items.map((i) => i.number)).toEqual([2, 5]);
         });
 
         // #1129: testin bütün sayfaları tuvalde; "yalnız işaretli sayfalar" açıkken yalnız işaretlilerde gezilir.

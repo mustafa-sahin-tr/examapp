@@ -44,6 +44,38 @@
 }
 
 // #1023: kitap aktarımı düzeltmesi bandı.
+/* #1427: incelemedeki uyarılar, düzeltme şeridinin altında. */
+.lb-fix-flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--ms-warning-border);
+  border-radius: 10px;
+  background: var(--ms-warning-surface-weak);
+  color: var(--ms-text-strong);
+  font-size: 13px;
+
+  &__icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--ms-warning-border);
+  }
+
+  &__label {
+    font-weight: 600;
+  }
+
+  &__item + &__item::before {
+    content: '·';
+    margin-right: 12px;
+    color: var(--ms-text-weak);
+  }
+}
+
 .lb-fix {
   display: flex;
   align-items: center;

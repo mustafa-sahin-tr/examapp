@@ -357,7 +357,7 @@ Satırda işaretli test / test sayısı görünür; sayılar `counts.byStatus` v
      turu görmemiş, işaretli ve elle düzeltilmemiş bütün incelemedeki testlere uygular (`POST …/recheck?round=n`); tek testte
      (`POST …/tests/{id}/recheck`) elle düzeltilmiş test de istenebilir, ekran düzeltmelerin silineceğini söyler. Maliyet işin
      bütçesine ve tavanına sayılır.
-  2. Soru olarak yalnız `mcq_question` blokları (etkinlik blokları #1134, aşağıda); okuma sırası (sütun, sonra yukarıdan aşağı), şıksız kök + hemen altındaki şık kutusu birleşir.
+  2. Soru olarak yalnız `mcq_question` blokları (etkinlik blokları #1134, aşağıda); okuma sırası (sütun, sonra yukarıdan aşağı; sayfanın %60'ından geniş soru sayfayı bölümlere ayırır, sütunlar her bölümün içinde okunur: üstte yan yana 1 · 2, altta geniş 3 — #1434), şıksız kök + hemen altındaki şık kutusu birleşir.
   3. `BookQuestionLayout.Prepare`: soru kutusu taşan şıkları içine alır, şıklar Claude'un okuduğu harflere (tam takımsa, #1183)
      ya da (satır, x) sırasına dizilip dolgulanır (25 px),
      "Cevapları Hizala" kurallarıyla hizalanır, örtüşen dolgu tespit kutularının ortasından kesilir. Kurallar ve toleranslar el ile

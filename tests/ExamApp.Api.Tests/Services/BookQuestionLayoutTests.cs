@@ -129,14 +129,40 @@ public class BookQuestionLayoutTests
     }
 
     [Fact]
-    public void Order_IsColumnThenTopToBottom_WideBoxesCountAsLeft()
+    public void Order_IsColumnThenTopToBottom_AWideQuestionBelowComesAfterBothColumns()
     {
         var right = new LayoutQuestion(B(1300, 200, 900, 400), []);
         var leftLow = new LayoutQuestion(B(100, 900, 900, 400), []);
         var leftHigh = new LayoutQuestion(B(100, 200, 900, 400), []);
         var wide = new LayoutQuestion(B(100, 2000, 2100, 400), []);
 
-        BookQuestionLayout.Order([right, wide, leftLow, leftHigh], Width).ShouldBe([leftHigh, leftLow, wide, right]);
+        BookQuestionLayout.Order([right, wide, leftLow, leftHigh], Width).ShouldBe([leftHigh, leftLow, right, wide]);
+    }
+
+    // #1434: Fen Bilimleri Soru Bankası s.27 — 1 ve 2 üstte yan yana, 3 altta tam genişlikte; 3 sol sütuna sayılınca 2. oluyordu.
+    [Fact]
+    public void Order_TwoSideBySideThenAWideOne_IsOneTwoThree()
+    {
+        var one = new LayoutQuestion(B(110, 430, 1080, 1420), []);
+        var two = new LayoutQuestion(B(1240, 430, 1060, 1150), []);
+        var three = new LayoutQuestion(B(110, 1900, 2150, 950), []);
+
+        BookQuestionLayout.Order([three, two, one], Width).ShouldBe([one, two, three]);
+    }
+
+    [Fact]
+    public void Order_WideQuestionsSplitThePageIntoSections()
+    {
+        var topWide = new LayoutQuestion(B(100, 100, 2100, 300), []);
+        var aLeft = new LayoutQuestion(B(100, 500, 900, 300), []);
+        var aRight = new LayoutQuestion(B(1300, 500, 900, 300), []);
+        var aLeftLow = new LayoutQuestion(B(100, 900, 900, 300), []);
+        var middleWide = new LayoutQuestion(B(100, 1300, 2100, 300), []);
+        var bLeft = new LayoutQuestion(B(100, 1700, 900, 300), []);
+        var bRight = new LayoutQuestion(B(1300, 1700, 900, 300), []);
+
+        BookQuestionLayout.Order([bRight, middleWide, aRight, bLeft, topWide, aLeftLow, aLeft], Width)
+            .ShouldBe([topWide, aLeft, aLeftLow, aRight, middleWide, bLeft, bRight]);
     }
 
     [Fact]

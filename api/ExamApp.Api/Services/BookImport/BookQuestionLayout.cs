@@ -44,12 +44,23 @@ public static class BookQuestionLayout
     public const double BaseWidth = 2363;
 
     /// <summary>
-    /// Okuma sırası: önce sütun (sayfanın %60'ından geniş ya da merkezi sol yarıda olan → sol), sonra yukarıdan aşağı.
+    /// Okuma sırası: sayfanın %60'ından geniş (iki sütuna yayılan) soru sayfayı bölümlere ayırır; her bölümde önce sol sütun
+    /// (merkezi sol yarıda) yukarıdan aşağı, sonra sağ; geniş soru kendi yerinde (#1434: üstte yan yana 1 · 2, altta geniş 3 —
+    /// geniş soru sol sütuna sayılınca 2. oluyor, numara ve anahtar cevabı kayıyordu).
     /// </summary>
-    public static List<LayoutQuestion> Order(IEnumerable<LayoutQuestion> questions, int pageWidth) =>
-        questions.OrderBy(q => q.Box.Width > pageWidth * 0.6 || q.Box.CenterX < pageWidth / 2d ? 0 : 1)
+    public static List<LayoutQuestion> Order(IEnumerable<LayoutQuestion> questions, int pageWidth)
+    {
+        var list = questions.ToList();
+        bool Wide(LayoutQuestion q) => q.Box.Width > pageWidth * 0.6;
+        var wideCenters = list.Where(Wide).Select(q => q.Box.CenterY).Order().ToList();
+        // Bölüm: sorunun ortasından yukarıda kalan geniş soru sayısı. Bölüm k'nın sütunlu soruları 2k, geniş soru 2k + 1.
+        int Band(LayoutQuestion q) => wideCenters.Count(c => c < q.Box.CenterY);
+        return list
+            .OrderBy(q => Wide(q) ? 2 * Band(q) + 1 : 2 * Band(q))
+            .ThenBy(q => Wide(q) || q.Box.CenterX < pageWidth / 2d ? 0 : 1)
             .ThenBy(q => q.Box.Y)
             .ToList();
+    }
 
     /// <summary>
     /// Issue #1062: uyaranları altlarındaki soruya bağlar. Sahip, aynı sütunda (yatay örtüşme, darın %30'u) kutunun tepesinin

@@ -263,6 +263,17 @@
           }
         </mat-select>
       </mat-form-field>
+      @if (tagOptions().length) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('list.tag') }}</mat-label>
+        <mat-select data-testid="list-tag" [value]="tagFilter()" (selectionChange)="setTag($event.value)">
+          <mat-option [value]="null">{{ t('list.any') }}</mat-option>
+          @for (option of tagOptions(); track option.tag) {
+          <mat-option [value]="option.tag">{{ option.tag }} ({{ option.count }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      }
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ t('list.sort') }}</mat-label>
         <mat-select data-testid="list-sort" [value]="sort()" (selectionChange)="setSort($event.value)">
@@ -316,6 +327,14 @@
           <td class="bi-table__book">{{ job.bookName }}
             @if (job.isDemo) { <span class="bi-status bi-status--info">{{ t('demo.badge') }}</span> }
             @if (job.isDemoSource) { <span class="bi-status bi-status--info">{{ t('demo.sourceBadge') }}</span> }
+            @if (job.tags?.length) {
+            <span class="bi-tags" data-testid="job-tags">
+              @for (tag of job.tags; track tag) {
+              <button type="button" class="bi-tag" [class.is-active]="tag === tagFilter()" (click)="setTag(tag)"
+                [attr.aria-label]="t('list.filterByTag', { tag })">{{ tag }}</button>
+              }
+            </span>
+            }
           </td>
           <td>{{ t('stages.' + job.stage) }}</td>
           <td class="bi-table__progress">

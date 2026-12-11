@@ -1,0 +1,24 @@
+<div class="bit" *transloco="let t; prefix: 'book-imports.tags'" data-testid="import-tags">
+  <mat-icon class="bit__icon" aria-hidden="true">sell</mat-icon>
+  <ul class="bit__list" [attr.aria-label]="t('label')">
+    @for (tag of tags(); track tag) {
+    <li class="bit__tag">
+      <span>{{ tag }}</span>
+      <button type="button" class="bit__remove" [disabled]="saving()" [attr.aria-label]="t('remove', { tag })" (click)="remove(tag)">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </li>
+    }
+  </ul>
+  @if (!full()) {
+  <input #entry class="bit__input" type="text" data-testid="tag-input" [attr.list]="listId" [maxLength]="maxLength"
+    [placeholder]="t(tags().length ? 'addMore' : 'add')" [attr.aria-label]="t('add')" [disabled]="saving()"
+    (keydown.enter)="$event.preventDefault(); add(entry)" (change)="add(entry)" />
+  <datalist [id]="listId">
+    @for (tag of suggestions(); track tag) { <option [value]="tag"></option> }
+  </datalist>
+  }
+  @if (error() !== null) {
+  <span class="bit__error" role="alert">{{ error() || t('saveFailed') }}</span>
+  }
+</div>

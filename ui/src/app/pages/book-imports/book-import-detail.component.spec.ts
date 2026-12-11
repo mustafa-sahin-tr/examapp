@@ -52,6 +52,8 @@ describe('BookImportDetailComponent (#1018)', () => {
       retryTest: vi.fn().mockReturnValue(of(undefined)),
       retryFailedTests: vi.fn().mockReturnValue(of(undefined)),
       cancel: vi.fn().mockReturnValue(of(undefined)),
+      counts: vi.fn().mockReturnValue(of({ total: 0, awaitingConfirmation: 0, failed: 0 })),
+      setTags: vi.fn().mockImplementation((_id: string, tags: string[]) => of(tags)),
       activity: vi.fn().mockReturnValue(of({ events: [], calls: null })),
     } as unknown as MockedObject<BookImportService>;
     TestBed.configureTestingModule({

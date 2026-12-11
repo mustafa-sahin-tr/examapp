@@ -51,5 +51,7 @@
     "sharingLocked": "The sharing of this import can no longer be changed (it is finished, cancelled or the setup is not confirmed).",
     "sharingAdminOnly": "Only an admin can share with selected schools and teachers.",
     "schoolOnlyRequiresSchool": "Sharing with \"my school only\" needs you to belong to a school."
-  }
+  },
+  "bookImport.tagsTooMany": "At most 10 tags can be added.",
+  "bookImport.tagTooLong": "A tag can be at most 40 characters."
 }

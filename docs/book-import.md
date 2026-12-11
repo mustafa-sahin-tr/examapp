@@ -301,6 +301,14 @@ Liste sunucudan süzülür: `GET /book-imports?q=&gradeId=&subjectId=&status=&vi
 Satırda işaretli test / test sayısı görünür; sayılar `counts.byStatus` ve `awaitingCleaning`. Filtreler adres çubuğunda
 (`?view=&q=&grade=&subject=&status=&sort=`): yenileme ve paylaşılan bağlantı aynı listeyi açar.
 
+### Etiketler (#1440)
+
+Sahip aktarıma serbest etiket koyar ("anahtar yok", "sonra bak" …): aktarım sayfasının başlığı altında ekle / kaldır, her değişiklik
+hemen kaydedilir (`PUT /book-imports/{id}/tags`, bütün liste; en çok 10 etiket, her biri en çok 40 karakter; boşluklar sadeleşir,
+büyük / küçük harf farkıyla tekrar edenler düşer). Öneriler görünür işlerde kullanılan etiketlerdir (`counts.tags`: etiket → iş
+sayısı). Listede satırda görünür, tıklanınca o etikete süzer; "Etiket" seçimi `?tag=` (`GET /book-imports?tag=`, tam eşleşme).
+Sütun `BookImportJobs.Tags` (`text[]`, boş varsayılan).
+
 ### İki sayfalık testler, denemeler ve yeniden kurulum (2026-11-24)
 
 5. sınıf Sosyal Bilgiler soru bankası (aktarım 86827f71) üzerinden; regresyon fikstürü bu kitabın gerçek taraması

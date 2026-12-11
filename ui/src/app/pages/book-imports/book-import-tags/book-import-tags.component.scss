@@ -1,0 +1,76 @@
+.bit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.bit__icon {
+  color: var(--ms-text-weak);
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.bit__list {
+  display: contents;
+  list-style: none;
+}
+
+.bit__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px 1px 10px;
+  border: 1px solid var(--ms-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--ms-text-medium);
+}
+
+.bit__remove {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    background: var(--ms-background-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ms-action-border-focus);
+  }
+}
+
+.bit__input {
+  min-width: 140px;
+  padding: 4px 10px;
+  border: 1px dashed var(--ms-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ms-text-strong);
+  font: inherit;
+  font-size: 0.8rem;
+
+  &:focus {
+    outline: none;
+    border-style: solid;
+    border-color: var(--ms-action-border-focus);
+  }
+}
+
+.bit__error {
+  font-size: 0.8rem;
+  color: var(--ms-danger-text);
+}

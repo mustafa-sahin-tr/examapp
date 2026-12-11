@@ -69,7 +69,7 @@ public enum BookImportListSort
 /// <summary>#1432: book imports list filters (all optional).</summary>
 public sealed record BookImportListFilter(
     string? Search = null, int? GradeId = null, int? SubjectId = null,
-    BookImportListView View = BookImportListView.All, BookImportListSort Sort = BookImportListSort.Newest);
+    BookImportListView View = BookImportListView.All, BookImportListSort Sort = BookImportListSort.Newest, string? Tag = null);
 
 /// <summary>Aktarım listesinin filtre sayıları (bütün görünür işler).</summary>
 public class BookImportJobCountsDto
@@ -83,6 +83,14 @@ public class BookImportJobCountsDto
     public Dictionary<string, int> ByStatus { get; set; } = new();
     /// <summary>Issue #1231: sonraya bırakılan, incelemesi süren işler (<see cref="Total"/>'a dahil değil).</summary>
     public int Deferred { get; set; }
+    /// <summary>#1440: tags used on the visible imports, with how many imports carry each (for the tag filter).</summary>
+    public Dictionary<string, int> Tags { get; set; } = new();
+}
+
+/// <summary>#1440: the import's tags (replaces all).</summary>
+public class SetBookImportTagsDto
+{
+    public List<string> Tags { get; set; } = new();
 }
 
 public class BookImportJobDto
@@ -109,6 +117,9 @@ public class BookImportJobDto
 
     /// <summary>#1431: setup found a watermark / printed answer marks and the pages are not cleaned ("Awaiting cleaning").</summary>
     public bool CleaningRequired { get; set; }
+
+    /// <summary>#1440: the owner's labels.</summary>
+    public List<string> Tags { get; set; } = new();
 
     /// <summary>#1432: list rows only — the job's test count and tests waiting for review (flagged).</summary>
     public int? TestCount { get; set; }

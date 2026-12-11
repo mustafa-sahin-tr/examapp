@@ -165,12 +165,12 @@ public class BookImportController : BaseController
     public async Task<IActionResult> List([FromQuery] int take = 50, [FromQuery] BookImportJobStatus? status = null,
         [FromQuery] string? q = null, [FromQuery] int? gradeId = null, [FromQuery] int? subjectId = null,
         [FromQuery] BookImportListView view = BookImportListView.All, [FromQuery] BookImportListSort sort = BookImportListSort.Newest,
-        CancellationToken ct = default)
+        [FromQuery] string? tag = null, CancellationToken ct = default)
     {
         var owner = await ResolveOwnerAsync(ct);
         if (owner is null)
             return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
-        return Ok(await _service.ListAsync(owner, take, ct, status, new BookImportListFilter(q, gradeId, subjectId, view, sort)));
+        return Ok(await _service.ListAsync(owner, take, ct, status, new BookImportListFilter(q, gradeId, subjectId, view, sort, tag)));
     }
 
     /// <summary>Listenin filtre sayıları (onay bekleyen, başarısız, toplam) — yüklenen sayfadan bağımsız.</summary>
@@ -748,6 +748,22 @@ public class BookImportController : BaseController
         if (owner is null)
             return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
         return ReviewResult(await _service.RemoveTestAsync(owner, id, testId, ct));
+    }
+
+    /// <summary>#1440: the import's tags (replaces all); 400 too many / too long.</summary>
+    [HttpPut("{id:guid}/tags")]
+    [ProducesResponseType(typeof(List<string>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> SetTags(Guid id, [FromBody] SetBookImportTagsDto body, CancellationToken ct)
+    {
+        var owner = await ResolveOwnerAsync(ct);
+        if (owner is null)
+            return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
+        var result = await _service.SetTagsAsync(owner, id, body.Tags ?? new(), ct);
+        if (result is null)
+            return NotFound(new { message = _localizer["bookImport.notFound"].Value });
+        return result.Error is { } code
+            ? BadRequest(new { code, message = _localizer[code].Value })
+            : Ok(result.Tags);
     }
 
     /// <summary>Issue #1231: kalan testleri sonraya bırak; iş aktarım listesinden "Sonra bakılacaklar"a geçer.</summary>

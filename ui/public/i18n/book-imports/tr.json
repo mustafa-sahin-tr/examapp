@@ -129,7 +129,9 @@
     },
     "clearFilters": "Filtreleri temizle",
     "emptyFiltered": "Bu filtrelere uyan aktarım yok.",
-    "flagged": "İşaretli"
+    "flagged": "İşaretli",
+    "tag": "Etiket",
+    "filterByTag": "{{tag}} etiketiyle süz"
   },
   "stages": {
     "Upload": "Yükleme",
@@ -743,5 +745,12 @@
     "failed": "Paylaşım kaydedilemedi.",
     "note": "Bütün aktarım için geçerli: onaylanmamış testlere ve sonra alınacaklara uygulanır. Onaylanmış testlerin paylaşımı testin ayarından değişir.",
     "locked": "Aktarım bitti; testlerin paylaşımı artık her testin kendi ayarından değişir."
+  },
+  "tags": {
+    "label": "Etiketler",
+    "add": "Etiket ekle (ör. anahtar yok)",
+    "addMore": "Etiket ekle",
+    "remove": "{{tag}} etiketini kaldır",
+    "saveFailed": "Etiket kaydedilemedi."
   }
 }

@@ -1541,6 +1541,9 @@ public class AppDbContext : DbContext
             // Issue #1144: mevcut işler PDF'ten; sentinel 0 → EF her eklemede değeri yazar.
             e.Property(j => j.Source).HasDefaultValue(BookImportSource.Pdf).HasSentinel((BookImportSource)0);
             e.HasIndex(j => new { j.CreateUserId, j.CreateTime });
+            // #1440: existing imports get no tags. Npgsql only: SQLite test DB (EnsureCreated) stores the list as JSON text.
+            if (Database.IsNpgsql())
+                e.Property(j => j.Tags).HasDefaultValueSql("'{}'::text[]");
             // Issue #1032: tek demo kaynağı; demo işi kaynağına bağlıdır.
             e.HasIndex(j => j.IsDemoSource).IsUnique().HasFilter("\"IsDemoSource\" AND NOT \"IsDeleted\"");
             e.HasOne<BookImportJob>().WithMany().HasForeignKey(j => j.DemoSourceJobId).OnDelete(DeleteBehavior.Restrict);

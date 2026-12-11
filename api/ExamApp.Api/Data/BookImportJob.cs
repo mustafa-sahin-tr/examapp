@@ -192,6 +192,12 @@ public class BookImportJob : BaseEntity
     /// </summary>
     public bool CleaningRequired { get; set; }
 
+    /// <summary>#1440: the owner's free labels on the import (e.g. "key missing", "check page 40"); shown and filtered in the list.</summary>
+    public List<string> Tags { get; set; } = new();
+
+    public const int MaxTags = 10;
+    public const int MaxTagLength = 40;
+
     /// <summary>#1417: kurulumu (tarama, anahtar okuma, eşleme) bu modelle çalıştır; boş: varsayılan (Haiku). Sahip kurulumu daha güçlü
     /// modelle yeniden çalıştırınca yazılır.</summary>
     public string? SetupModel { get; set; }

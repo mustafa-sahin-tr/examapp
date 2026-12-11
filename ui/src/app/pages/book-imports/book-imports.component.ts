@@ -170,6 +170,8 @@ export class BookImportsComponent implements OnInit {
   readonly subjectFilter = signal<number | null>(null);
   readonly statusFilter = signal<BookImportStatus | null>(null);
   readonly sort = signal<BookImportListSort>('Newest');
+  /** #1440: etikete göre (`?tag=`). */
+  readonly tagFilter = signal<string | null>(null);
   readonly filterGrades = signal<Grade[]>([]);
   readonly filterSubjects = signal<Subject[]>([]);
   readonly listStatuses = LIST_STATUSES;
@@ -180,12 +182,20 @@ export class BookImportsComponent implements OnInit {
       this.gradeFilter() != null ||
       this.subjectFilter() != null ||
       this.statusFilter() != null ||
+      this.tagFilter() != null ||
       this.filter() !== 'all'
   );
   private readonly searchInput = new RxSubject<string>();
   /** Yüklenen iş sayısı ("Daha fazla göster" artırır); filtre değişince başa döner. */
   readonly take = signal(BOOK_IMPORTS_PAGE);
   readonly counts = signal<BookImportJobCounts | null>(null);
+  /** #1440: filtrede seçilebilecek etiketler (kullanıldıkları iş sayısıyla); seçili etiket hiç kalmadıysa da listede durur. */
+  readonly tagOptions = computed(() => {
+    const options = Object.entries(this.counts()?.tags ?? {}).map(([tag, count]) => ({ tag, count }));
+    const selected = this.tagFilter();
+    if (selected && !options.some((o) => o.tag === selected)) options.unshift({ tag: selected, count: 0 });
+    return options;
+  });
   readonly loadingMore = signal(false);
 
   readonly showForm = signal(false);
@@ -334,6 +344,7 @@ export class BookImportsComponent implements OnInit {
       subjectId: this.subjectFilter() ?? undefined,
       view: filter === 'cleaning' ? 'Cleaning' : filter === 'attention' ? 'Attention' : 'All',
       sort: this.sort(),
+      tag: this.tagFilter() ?? undefined,
     };
   }
 
@@ -393,6 +404,12 @@ export class BookImportsComponent implements OnInit {
     this.reload();
   }
 
+  setTag(tag: string | null): void {
+    if (tag === this.tagFilter()) return;
+    this.tagFilter.set(tag);
+    this.reload();
+  }
+
   setSort(sort: BookImportListSort): void {
     this.sort.set(sort);
     this.reload();
@@ -405,6 +422,7 @@ export class BookImportsComponent implements OnInit {
     this.subjectFilter.set(null);
     this.filterSubjects.set([]);
     this.statusFilter.set(null);
+    this.tagFilter.set(null);
     this.filter.set('all');
     this.reload();
   }
@@ -437,6 +455,7 @@ export class BookImportsComponent implements OnInit {
     if (status && LIST_STATUSES.includes(status)) this.statusFilter.set(status);
     const sort = params.get('sort') as BookImportListSort | null;
     if (sort && LIST_SORTS.includes(sort)) this.sort.set(sort);
+    this.tagFilter.set(params.get('tag')?.trim() || null);
   }
 
   private writeQuery(): void {
@@ -450,6 +469,7 @@ export class BookImportsComponent implements OnInit {
         subject: this.subjectFilter(),
         status: this.statusFilter(),
         sort: this.sort() === 'Newest' ? null : this.sort(),
+        tag: this.tagFilter(),
       },
     });
   }

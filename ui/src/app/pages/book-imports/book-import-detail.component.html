@@ -22,6 +22,8 @@
     <span class="bid-status bid-status--{{ tone(j.status) }}">{{ t('status.' + j.status) }}</span>
   </app-page-header>
 
+  <app-book-import-tags [jobId]="j.id" [tags]="j.tags ?? []" (tagsChange)="onTagsChange($event)" />
+
   @if (demoSourceFailed()) {
   <p class="bid-banner bid-banner--danger" role="alert">{{ t('demo.setSourceFailed') }}</p>
   }

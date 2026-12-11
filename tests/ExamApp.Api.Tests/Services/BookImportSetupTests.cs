@@ -703,6 +703,35 @@ public class BookImportSetupTests : IDisposable
     }
 
     [Fact]
+    public async Task Tags_are_normalized_listed_counted_and_filter_the_list()
+    {
+        // #1440
+        var id = await SetUpAsync();
+        var owner = BookImportOwner.Create(OwnerId);
+        await using (var ctx = _db.NewContext())
+        {
+            var set = await NewService(ctx).SetTagsAsync(owner, id, ["  anahtar   yok ", "Sonra bak", "ANAHTAR YOK", ""], default);
+            set!.Tags.ShouldBe(["anahtar yok", "Sonra bak"]);
+            (await NewService(ctx).SetTagsAsync(BookImportOwner.Create(99), id, ["x"], default)).ShouldBeNull();
+            (await NewService(ctx).SetTagsAsync(owner, id, [new string('a', 41)], default))!.Error.ShouldBe(BookImportTags.TooLong);
+            (await NewService(ctx).SetTagsAsync(owner, id, Enumerable.Range(1, 11).Select(i => $"t{i}").ToList(), default))!
+                .Error.ShouldBe(BookImportTags.TooMany);
+        }
+
+        await using (var check = _db.NewContext())
+        {
+            var service = NewService(check);
+            (await service.ListAsync(owner, 50, default, filter: new BookImportListFilter(Tag: "Sonra bak"))).Single().Tags
+                .ShouldBe(["anahtar yok", "Sonra bak"]);
+            (await service.ListAsync(owner, 50, default, filter: new BookImportListFilter(Tag: "başka"))).ShouldBeEmpty();
+            (await service.CountsAsync(owner, default)).Tags.ShouldBe(new Dictionary<string, int> { ["anahtar yok"] = 1, ["Sonra bak"] = 1 });
+
+            (await service.SetTagsAsync(owner, id, [], default))!.Tags.ShouldBeEmpty();
+            (await NewService(check).CountsAsync(owner, default)).Tags.ShouldBeEmpty();
+        }
+    }
+
+    [Fact]
     public async Task Printed_answer_marks_without_cleaning_hold_the_setup_until_the_owner_goes_on_without_it()
     {
         // #1431: Claude sees painted answers on the test pages and question-detector was down (no cleaning).

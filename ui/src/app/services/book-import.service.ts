@@ -76,6 +76,7 @@ export class BookImportService {
     if (query.subjectId) params['subjectId'] = query.subjectId;
     if (query.view && query.view !== 'All') params['view'] = query.view;
     if (query.sort && query.sort !== 'Newest') params['sort'] = query.sort;
+    if (query.tag) params['tag'] = query.tag;
     return this.http.get<BookImportJob[]>(this.baseUrl, { params });
   }
 
@@ -241,6 +242,11 @@ export class BookImportService {
 
   confirmSetup(id: string, request: ConfirmBookImportSetup): Observable<BookImportJob> {
     return this.http.post<BookImportJob>(`${this.baseUrl}/${id}/setup/confirm`, request);
+  }
+
+  /** #1440: aktarımın etiketlerini değiştirir (hepsi); sunucunun düzenlediği listeyi döner. */
+  setTags(id: string, tags: string[]): Observable<string[]> {
+    return this.http.put<string[]>(`${this.baseUrl}/${id}/tags`, { tags });
   }
 
   cancel(id: string, deleteDrafts = false): Observable<void> {

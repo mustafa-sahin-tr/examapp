@@ -472,3 +472,34 @@
     }
   }
 }
+
+// #1440: sahibin etiketleri; tıklayınca listeyi o etikete süzer.
+.bi-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.bi-tag {
+  padding: 1px 8px;
+  border: 1px solid var(--ms-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ms-text-medium);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+
+  &:hover,
+  &.is-active {
+    border-color: var(--ms-action-border);
+    color: var(--ms-text-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ms-action-border-focus);
+    outline-offset: 1px;
+  }
+}

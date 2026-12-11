@@ -24,6 +24,7 @@ import { AuthService } from '../../services/auth.service';
 import { BookImportService } from '../../services/book-import.service';
 import { BookImportActivityComponent } from './book-import-activity.component';
 import { BookImportReviewComponent } from './book-import-review.component';
+import { BookImportTagsComponent } from './book-import-tags/book-import-tags.component';
 import { BookImportSharingBarComponent } from './book-import-sharing-bar/book-import-sharing-bar.component';
 import { BookImportSetupComponent } from './book-import-setup.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -51,6 +52,7 @@ const CANCELLABLE: BookImportStatus[] = ['Queued', 'Running', 'AwaitingBudget', 
     BookImportActivityComponent,
     BookImportReviewComponent,
     BookImportSharingBarComponent,
+    BookImportTagsComponent,
     BookImportSetupComponent,
     CurrencyPipe,
     DatePipe,
@@ -258,6 +260,11 @@ export class BookImportDetailComponent implements OnInit {
   }
 
   /** #1025: iptal — taslaklar kalır (incelenip onaylanabilir) ya da silinir. */
+  /** #1440: kaydedilen etiketler; yeniden yüklemeden göster. */
+  onTagsChange(tags: string[]): void {
+    this.job.update((job) => (job ? { ...job, tags } : job));
+  }
+
   cancelJob(deleteDrafts: boolean): void {
     this.confirmingCancel.set(false);
     this.run('cancel', this.api.cancel(this.id, deleteDrafts));

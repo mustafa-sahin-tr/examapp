@@ -60,6 +60,9 @@ public interface IBookImportService
     Task<List<BookImportJobDto>> ListAsync(BookImportOwner owner, int take, CancellationToken ct, BookImportJobStatus? status = null,
         BookImportListFilter? filter = null);
     Task<BookImportJobCountsDto> CountsAsync(BookImportOwner owner, CancellationToken ct);
+
+    /// <summary>#1440: replaces the import's tags; null when the import is not visible.</summary>
+    Task<SetBookImportTagsResult?> SetTagsAsync(BookImportOwner owner, Guid id, IReadOnlyList<string> tags, CancellationToken ct);
     Task<BookImportJobDetailDto?> GetAsync(BookImportOwner owner, Guid id, CancellationToken ct);
 
     /// <summary>Issue #1265: aktarım akışı (olaylar, isteğe bağlı yapay zekâ çağrıları); iş görünmüyorsa null.</summary>
@@ -291,6 +294,8 @@ public sealed partial class BookImportService : IBookImportService
             query = query.Where(j => j.GradeId == gradeId);
         if (filter.SubjectId is { } subjectId)
             query = query.Where(j => j.SubjectId == subjectId);
+        if (filter.Tag?.Trim() is { Length: > 0 } tag)
+            query = query.Where(j => j.Tags.Contains(tag));
         if (filter.Search?.Trim() is { Length: > 0 } search)
         {
             var term = search.ToLower();
@@ -357,7 +362,23 @@ public sealed partial class BookImportService : IBookImportService
             Failed = Of(BookImportJobStatus.Failed),
             ByStatus = listed.GroupBy(c => c.Status).ToDictionary(g => g.Key.ToString(), g => g.Sum(c => c.Count)),
             Deferred = counts.Where(c => c.Deferred).Sum(c => c.Count),
+            Tags = (await Visible(owner).Where(j => j.Tags.Count > 0).Select(j => j.Tags).ToListAsync(ct))
+                .SelectMany(t => t).GroupBy(t => t).OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.Count()),
         };
+    }
+
+    public async Task<SetBookImportTagsResult?> SetTagsAsync(BookImportOwner owner, Guid id, IReadOnlyList<string> tags, CancellationToken ct)
+    {
+        var job = await Visible(owner).AsTracking().FirstOrDefaultAsync(j => j.Id == id, ct);
+        if (job is null)
+            return null;
+        var (normalized, error) = BookImportTags.Normalize(tags);
+        if (error is not null)
+            return new SetBookImportTagsResult(null, error);
+        job.Tags = normalized;
+        await _db.SaveChangesAsync(ct);
+        return new SetBookImportTagsResult(normalized, null);
     }
 
     public async Task<BookImportJobDetailDto?> GetAsync(BookImportOwner owner, Guid id, CancellationToken ct)
@@ -525,6 +546,7 @@ public sealed partial class BookImportService : IBookImportService
         dto.IsDemoSource = job.IsDemoSource;
         dto.HasOriginalPages = BookPageCleaning.Parse(job.CleanJson) is { Status: BookPageCleaning.Done, UseOriginal: false };
         dto.CleaningRequired = job.CleaningRequired && job.Status == BookImportJobStatus.AwaitingConfirmation;
+        dto.Tags = job.Tags;
         dto.TeacherSharing = job.TeacherSharing;
         dto.FileName = job.FileName;
         dto.FileSizeBytes = job.FileSizeBytes;

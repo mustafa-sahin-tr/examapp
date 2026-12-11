@@ -129,7 +129,9 @@
     },
     "clearFilters": "Clear filters",
     "emptyFiltered": "No imports match these filters.",
-    "flagged": "Flagged"
+    "flagged": "Flagged",
+    "tag": "Tag",
+    "filterByTag": "Filter by tag {{tag}}"
   },
   "stages": {
     "Upload": "Upload",
@@ -743,5 +745,12 @@
     "failed": "The sharing could not be saved.",
     "note": "Applies to the whole import: tests not yet approved and tests still to be imported. Approved tests are changed from the test settings.",
     "locked": "The import is finished; each test's sharing is changed from its own settings."
+  },
+  "tags": {
+    "label": "Tags",
+    "add": "Add a tag (e.g. key missing)",
+    "addMore": "Add tag",
+    "remove": "Remove tag {{tag}}",
+    "saveFailed": "Could not save the tag."
   }
 }

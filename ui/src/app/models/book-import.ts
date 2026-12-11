@@ -50,6 +50,8 @@ export interface BookImportJobCounts {
   byStatus?: Partial<Record<BookImportStatus, number>>;
   /** #1231: sonraya bırakılan, incelemesi süren işler (`total`'a dahil değil). */
   deferred?: number;
+  /** #1440: görünür işlerde kullanılan etiketler ve kaç işte oldukları. */
+  tags?: Record<string, number>;
 }
 
 export interface BookImportJob {
@@ -59,6 +61,8 @@ export interface BookImportJob {
   hasOriginalPages?: boolean;
   /** #1431: kurulumda filigran / basılı cevap işareti görüldü, sayfalar temizlenmedi ("Temizlik bekliyor"). */
   cleaningRequired?: boolean;
+  /** #1440: sahibin aktarıma koyduğu etiketler. */
+  tags?: string[];
   /** #1432: yalnız liste satırında — test sayısı ve incelemede işaretli testler. */
   testCount?: number | null;
   flaggedTests?: number | null;
@@ -489,6 +493,8 @@ export interface BookImportListQuery {
   subjectId?: number;
   view?: BookImportListView;
   sort?: BookImportListSort;
+  /** #1440 */
+  tag?: string;
 }
 
 export interface ConfirmBookImportSetup {

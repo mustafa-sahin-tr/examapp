@@ -51,5 +51,7 @@
     "sharingLocked": "Bu aktarımın paylaşımı artık değiştirilemez (aktarım bitti, iptal edildi ya da kurulum onaylanmadı).",
     "sharingAdminOnly": "Seçili okul ve öğretmenlerle paylaşımı yalnız admin yapabilir.",
     "schoolOnlyRequiresSchool": "\"Yalnız okulum\" paylaşımı için bir okula bağlı olmanız gerekir."
-  }
+  },
+  "bookImport.tagsTooMany": "En çok 10 etiket eklenebilir.",
+  "bookImport.tagTooLong": "Etiket en çok 40 karakter olabilir."
 }

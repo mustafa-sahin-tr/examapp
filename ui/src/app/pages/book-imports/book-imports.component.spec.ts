@@ -184,7 +184,7 @@ describe('BookImportsComponent (#1018)', () => {
       expect.objectContaining({ q: 'fen bil', gradeId: 4, subjectId: 3, sort: 'Flagged' }),
     );
     expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({
-      queryParams: { view: null, q: 'fen bil', grade: 4, subject: 3, status: 'ReadyForReview', sort: 'Flagged' },
+      queryParams: { view: null, q: 'fen bil', grade: 4, subject: 3, status: 'ReadyForReview', sort: 'Flagged', tag: null },
     }));
 
     // Çipin durumu "Durum" seçimini kaldırır.
@@ -195,6 +195,34 @@ describe('BookImportsComponent (#1018)', () => {
     component.clearFilters();
     expect(api.list).toHaveBeenLastCalledWith(50, undefined, expect.objectContaining({ q: undefined, gradeId: undefined, view: 'All' }));
     vi.useRealTimers();
+  });
+
+  it('tags_ShownOnRows_FilterListsUsedTags_AndClickingATagFilters (#1440)', () => {
+    listResponse = of([job({ tags: ['anahtar yok', 'sonra bak'] })]);
+    countsResponse = of({ total: 1, awaitingConfirmation: 0, failed: 0, tags: { 'anahtar yok': 1, 'sonra bak': 2 } });
+    setup();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    const chips = Array.from(el().querySelectorAll<HTMLButtonElement>('[data-testid="job-tags"] .bi-tag'));
+    expect(chips.map((c) => c.textContent?.trim())).toEqual(['anahtar yok', 'sonra bak']);
+    expect(component.tagOptions()).toEqual([{ tag: 'anahtar yok', count: 1 }, { tag: 'sonra bak', count: 2 }]);
+    expect(el().querySelector('[data-testid="list-tag"]')).not.toBeNull();
+
+    chips[1].click();
+    fixture.detectChanges();
+    expect(api.list).toHaveBeenLastCalledWith(50, undefined, expect.objectContaining({ tag: 'sonra bak' }));
+    expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({ queryParams: expect.objectContaining({ tag: 'sonra bak' }) }));
+    expect(component.hasFilters()).toBe(true);
+    expect(el().querySelector('[data-testid="job-tags"] .bi-tag.is-active')?.textContent?.trim()).toBe('sonra bak');
+
+    component.clearFilters();
+    expect(api.list).toHaveBeenLastCalledWith(50, undefined, expect.objectContaining({ tag: undefined }));
+  });
+
+  it('tags_NoTagsUsed_HidesTheTagFilter (#1440)', () => {
+    setup();
+    expect(el().querySelector('[data-testid="list-tag"]')).toBeNull();
   });
 
   it('poll_ReloadsWhileActive_StopsWhenFinished', async () => {

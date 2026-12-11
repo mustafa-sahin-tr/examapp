@@ -696,6 +696,30 @@ describe('BookImportSetupComponent (#1021)', () => {
       }
     });
 
+    it('cleaningRequired_ExplainsWhy_BlocksConfirm_UntilTheOwnerGoesOnWithoutCleaning (#1431)', () => {
+      create(setupData({
+        cleaning: { ...cleaned, status: 'Unavailable', watermark: false, markColour: null, marks: 0 }, cleaningAvailable: false,
+        cleaningRequired: true,
+        printedMarks: {
+          watermark: false, answerMarks: true, checkedPages: [7, 8], watermarkPages: [], answerMarkPages: [7, 8],
+          cleaningStatus: 'Unavailable', needsCleaning: true,
+        },
+        tests: [{ ...setupData().tests[0], answerKey: 'ADC', keyConflicts: '...', flags: [] }],
+      }));
+
+      const banner = testId('cleaning-required')!;
+      expect(banner.textContent).toContain(tr.setup.cleaningRequiredTitle);
+      expect(banner.textContent).toContain('örnek sayfalar: 7, 8');
+      expect(banner.textContent).toContain(tr.setup.cleaningRequiredUnavailable);
+      expect(confirmButton().disabled).toBe(true);
+
+      testId('cleaning-skip')!.querySelector('input')!.click();
+      fixture.detectChanges();
+      expect(confirmButton().disabled).toBe(false);
+      confirmButton().click();
+      expect(api.confirmSetup).toHaveBeenLastCalledWith('a1', expect.objectContaining({ skipCleaning: true }));
+    });
+
     it('pickColour_OpensOriginalPages_AndIgnoresGreyClicks', () => {
       create(setupData({ cleaning: { ...cleaned, status: 'NothingFound', watermark: false, markColour: null, marks: 0 }, cleaningAvailable: true }));
       expect(testId('cleaning-nothing')).not.toBeNull();

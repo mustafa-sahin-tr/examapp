@@ -25,6 +25,7 @@ import {
   BookImportDeferredJob,
   BookImportJobCounts,
   BookImportJobDetail,
+  BookImportListQuery,
   BookImportKeyMatchResponse,
   BookImportQrRun,
   BookImportPageDraft,
@@ -63,10 +64,18 @@ export class BookImportService {
   private readonly baseUrl = '/api/exam/book-imports';
   private readonly http = inject(HttpClient);
 
-  /** En yeni önce `take` iş; `status` verilirse yalnız o durumdakiler (eski işler de gelir). */
-  list(take = BOOK_IMPORTS_PAGE, status?: BookImportStatus): Observable<BookImportJob[]> {
+  /**
+   * En yeni önce `take` iş; `status` verilirse yalnız o durumdakiler (eski işler de gelir). #1432: arama, sınıf / ders, görünüm
+   * (temizlik bekleyenler, ilgilenilecekler) ve sıralama.
+   */
+  list(take = BOOK_IMPORTS_PAGE, status?: BookImportStatus, query: BookImportListQuery = {}): Observable<BookImportJob[]> {
     const params: Record<string, string | number> = { take };
     if (status) params['status'] = status;
+    if (query.q?.trim()) params['q'] = query.q.trim();
+    if (query.gradeId) params['gradeId'] = query.gradeId;
+    if (query.subjectId) params['subjectId'] = query.subjectId;
+    if (query.view && query.view !== 'All') params['view'] = query.view;
+    if (query.sort && query.sort !== 'Newest') params['sort'] = query.sort;
     return this.http.get<BookImportJob[]>(this.baseUrl, { params });
   }
 

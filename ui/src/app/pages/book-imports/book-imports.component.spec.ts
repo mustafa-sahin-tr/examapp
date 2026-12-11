@@ -116,13 +116,13 @@ describe('BookImportsComponent (#1018)', () => {
     countsResponse = of({ total: 77, awaitingConfirmation: 3, failed: 1 });
     setup();
 
-    expect(api.list).toHaveBeenLastCalledWith(50, undefined);
+    expect(api.list).toHaveBeenLastCalledWith(50, undefined, expect.anything());
     expect(text()).toContain('3 aktarım sizi bekliyor.');
 
     listResponse = of([...page, job({ id: 'old', status: 'Completed', stage: 'Approval' })]);
     el().querySelector<HTMLButtonElement>('[data-testid="load-more"]')!.click();
     fixture.detectChanges();
-    expect(api.list).toHaveBeenLastCalledWith(100, undefined);
+    expect(api.list).toHaveBeenLastCalledWith(100, undefined, expect.anything());
     expect(el().querySelectorAll('.bi-table tbody tr').length).toBe(51);
     // Sayfa dolmadı: daha eski iş yok.
     expect(el().querySelector('[data-testid="load-more"]')).toBeNull();
@@ -130,15 +130,71 @@ describe('BookImportsComponent (#1018)', () => {
     listResponse = of([job({ id: 'a', status: 'AwaitingConfirmation', stage: 'SetupConfirmation' })]);
     component.setFilter('awaiting');
     fixture.detectChanges();
-    expect(api.list).toHaveBeenLastCalledWith(50, 'AwaitingConfirmation');
+    expect(api.list).toHaveBeenLastCalledWith(50, 'AwaitingConfirmation', expect.anything());
     expect(el().querySelectorAll('.bi-table tbody tr').length).toBe(1);
     expect(el().querySelector('.bi-table tbody')!.textContent).toContain(tr.actions.openSetup);
 
     listResponse = of([job({ id: 'b', status: 'Failed' })]);
     component.setFilter('failed');
     fixture.detectChanges();
-    expect(api.list).toHaveBeenLastCalledWith(50, 'Failed');
+    expect(api.list).toHaveBeenLastCalledWith(50, 'Failed', expect.anything());
     expect(el().querySelector('.bi-table tbody')!.textContent).toContain(tr.status.Failed);
+  });
+
+  it('cleaningJob_ShowsAwaitingCleaning_FlaggedTests_AndTheCleaningChip (#1431, #1432)', () => {
+    listResponse = of([
+      job({ id: 'c', status: 'AwaitingConfirmation', stage: 'SetupConfirmation', cleaningRequired: true }),
+      job({ id: 'r', status: 'ReadyForReview', stage: 'Review', testCount: 40, flaggedTests: 3 }),
+    ]);
+    countsResponse = of({ total: 2, awaitingConfirmation: 1, awaitingCleaning: 1, failed: 0, byStatus: { ReadyForReview: 1 } });
+    setup();
+
+    const statuses = [...el().querySelectorAll('[data-testid="job-status"]')].map((s) => s.textContent!.trim());
+    expect(statuses).toEqual([tr.status.AwaitingCleaning, tr.status.ReadyForReview]);
+    const flagged = [...el().querySelectorAll('[data-testid="job-flagged"]')].map((s) => s.textContent!.trim());
+    expect(flagged).toEqual(['–', '3 / 40']);
+
+    el().querySelector<HTMLButtonElement>('[data-testid="filter-cleaning"]')!.click();
+    fixture.detectChanges();
+    expect(api.list).toHaveBeenLastCalledWith(50, undefined, expect.objectContaining({ view: 'Cleaning' }));
+
+    component.setFilter('attention');
+    expect(api.list).toHaveBeenLastCalledWith(50, undefined, expect.objectContaining({ view: 'Attention' }));
+  });
+
+  it('toolbar_SearchIsDebounced_FiltersGoToTheServerAndTheUrl_AndClearResets (#1432)', async () => {
+    vi.useFakeTimers();
+    setup();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    component.onSearch('fen');
+    component.onSearch('fen bil');
+    await vi.advanceTimersByTimeAsync(300);
+    expect(api.list).toHaveBeenCalledTimes(2);
+    expect(api.list).toHaveBeenLastCalledWith(50, undefined, expect.objectContaining({ q: 'fen bil' }));
+
+    component.setGrade(4);
+    component.setSubject(3);
+    component.setStatus('ReadyForReview');
+    component.setSort('Flagged');
+    expect(api.list).toHaveBeenLastCalledWith(
+      50,
+      'ReadyForReview',
+      expect.objectContaining({ q: 'fen bil', gradeId: 4, subjectId: 3, sort: 'Flagged' }),
+    );
+    expect(navigate).toHaveBeenLastCalledWith([], expect.objectContaining({
+      queryParams: { view: null, q: 'fen bil', grade: 4, subject: 3, status: 'ReadyForReview', sort: 'Flagged' },
+    }));
+
+    // Çipin durumu "Durum" seçimini kaldırır.
+    component.setFilter('failed');
+    expect(component.statusFilter()).toBeNull();
+    expect(api.list).toHaveBeenLastCalledWith(50, 'Failed', expect.anything());
+
+    component.clearFilters();
+    expect(api.list).toHaveBeenLastCalledWith(50, undefined, expect.objectContaining({ q: undefined, gradeId: undefined, view: 'All' }));
+    vi.useRealTimers();
   });
 
   it('poll_ReloadsWhileActive_StopsWhenFinished', async () => {

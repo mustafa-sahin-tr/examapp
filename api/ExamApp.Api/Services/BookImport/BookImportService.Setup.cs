@@ -24,6 +24,8 @@ public enum ConfirmSetupError
     Invalid,
     NameTaken,
     QuotaReached,
+    /// <summary>#1431: the book has a watermark / printed answer marks and its pages are not cleaned yet.</summary>
+    CleaningRequired,
 }
 
 /// <param name="Code">Geçersiz istekte yerelleştirme anahtarı (<c>bookImport.*</c> ya da kitap kaydının <c>labeling.books.*</c>).</param>
@@ -95,6 +97,8 @@ public sealed partial class BookImportService
                     UseOriginal = cleaning.UseOriginal,
                 }
                 : null,
+            PrintedMarks = BookPrintedMarksService.ToDto(summary.PrintedMarks, job),
+            CleaningRequired = job.CleaningRequired,
             AiCostUsd = job.AiCostUsd,
             SchemaRevision = summary.SchemaRevision,
             IsDemo = job.DemoSourceJobId is not null,
@@ -128,6 +132,10 @@ public sealed partial class BookImportService
         // #1234: temizlik sürerken onaylanmaz (soru aktarımı yarım temizlenmiş sayfaları okurdu).
         if (BookPageCleaning.Parse(job.CleanJson) is { IsActive: true })
             return new(ConfirmSetupError.InvalidState);
+        // #1431: watermark / printed answers seen in setup and the pages are not cleaned: wait for cleaning unless the owner
+        // explicitly goes on without it.
+        if (job.CleaningRequired && !request.SkipCleaning)
+            return new(ConfirmSetupError.CleaningRequired);
         if (job.DemoSourceJobId is not null)
             return await ConfirmDemoSetupAsync(id, ct);
         // #1219: "QR'dan al" sürerken onaylanmaz (okuma test satırlarına yazar).

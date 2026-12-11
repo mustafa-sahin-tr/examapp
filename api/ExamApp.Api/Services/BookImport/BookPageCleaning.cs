@@ -270,6 +270,7 @@ public sealed class BookPageCleaningService(AppDbContext db, IMinIoService minio
             {
                 Restore(pages);
                 summary.Status = BookPageCleaning.NothingFound;
+                job.CleaningRequired = false;
                 BookImportEvents.Add(db, job, BookImportEvents.CleaningNothingFound);
                 await SaveAsync(job, summary, ct);
                 return;
@@ -313,6 +314,7 @@ public sealed class BookPageCleaningService(AppDbContext db, IMinIoService minio
             }
 
             summary.Status = BookPageCleaning.Done;
+            job.CleaningRequired = false;
             BookImportEvents.Add(db, job, BookImportEvents.CleaningFinished,
                 new { pages = pages.Count, watermark = summary.Watermark, marks = summary.Marks });
             await SaveAsync(job, summary, ct);

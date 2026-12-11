@@ -277,6 +277,30 @@ Temizlikte silinen işaretler (`BookImportPage.MarksJson`: harf + kutu) cevap an
   harften farklıysa işaret kullanılır ve `markMismatch` inceleme bayrağı düşer. Kutuda işaret yoksa ya da iki farklı harf varsa
   anahtara bakılır. "Orijinal sayfaları kullan" işaretleri silmez: cevaplar yine işaretlerden gelir.
 
+### Temizlik bekliyor (#1431)
+
+Temizlik question-detector'da çalışır; hizmet kapalıyken (`CleanJson.status = Unavailable`) sessizce atlanıyordu: 2026-12-10'daki
+53 kitaplık yeniden aktarımda boyalı cevaplar okunmadı (anahtarsız kitapta testler cevapsız, cevap soru görselinde görünür) ve
+filigran kaldı. Artık kurulum kitabın temizlik isteyip istemediğini kendisi anlar:
+
+- **Denetim (`BookPrintedMarks`):** kurulumun sonunda Claude (tarama modeli) test sayfalarından eşit aralıklı en çok 6 örneğe
+  bakar: sayfada filigran var mı, doğru şık renkli kutu / boyayla işaretli mi. En az 2 sayfada görülen (2 ve daha az örnekte 1)
+  "var" sayılır. Sonuç kurulum özetinde (`SetupJson.printedMarks`); çağrı düşerse aktarım eskisi gibi sürer.
+- **Bekleme:** kitapta filigran / işaret var ve temizlik `Done` ya da `NothingFound` değilse `BookImportJob.CleaningRequired` olur:
+  iş kurulum onayında bekler, listede **"Temizlik bekliyor"** görünür, onay `409 bookImport.cleaningRequired` döner. Kurulum
+  ekranındaki uyarı nedenini ve örnek sayfaları yazar; hizmet açıkken "Sayfaları temizle", bitince bayrak kalkar. Sahip
+  "Temizlemeden devam et" diyebilir (`skipCleaning`).
+- **Toplu betik:** `cleaningRequired` olan kitabı onaylamaz, `awaiting-cleaning` olarak bırakır.
+- **Eski aktarımlar:** `POST /book-imports/{id}/printed-marks` (Admin) aynı denetimi işin orijinal sayfa görselleriyle yapar ve
+  sonucu yazar; temizlik gerekenler bulunup yeni yöntemle yeniden aktarılır.
+
+### Aktarım listesi filtreleri (#1432)
+
+Liste sunucudan süzülür: `GET /book-imports?q=&gradeId=&subjectId=&status=&view=All|Cleaning|Attention&sort=Newest|Name|Flagged`.
+"İlgilenmem gerekenler" (`Attention`): onay bekleyen, hatalı, maliyet onayı bekleyen ve işaretli testi olan incelemedekiler.
+Satırda işaretli test / test sayısı görünür; sayılar `counts.byStatus` ve `awaitingCleaning`. Filtreler adres çubuğunda
+(`?view=&q=&grade=&subject=&status=&sort=`): yenileme ve paylaşılan bağlantı aynı listeyi açar.
+
 ### İki sayfalık testler, denemeler ve yeniden kurulum (2026-11-24)
 
 5. sınıf Sosyal Bilgiler soru bankası (aktarım 86827f71) üzerinden; regresyon fikstürü bu kitabın gerçek taraması

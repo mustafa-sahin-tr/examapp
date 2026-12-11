@@ -185,6 +185,13 @@ public class BookImportJob : BaseEntity
     /// <summary>#1234: sayfa temizliğinin özeti (JSON, <see cref="Services.BookImport.BookPageCleaning"/>); temizlik denenmediyse boş.</summary>
     public string? CleanJson { get; set; }
 
+    /// <summary>
+    /// #1431: setup found a watermark or printed answer marks (<see cref="Services.BookImport.BookPrintedMarks"/>) and the pages have
+    /// not been cleaned: the setup cannot be confirmed until they are ("Awaiting cleaning"; the owner can still go on without it).
+    /// Cleared when the cleaning completes.
+    /// </summary>
+    public bool CleaningRequired { get; set; }
+
     /// <summary>#1417: kurulumu (tarama, anahtar okuma, eşleme) bu modelle çalıştır; boş: varsayılan (Haiku). Sahip kurulumu daha güçlü
     /// modelle yeniden çalıştırınca yazılır.</summary>
     public string? SetupModel { get; set; }

@@ -57,7 +57,8 @@ public enum ContinueBookImportResult
 public interface IBookImportService
 {
     Task<StartBookImportResult> StartAsync(BookImportOwner owner, StartBookImportRequest request, CancellationToken ct);
-    Task<List<BookImportJobDto>> ListAsync(BookImportOwner owner, int take, CancellationToken ct, BookImportJobStatus? status = null);
+    Task<List<BookImportJobDto>> ListAsync(BookImportOwner owner, int take, CancellationToken ct, BookImportJobStatus? status = null,
+        BookImportListFilter? filter = null);
     Task<BookImportJobCountsDto> CountsAsync(BookImportOwner owner, CancellationToken ct);
     Task<BookImportJobDetailDto?> GetAsync(BookImportOwner owner, Guid id, CancellationToken ct);
 
@@ -274,22 +275,62 @@ public sealed partial class BookImportService : IBookImportService
         return job;
     }
 
-    /// <summary>Liste sayfası (en yeni önce); <paramref name="status"/> verilirse yalnız o durumdakiler (eski işler de gelir).</summary>
+    /// <summary>
+    /// Liste sayfası (en yeni önce); <paramref name="status"/> verilirse yalnız o durumdakiler (eski işler de gelir). #1432:
+    /// <paramref name="filter"/> arama, sınıf / ders, görünüm (temizlik bekleyenler, ilgilenilecekler) ve sıralama.
+    /// </summary>
     public async Task<List<BookImportJobDto>> ListAsync(BookImportOwner owner, int take, CancellationToken ct,
-        BookImportJobStatus? status = null)
+        BookImportJobStatus? status = null, BookImportListFilter? filter = null)
     {
         take = Math.Clamp(take, 1, MaxListTake);
-        var jobs = await Visible(owner)
+        filter ??= new BookImportListFilter();
+        var query = Visible(owner)
             .Where(j => status == null || j.Status == status)
-            .Where(j => j.DeferredAt == null || j.Status != BookImportJobStatus.ReadyForReview)
-            .OrderByDescending(j => j.CreateTime)
-            .Take(take)
-            .AsNoTracking()
-            .ToListAsync(ct);
+            .Where(j => j.DeferredAt == null || j.Status != BookImportJobStatus.ReadyForReview);
+        if (filter.GradeId is { } gradeId)
+            query = query.Where(j => j.GradeId == gradeId);
+        if (filter.SubjectId is { } subjectId)
+            query = query.Where(j => j.SubjectId == subjectId);
+        if (filter.Search?.Trim() is { Length: > 0 } search)
+        {
+            var term = search.ToLower();
+            query = query.Where(j => j.BookName.ToLower().Contains(term) || (j.FileName != null && j.FileName.ToLower().Contains(term)));
+        }
+        query = filter.View switch
+        {
+            BookImportListView.Cleaning => query.Where(j => j.Status == BookImportJobStatus.AwaitingConfirmation && j.CleaningRequired),
+            BookImportListView.Attention => query.Where(j =>
+                j.Status == BookImportJobStatus.AwaitingConfirmation || j.Status == BookImportJobStatus.Failed
+                || j.Status == BookImportJobStatus.AwaitingCostApproval
+                || (j.Status == BookImportJobStatus.ReadyForReview
+                    && _db.BookImportJobTests.Any(t => t.JobId == j.Id && t.Status == BookImportTestStatus.NeedsReview))),
+            _ => query,
+        };
+
+        var flagged = _db.BookImportJobTests.Where(t => t.Status == BookImportTestStatus.NeedsReview);
+        var ordered = filter.Sort switch
+        {
+            BookImportListSort.Name => query.OrderBy(j => j.BookName).ThenByDescending(j => j.CreateTime),
+            BookImportListSort.Flagged => query.OrderByDescending(j => flagged.Count(t => t.JobId == j.Id)).ThenByDescending(j => j.CreateTime),
+            _ => query.OrderByDescending(j => j.CreateTime),
+        };
+        var jobs = await ordered.Take(take).AsNoTracking().ToListAsync(ct);
+
+        var ids = jobs.Select(j => j.Id).ToList();
+        var testCounts = await _db.BookImportJobTests.AsNoTracking()
+            .Where(t => ids.Contains(t.JobId))
+            .GroupBy(t => t.JobId)
+            .Select(g => new { JobId = g.Key, Tests = g.Count(), Flagged = g.Count(t => t.Status == BookImportTestStatus.NeedsReview) })
+            .ToDictionaryAsync(x => x.JobId, ct);
         return jobs.Select(job =>
         {
             var dto = ToDto(job);
             dto.Stalled = IsStalled(job);
+            if (testCounts.TryGetValue(job.Id, out var counts))
+            {
+                dto.TestCount = counts.Tests;
+                dto.FlaggedTests = counts.Flagged;
+            }
             if (owner.IsAdmin)
                 FillCost(dto, job);
             return dto;
@@ -311,7 +352,10 @@ public sealed partial class BookImportService : IBookImportService
         {
             Total = listed.Sum(c => c.Count),
             AwaitingConfirmation = Of(BookImportJobStatus.AwaitingConfirmation),
+            AwaitingCleaning = await Visible(owner)
+                .CountAsync(j => j.Status == BookImportJobStatus.AwaitingConfirmation && j.CleaningRequired, ct),
             Failed = Of(BookImportJobStatus.Failed),
+            ByStatus = listed.GroupBy(c => c.Status).ToDictionary(g => g.Key.ToString(), g => g.Sum(c => c.Count)),
             Deferred = counts.Where(c => c.Deferred).Sum(c => c.Count),
         };
     }
@@ -480,6 +524,7 @@ public sealed partial class BookImportService : IBookImportService
         dto.IsDemo = job.DemoSourceJobId is not null;
         dto.IsDemoSource = job.IsDemoSource;
         dto.HasOriginalPages = BookPageCleaning.Parse(job.CleanJson) is { Status: BookPageCleaning.Done, UseOriginal: false };
+        dto.CleaningRequired = job.CleaningRequired && job.Status == BookImportJobStatus.AwaitingConfirmation;
         dto.TeacherSharing = job.TeacherSharing;
         dto.FileName = job.FileName;
         dto.FileSizeBytes = job.FileSizeBytes;

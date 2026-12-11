@@ -40,6 +40,9 @@ public sealed class BookSetupSummary
     /// <summary>#1219: "QR'dan al" arka plan okuması (son başlatılan); hiç başlatılmadıysa null.</summary>
     public BookSetupQrRun? QrRun { get; set; }
 
+    /// <summary>#1431: Claude's watermark / printed answer mark check; null when not run (older setups, failed call).</summary>
+    public BookSetupPrintedMarks? PrintedMarks { get; set; }
+
     /// <summary>#1421: the AI repair step's result; null when the plan had no problems (or the setup predates it).</summary>
     public BookSetupRepairNote? Repair { get; set; }
 
@@ -189,7 +192,12 @@ internal sealed class BookSetupStage(
                     pages.ToDictionary(p => p.FilePage, p => p.ImageUrl), cost, ct);
 
             var topics = await MapUnitsAsync(job, plan, cost, ct);
-            await SaveAsync(job, plan, topics, qrLinks, repair, cost, ct);
+            // #1431: does the book need page cleaning (watermark, answers printed on the page)? Sample test pages.
+            var testPages = surveyed.Where(p => p.Kind == BookPageKind.Test).Select(p => p.FilePage);
+            var urls = pages.ToDictionary(p => p.FilePage, p => p.ImageUrl);
+            var printedMarks = await BookPrintedMarks.CheckAsync(ai, minio,
+                BookPrintedMarks.Sample(testPages).Select(p => (p, urls[p])).ToList(), cost, logger, job.Id, ct);
+            await SaveAsync(job, plan, topics, qrLinks, repair, printedMarks, cost, ct);
             logger.LogInformation(
                 "Book import job {JobId}: setup found {Tests} tests, {KeyPages} key pages; cost ${Cost:F4} ({Input} in / {Output} out tokens)",
                 job.Id, plan.Tests.Count, keyPages.Count, cost.Usd, cost.InputTokens, cost.OutputTokens);
@@ -315,7 +323,8 @@ internal sealed class BookSetupStage(
     }
 
     private async Task SaveAsync(BookImportJob job, BookSetupPlan plan, IReadOnlyDictionary<int, int?> topics,
-        IReadOnlyList<BookSetupQr> qrLinks, BookSetupRepairNote? repair, BookSetupCost cost, CancellationToken ct)
+        IReadOnlyList<BookSetupQr> qrLinks, BookSetupRepairNote? repair, BookSetupPrintedMarks? printedMarks, BookSetupCost cost,
+        CancellationToken ct)
     {
         // Başlıkta süre yoksa sınıf ve derse göre varsayılan süre (etkinlik bölümü süresiz kalır).
         var gradeCode = await db.Grades.AsNoTracking().Where(g => g.Id == job.GradeId).Select(g => g.Code).FirstOrDefaultAsync(ct);
@@ -358,9 +367,11 @@ internal sealed class BookSetupStage(
             NoAnswerKey = plan.NoAnswerKey,
             QrLinks = qrLinks.ToList(),
             Repair = repair,
+            PrintedMarks = printedMarks,
             InputTokens = cost.InputTokens,
             OutputTokens = cost.OutputTokens,
         }.Serialize();
+        job.CleaningRequired = BookPrintedMarks.StillNeeded(printedMarks, job.CleanJson);
         await db.SaveChangesAsync(ct);
     }
 

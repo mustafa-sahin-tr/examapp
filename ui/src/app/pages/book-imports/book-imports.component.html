@@ -211,8 +211,14 @@
       <div class="bi-filters" role="group" [attr.aria-label]="t('list.filter')">
         <button type="button" class="bi-chip" [class.is-active]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'"
           (click)="setFilter('all')">{{ t('list.all') }}</button>
+        <button type="button" class="bi-chip" [class.is-active]="filter() === 'attention'"
+          [attr.aria-pressed]="filter() === 'attention'" data-testid="filter-attention" (click)="setFilter('attention')">{{ t('list.attention') }}</button>
         <button type="button" class="bi-chip" [class.is-active]="filter() === 'awaiting'"
           [attr.aria-pressed]="filter() === 'awaiting'" (click)="setFilter('awaiting')">{{ t('list.awaiting', { count: awaitingCount() }) }}</button>
+        @if (cleaningCount() > 0 || filter() === 'cleaning') {
+        <button type="button" class="bi-chip" [class.is-active]="filter() === 'cleaning'"
+          [attr.aria-pressed]="filter() === 'cleaning'" data-testid="filter-cleaning" (click)="setFilter('cleaning')">{{ t('list.cleaning', { count: cleaningCount() }) }}</button>
+        }
         <button type="button" class="bi-chip" [class.is-active]="filter() === 'failed'"
           [attr.aria-pressed]="filter() === 'failed'" (click)="setFilter('failed')">{{ t('list.failed', { count: failedCount() }) }}</button>
         @if (deferredCount() > 0) {
@@ -221,6 +227,55 @@
         </a>
         }
       </div>
+    </div>
+
+    <div class="bi-toolbar" role="search" data-testid="list-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="bi-toolbar__search">
+        <mat-label>{{ t('list.search') }}</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput type="search" data-testid="list-search" [value]="search()" (input)="onSearch($any($event.target).value)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('list.grade') }}</mat-label>
+        <mat-select data-testid="list-grade" [value]="gradeFilter()" (selectionChange)="setGrade($event.value)">
+          <mat-option [value]="null">{{ t('list.any') }}</mat-option>
+          @for (grade of filterGrades(); track grade.id) {
+          <mat-option [value]="grade.id">{{ grade.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('list.subject') }}</mat-label>
+        <mat-select data-testid="list-subject" [value]="subjectFilter()" [disabled]="gradeFilter() == null"
+          (selectionChange)="setSubject($event.value)">
+          <mat-option [value]="null">{{ t('list.any') }}</mat-option>
+          @for (subject of filterSubjects(); track subject.id) {
+          <mat-option [value]="subject.id">{{ subject.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('list.status') }}</mat-label>
+        <mat-select data-testid="list-status" [value]="statusFilter()" (selectionChange)="setStatus($event.value)">
+          <mat-option [value]="null">{{ t('list.any') }}</mat-option>
+          @for (status of listStatuses; track status) {
+          <mat-option [value]="status">{{ t('status.' + status) }}@if (counts()?.byStatus?.[status]; as n) { ({{ n }}) }</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('list.sort') }}</mat-label>
+        <mat-select data-testid="list-sort" [value]="sort()" (selectionChange)="setSort($event.value)">
+          @for (option of listSorts; track option) {
+          <mat-option [value]="option">{{ t('list.sorts.' + option) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (hasFilters()) {
+      <button mat-button type="button" data-testid="list-clear" (click)="clearFilters()">
+        <mat-icon aria-hidden="true">filter_alt_off</mat-icon>{{ t('list.clearFilters') }}
+      </button>
+      }
     </div>
 
     @if (awaitingCount() > 0) {
@@ -237,7 +292,7 @@
     } @else if (jobs().length === 0) {
     <div class="bi-state bi-state--empty">
       <mat-icon aria-hidden="true">auto_stories</mat-icon>
-      <span>{{ t('list.empty') }}</span>
+      <span>{{ t(hasFilters() ? 'list.emptyFiltered' : 'list.empty') }}</span>
       @if (canUpload() && !showForm()) {
       <button mat-stroked-button type="button" (click)="openForm()">{{ t('list.emptyAction') }}</button>
       }
@@ -249,6 +304,7 @@
           <th scope="col">{{ t('list.book') }}</th>
           <th scope="col">{{ t('list.stage') }}</th>
           <th scope="col">{{ t('list.progress') }}</th>
+          <th scope="col">{{ t('list.flagged') }}</th>
           <th scope="col">{{ t('list.started') }}</th>
           <th scope="col">{{ t('list.status') }}</th>
           <th scope="col"><span class="cdk-visually-hidden">{{ t('list.action') }}</span></th>
@@ -266,8 +322,11 @@
             <mat-progress-bar mode="determinate" [value]="progress(job)" [attr.aria-label]="t('list.progress')"></mat-progress-bar>
             <span>{{ progress(job) }}%</span>
           </td>
+          <td class="bi-table__flagged" data-testid="job-flagged">
+            @if (job.testCount) { <span [class.is-flagged]="!!job.flaggedTests">{{ job.flaggedTests ?? 0 }} / {{ job.testCount }}</span> } @else { – }
+          </td>
           <td>{{ job.createdAt | date: 'd MMM HH:mm' }}</td>
-          <td><span class="bi-status bi-status--{{ tone(job.status) }}">{{ t('status.' + job.status) }}</span></td>
+          <td><span class="bi-status bi-status--{{ statusTone(job) }}" data-testid="job-status">{{ t(statusKey(job)) }}</span></td>
           <td><a mat-stroked-button [routerLink]="['/book-imports', job.id]">{{ t(actionKey(job)) }}</a></td>
         </tr>
         }

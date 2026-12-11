@@ -49,12 +49,38 @@ public class StartQuickAddFormDto
 }
 
 /// <summary>Issue #1018: aktarımlar listesi satırı ve takip ekranının başlığı.</summary>
+/// <summary>#1432: list view shortcuts.</summary>
+public enum BookImportListView
+{
+    All,
+    /// <summary>#1431: waiting for page cleaning.</summary>
+    Cleaning,
+    /// <summary>Setup to confirm, failed, cost approval, or review with flagged tests.</summary>
+    Attention,
+}
+
+public enum BookImportListSort
+{
+    Newest,
+    Name,
+    Flagged,
+}
+
+/// <summary>#1432: book imports list filters (all optional).</summary>
+public sealed record BookImportListFilter(
+    string? Search = null, int? GradeId = null, int? SubjectId = null,
+    BookImportListView View = BookImportListView.All, BookImportListSort Sort = BookImportListSort.Newest);
+
 /// <summary>Aktarım listesinin filtre sayıları (bütün görünür işler).</summary>
 public class BookImportJobCountsDto
 {
     public int Total { get; set; }
     public int AwaitingConfirmation { get; set; }
+    /// <summary>#1431: awaiting confirmation and waiting for page cleaning (included in <see cref="AwaitingConfirmation"/>).</summary>
+    public int AwaitingCleaning { get; set; }
     public int Failed { get; set; }
+    /// <summary>#1432: listed jobs per status name (deferred ones excluded).</summary>
+    public Dictionary<string, int> ByStatus { get; set; } = new();
     /// <summary>Issue #1231: sonraya bırakılan, incelemesi süren işler (<see cref="Total"/>'a dahil değil).</summary>
     public int Deferred { get; set; }
 }
@@ -80,6 +106,13 @@ public class BookImportJobDto
     public bool IsDemoSource { get; set; }
     /// <summary>Issue #1260: sayfalar temizlendi ve temiz görseller kullanılıyor; düzeltmede orijinal sayfa ayrıca gösterilir.</summary>
     public bool HasOriginalPages { get; set; }
+
+    /// <summary>#1431: setup found a watermark / printed answer marks and the pages are not cleaned ("Awaiting cleaning").</summary>
+    public bool CleaningRequired { get; set; }
+
+    /// <summary>#1432: list rows only — the job's test count and tests waiting for review (flagged).</summary>
+    public int? TestCount { get; set; }
+    public int? FlaggedTests { get; set; }
 
     /// <summary>Issue #1259 / #1266: aktarımın açtığı testlerin öğretmen paylaşımı (kurulum onayında seçilir).</summary>
     public WorksheetTeacherSharing TeacherSharing { get; set; }
@@ -334,6 +367,12 @@ public class BookImportSetupDto
     /// <summary>#1234: sayfa temizliğinin sonucu; denenmediyse null.</summary>
     public BookImportCleaningDto? Cleaning { get; set; }
 
+    /// <summary>#1431: watermark / printed answer marks seen in setup; null when not checked.</summary>
+    public BookImportPrintedMarksDto? PrintedMarks { get; set; }
+
+    /// <summary>#1431: the setup cannot be confirmed before cleaning (or with "go on without cleaning").</summary>
+    public bool CleaningRequired { get; set; }
+
     /// <summary>#1234: "Sayfaları temizle" kullanılabilir (temizlik hizmeti ayarlı ve çalışıyor).</summary>
     public bool CleaningAvailable { get; set; }
 
@@ -353,6 +392,20 @@ public class BookImportSetupDto
 }
 
 public record BookImportPageRangeDto(int FileFrom, int FileTo);
+
+/// <summary>#1431: Claude's watermark / printed answer mark check of sample test pages.</summary>
+public class BookImportPrintedMarksDto
+{
+    public bool Watermark { get; set; }
+    public bool AnswerMarks { get; set; }
+    public List<int> CheckedPages { get; set; } = new();
+    public List<int> WatermarkPages { get; set; } = new();
+    public List<int> AnswerMarkPages { get; set; } = new();
+    /// <summary>The job's page cleaning status (<see cref="BookImportCleaningDto.Status"/>); null when never tried.</summary>
+    public string? CleaningStatus { get; set; }
+    /// <summary>The book needs cleaning and it has not completed.</summary>
+    public bool NeedsCleaning { get; set; }
+}
 
 /// <summary>#1234: sayfa temizliği; <c>Status</c>: Running, Done, NothingFound, Unavailable, Failed.</summary>
 public class BookImportCleaningDto
@@ -457,6 +510,9 @@ public class BookImportKeyMatchResponseDto
 public class ConfirmBookImportSetupDto
 {
     public string? BookName { get; set; }
+
+    /// <summary>#1431: confirm although setup found a watermark / printed answer marks and the pages are not cleaned.</summary>
+    public bool SkipCleaning { get; set; }
 
     /// <summary>Aynı adlı mevcut kitabı kullan (kayıt kümeleri boşsa kurulumla doldurulur).</summary>
     public int? ExistingBookId { get; set; }

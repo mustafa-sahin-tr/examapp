@@ -238,6 +238,8 @@
     "cancelImport": "Aktarımı iptal et",
     "cancelConfirm": "Aktarım iptal edilsin mi? Kalan sayfalar ve testler alınmaz.",
     "cancelConfirmDrafts": "Aktarım iptal edilsin mi? Kalan testler alınmaz. Şimdiye kadar alınan taslak testleri saklayıp inceleyebilir ya da silebilirsin.",
+    "cancelConfirmReview": "Aktarım iptal edilsin mi? İncelemedeki {{pending}} testin taslak soruları silinir.",
+    "cancelConfirmReviewApproved": "Aktarım iptal edilsin mi? İncelemedeki {{pending}} testin taslak soruları silinir; onaylanmış {{approved}} test yayında kalır.",
     "cancelBack": "Vazgeç",
     "cancelKeepDrafts": "İptal et, taslakları sakla",
     "cancelDeleteDrafts": "İptal et ve taslakları sil",

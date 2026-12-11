@@ -238,6 +238,8 @@
     "cancelImport": "Cancel import",
     "cancelConfirm": "Cancel the import? The remaining pages and tests will not be imported.",
     "cancelConfirmDrafts": "Cancel the import? The remaining tests will not be imported. You can keep the draft tests imported so far and review them, or delete them.",
+    "cancelConfirmReview": "Cancel the import? The draft questions of the {{pending}} tests in review are deleted.",
+    "cancelConfirmReviewApproved": "Cancel the import? The draft questions of the {{pending}} tests in review are deleted; the {{approved}} approved tests stay published.",
     "cancelBack": "Back",
     "cancelKeepDrafts": "Cancel, keep drafts",
     "cancelDeleteDrafts": "Cancel and delete drafts",

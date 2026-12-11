@@ -35,7 +35,7 @@ type Translate = (key: string, params?: Record<string, unknown>) => string;
 /** #1267: soru aktarımı süren işin durumları (sunucudaki `ImportingStatuses`). */
 const IMPORTING: BookImportStatus[] = ['Queued', 'Running', 'AwaitingBudget', 'AwaitingCostApproval'];
 
-const CANCELLABLE: BookImportStatus[] = ['Queued', 'Running', 'AwaitingBudget', 'AwaitingCostApproval', 'Failed'];
+const CANCELLABLE: BookImportStatus[] = ['Queued', 'Running', 'AwaitingBudget', 'AwaitingCostApproval', 'Failed', 'ReadyForReview'];
 
 /**
  * Issue #1018 (epic #1017): bir kitap aktarımının takibi — aşama adımları, geçerli aşamanın ilerlemesi, test ızgarası ve dikkat
@@ -116,6 +116,12 @@ export class BookImportDetailComponent implements OnInit {
   readonly reviewLocked = computed(() => this.reviewing() && !this.reviewEditable() && this.job()?.status !== 'Completed');
   /** #1025: iptal edilebilir (onay bekleyen işin iptali kurulum ekranında). */
   readonly cancellable = computed(() => CANCELLABLE.includes(this.job()?.status as BookImportStatus));
+  /** #1438: incelemedeki aktarımın iptali taslakları siler (saklamak anlamsız); onaylı testler kalır. */
+  readonly cancelInReview = computed(() => this.job()?.status === 'ReadyForReview');
+  readonly approvedTests = computed(() => (this.job()?.tests ?? []).filter((t) => t.status === 'Approved').length);
+  readonly pendingTests = computed(
+    () => (this.job()?.tests ?? []).filter((t) => t.worksheetId != null && t.status !== 'Approved' && t.status !== 'Removed').length,
+  );
   readonly hasDrafts = computed(() =>
     (this.job()?.tests ?? []).some((t) => t.worksheetId != null && t.status !== 'Approved' && t.status !== 'Removed'),
   );

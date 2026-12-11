@@ -27,6 +27,9 @@ public sealed partial class BookImportService
     [
         BookImportJobStatus.Queued, BookImportJobStatus.Running, BookImportJobStatus.AwaitingConfirmation,
         BookImportJobStatus.AwaitingBudget, BookImportJobStatus.AwaitingCostApproval, BookImportJobStatus.Failed,
+        // #1438: incelemedeki iş de iptal edilir (ör. anahtarı yok, kitap kullanılmayacak); onaylı testler kalır, silme
+        // yalnız onaylanmamış testlerin taslaklarını siler.
+        BookImportJobStatus.ReadyForReview,
     ];
 
     public async Task<CancelBookImportResult> CancelAsync(BookImportOwner owner, Guid id, bool deleteDrafts, CancellationToken ct)

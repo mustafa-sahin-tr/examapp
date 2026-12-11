@@ -121,10 +121,18 @@
   <div class="bid-actions">
     @if (confirmingCancel()) {
     <div class="bid-confirm" role="alertdialog" aria-labelledby="bid-cancel-text">
+      @if (cancelInReview()) {
+      <span id="bid-cancel-text" data-testid="cancel-review-text">{{ approvedTests() > 0
+        ? t('detail.cancelConfirmReviewApproved', { pending: pendingTests(), approved: approvedTests() })
+        : t('detail.cancelConfirmReview', { pending: pendingTests() }) }}</span>
+      } @else {
       <span id="bid-cancel-text">{{ hasDrafts() ? t('detail.cancelConfirmDrafts') : t('detail.cancelConfirm') }}</span>
+      }
       <div class="bid-confirm__actions">
         <button mat-stroked-button type="button" (click)="confirmingCancel.set(false)">{{ t('detail.cancelBack') }}</button>
-        @if (hasDrafts()) {
+        @if (cancelInReview()) {
+        <button mat-flat-button type="button" data-testid="cancel-review-confirm" (click)="cancelJob(true)">{{ t('detail.cancelDeleteDrafts') }}</button>
+        } @else if (hasDrafts()) {
         <button mat-stroked-button type="button" (click)="cancelJob(true)">{{ t('detail.cancelDeleteDrafts') }}</button>
         <button mat-flat-button type="button" (click)="cancelJob(false)">{{ t('detail.cancelKeepDrafts') }}</button>
         } @else {

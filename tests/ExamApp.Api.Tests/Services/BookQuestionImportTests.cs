@@ -1986,7 +1986,7 @@ public class BookQuestionImportTests : IDisposable
     }
 
     [Fact]
-    public async Task Cancelling_with_delete_drafts_removes_unapproved_draft_tests_and_unlinked_drafts_only()
+    public async Task Cancelling_an_import_in_review_with_delete_drafts_removes_unapproved_draft_tests_and_unlinked_drafts_only()
     {
         var id = await SeedAsync([new(1, 1, 1, "A", [1]), new(2, 2, 2, "B", [1]), new(3, 3, 4, "CD", [1, 2])]);
         Detect(1, 4);
@@ -1999,14 +1999,9 @@ public class BookQuestionImportTests : IDisposable
         await using (var ctx = _db.NewContext())
             (await Service(ctx).ApproveTestAsync(Owner, id, tests[0].Id, default)).ShouldBe(BookImportReviewResult.Ok);
         await using (var ctx = _db.NewContext())
-        {
-            // İncelemedeki iş iptal edilmez (yapılacak iş yok; testler tek tek silinir); hatalı iş edilir.
-            (await Service(ctx).CancelAsync(Owner, id, true, default)).ShouldBe(CancelBookImportResult.InvalidState);
-            var job = await ctx.BookImportJobs.AsTracking().SingleAsync();
-            job.Status = BookImportJobStatus.Failed;
-            await ctx.SaveChangesAsync();
-        }
+            (await ctx.BookImportJobs.SingleAsync()).Status.ShouldBe(BookImportJobStatus.ReadyForReview);
 
+        // #1438: incelemedeki iş de iptal edilir (ör. anahtarı yok); onaylanan test kalır.
         await using (var ctx = _db.NewContext())
             (await Service(ctx).CancelAsync(BookImportOwner.Create(99), id, true, default)).ShouldBe(CancelBookImportResult.NotFound);
         await using (var ctx = _db.NewContext())

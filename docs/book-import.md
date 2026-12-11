@@ -609,10 +609,11 @@ durumu, demo değil) bu düğmeleri test bazında açar; yeniden alma düğmeler
   `POST {id}/tests/{testId}/retry` ve `POST {id}/tests/retry` — hatalı testi / bütün hatalı testleri `Pending` yapar, iş
   `Questions` aşamasında kuyruğa girer (yalnız `ReadyForReview`, `Completed` ya da soru aşamasında `Failed` işte);
   `POST {id}/cancel?deleteDrafts=` — `Queued`, `Running`, `AwaitingConfirmation`, `AwaitingBudget`, `AwaitingCostApproval`,
-  `Failed` işi `Cancelled` yapar. Çalışma iptali sayfa, test ve aşama arasında görür, yarıdaki test `Pending` kalır; iptal edilen
+  `Failed`, `ReadyForReview` işi `Cancelled` yapar. Çalışma iptali sayfa, test ve aşama arasında görür, yarıdaki test `Pending` kalır; iptal edilen
   iş hataya çevrilmez. Taslaklar kalırsa iptal edilen işte testler incelenip onaylanabilir / silinebilir (işaretlemede düzelt de);
   `deleteDrafts=true` onaylanmamış testlerin taslak testlerini ve sorularını, ayrıca bu kitapta sahibin hiçbir teste bağlı
-  olmayan taslaklarını siler (testler `Removed`).
+  olmayan taslaklarını siler (testler `Removed`). **İncelemedeki iş (#1438):** `ReadyForReview` de iptal edilir (ör. kitabın
+  anahtarına erişilemiyor); ekran yalnız "İptal et ve taslakları sil" sunar, onaylanmış testler yayında kalır.
 - **Ekran:** hata bandı aşamaya göre sade açıklama + "Teknik ayrıntı" + "Yeniden dene"; hatalı test "Bu testin soruları
   alınamadı" + "Testi yeniden dene", birden çok hatalı testte "Hatalı testleri yeniden dene (n)"; "Aktarımı iptal et" satır içi
   onay: taslak varsa "İptal et, taslakları sakla" / "İptal et ve taslakları sil".

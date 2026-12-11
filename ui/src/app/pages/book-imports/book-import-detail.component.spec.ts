@@ -194,11 +194,27 @@ describe('BookImportDetailComponent (#1018)', () => {
     expect(api.cancel).toHaveBeenCalledWith('a1', true);
   });
 
-  it('cancel_IsNotOfferedInReview', () => {
-    response = of(detail({ status: 'ReadyForReview', stage: 'Review' }));
+  // #1438: incelemedeki aktarım da iptal edilir; taslaklar silinir, onaylı testler kalır.
+  it('cancelInReview_DeletesDraftsAndSaysApprovedTestsStay (#1438)', () => {
+    response = of(detail({
+      status: 'ReadyForReview', stage: 'Review',
+      tests: [
+        test({ id: 7, status: 'Approved', worksheetId: 30 }),
+        test({ id: 8, order: 2, status: 'NeedsReview', worksheetId: 31 }),
+        test({ id: 9, order: 3, status: 'Done', worksheetId: 32 }),
+      ],
+    }));
     setup();
+    const button = (label: string) =>
+      Array.from(el().querySelectorAll('button')).find((b) => b.textContent?.trim().endsWith(label)) as HTMLButtonElement;
 
-    expect(text()).not.toContain(tr.detail.cancelImport);
+    button(tr.detail.cancelImport).click();
+    fixture.detectChanges();
+    expect(el().querySelector('[data-testid="cancel-review-text"]')!.textContent!.trim())
+      .toBe(tr.detail.cancelConfirmReviewApproved.replace('{{pending}}', '2').replace('{{approved}}', '1'));
+    expect(button(tr.detail.cancelKeepDrafts)).toBeUndefined();
+    el().querySelector<HTMLButtonElement>('[data-testid="cancel-review-confirm"]')!.click();
+    expect(api.cancel).toHaveBeenCalledWith('a1', true);
   });
 
   it('tests_RenderGridWithLabels_FailedInAttention_ReviewDuringTheRun', () => {

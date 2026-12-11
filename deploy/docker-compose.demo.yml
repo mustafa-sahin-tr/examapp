@@ -35,6 +35,9 @@ services:
     environment:
       # Issue #1090: demo accounts have no plan; the plan lock stays off in the demo.
       Subscriptions__RequirePlan: 'false'
+      # Daily Claude budgets for book import (bulk imports on demo); defaults as in appsettings.
+      Anthropic__DailyBudgetUsdImport: ${ANTHROPIC_DAILY_BUDGET_IMPORT:-15}
+      Anthropic__DailyBudgetUsdTotal: ${ANTHROPIC_DAILY_BUDGET_TOTAL:-25}
 
   auth-api:
     dns: [1.1.1.1, 8.8.8.8]

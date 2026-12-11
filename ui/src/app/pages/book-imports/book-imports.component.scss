@@ -230,7 +230,36 @@
 
 .bi-filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+// #1432: arama, sınıf / ders, durum ve sıralama.
+.bi-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  mat-form-field {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+
+  &__search {
+    flex: 2 1 220px !important;
+  }
+}
+
+.bi-table__flagged {
+  white-space: nowrap;
+  color: var(--ms-text-medium);
+
+  .is-flagged {
+    color: var(--ms-warning-text);
+    font-weight: 600;
+  }
 }
 
 .bi-chip {

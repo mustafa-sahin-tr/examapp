@@ -11,14 +11,16 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
-import { Subscription, timer } from 'rxjs';
+import { Subject as RxSubject, Subscription, debounceTime, distinctUntilChanged, timer } from 'rxjs';
 
 import {
   BookImportDemo,
   BookImportJob,
   BookImportJobCounts,
+  BookImportListQuery,
+  BookImportListSort,
   BookImportQuota,
   BookImportStatus,
   bookImportStatusTone,
@@ -41,12 +43,30 @@ export const BOOK_IMPORTS_POLL_MS = 5000;
 /** Sunucudaki tavan (`BookImportService.MaxUploadBytesCeiling`). */
 const MAX_UPLOAD_BYTES = 200_000_000;
 
-type StatusFilter = 'all' | 'awaiting' | 'failed';
+/** Kısayol çipleri; #1432 "İlgilenmem gerekenler", #1431 "Temizlik bekliyor". */
+type StatusFilter = 'all' | 'attention' | 'cleaning' | 'awaiting' | 'failed';
+const STATUS_FILTERS: readonly StatusFilter[] = ['all', 'attention', 'cleaning', 'awaiting', 'failed'];
 const FILTER_STATUS: Record<StatusFilter, BookImportStatus | undefined> = {
   all: undefined,
+  attention: undefined,
+  cleaning: undefined,
   awaiting: 'AwaitingConfirmation',
   failed: 'Failed',
 };
+/** #1432: "Durum" seçimindeki durumlar (sunucu sırası). */
+export const LIST_STATUSES: readonly BookImportStatus[] = [
+  'Queued',
+  'Running',
+  'AwaitingConfirmation',
+  'ReadyForReview',
+  'Completed',
+  'Failed',
+  'Cancelled',
+  'AwaitingBudget',
+  'AwaitingCostApproval',
+];
+const LIST_SORTS: readonly BookImportListSort[] = ['Newest', 'Name', 'Flagged'];
+const SEARCH_DEBOUNCE_MS = 300;
 
 /** Issue #1144: kitap PDF olarak ya da sayfa görselleri (taranmış / fotoğraflanmış sayfalar) olarak yüklenir. */
 export type BookImportSourceMode = 'pdf' | 'images';
@@ -123,6 +143,7 @@ export class BookImportsComponent implements OnInit {
   private readonly gradesApi = inject(GradesService);
   private readonly subjectsApi = inject(SubjectService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly auth = inject(AuthService);
 
@@ -143,6 +164,25 @@ export class BookImportsComponent implements OnInit {
   readonly grades = signal<Grade[]>([]);
   readonly subjects = signal<Subject[]>([]);
   readonly filter = signal<StatusFilter>('all');
+  /** #1432: arama, sınıf / ders, durum ve sıralama; adres çubuğunda (`?q=&grade=&subject=&status=&sort=&view=`). */
+  readonly search = signal('');
+  readonly gradeFilter = signal<number | null>(null);
+  readonly subjectFilter = signal<number | null>(null);
+  readonly statusFilter = signal<BookImportStatus | null>(null);
+  readonly sort = signal<BookImportListSort>('Newest');
+  readonly filterGrades = signal<Grade[]>([]);
+  readonly filterSubjects = signal<Subject[]>([]);
+  readonly listStatuses = LIST_STATUSES;
+  readonly listSorts = LIST_SORTS;
+  readonly hasFilters = computed(
+    () =>
+      !!this.search().trim() ||
+      this.gradeFilter() != null ||
+      this.subjectFilter() != null ||
+      this.statusFilter() != null ||
+      this.filter() !== 'all'
+  );
+  private readonly searchInput = new RxSubject<string>();
   /** Yüklenen iş sayısı ("Daha fazla göster" artırır); filtre değişince başa döner. */
   readonly take = signal(BOOK_IMPORTS_PAGE);
   readonly counts = signal<BookImportJobCounts | null>(null);
@@ -180,6 +220,7 @@ export class BookImportsComponent implements OnInit {
 
   // Sayılar ve filtreler sunucudan: liste yalnız en yeni sayfayı taşır, eski bekleyen / başarısız işler de görünsün.
   readonly awaitingCount = computed(() => this.counts()?.awaitingConfirmation ?? 0);
+  readonly cleaningCount = computed(() => this.counts()?.awaitingCleaning ?? 0);
   readonly failedCount = computed(() => this.counts()?.failed ?? 0);
   readonly deferredCount = computed(() => this.counts()?.deferred ?? 0);
   readonly visibleJobs = computed(() => this.jobs());
@@ -189,9 +230,30 @@ export class BookImportsComponent implements OnInit {
 
   readonly tone = bookImportStatusTone;
 
+  /** #1431: kurulum onayı bekleyen ama temizlik bekleyen iş ayrı durum gibi görünür. */
+  statusKey(job: BookImportJob): string {
+    return job.cleaningRequired ? 'status.AwaitingCleaning' : 'status.' + job.status;
+  }
+
+  statusTone(job: BookImportJob): string {
+    return job.cleaningRequired ? 'warning' : this.tone(job.status);
+  }
+
   private poll?: Subscription;
 
   ngOnInit(): void {
+    this.readQuery();
+    this.searchInput
+      .pipe(debounceTime(SEARCH_DEBOUNCE_MS), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .subscribe((q) => {
+        this.search.set(q);
+        this.reload();
+      });
+    this.gradesApi
+      .getGrades()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (grades) => this.filterGrades.set(grades ?? []), error: () => this.filterGrades.set([]) });
+    if (this.gradeFilter() != null) this.loadFilterSubjects(this.gradeFilter()!);
     this.load();
     if (this.auth.hasRealmRole('Admin') || this.auth.hasRealmRole('QuestionTrainer')) {
       this.startUploads();
@@ -263,10 +325,22 @@ export class BookImportsComponent implements OnInit {
       });
   }
 
+  /** #1432: sunucuya giden filtreler. */
+  private listQuery(): BookImportListQuery {
+    const filter = this.filter();
+    return {
+      q: this.search().trim() || undefined,
+      gradeId: this.gradeFilter() ?? undefined,
+      subjectId: this.subjectFilter() ?? undefined,
+      view: filter === 'cleaning' ? 'Cleaning' : filter === 'attention' ? 'Attention' : 'All',
+      sort: this.sort(),
+    };
+  }
+
   load(): void {
     this.loadError.set(false);
     this.api
-      .list(this.take(), FILTER_STATUS[this.filter()])
+      .list(this.take(), FILTER_STATUS[this.filter()] ?? this.statusFilter() ?? undefined, this.listQuery())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (jobs) => {
@@ -291,9 +365,93 @@ export class BookImportsComponent implements OnInit {
   setFilter(filter: StatusFilter): void {
     if (filter === this.filter()) return;
     this.filter.set(filter);
+    // Çipin durumu "Durum" seçimini geçersiz kılar; ikisi birden seçili kalmaz.
+    if (FILTER_STATUS[filter]) this.statusFilter.set(null);
+    this.reload();
+  }
+
+  onSearch(value: string): void {
+    this.searchInput.next(value);
+  }
+
+  setGrade(gradeId: number | null): void {
+    this.gradeFilter.set(gradeId);
+    this.subjectFilter.set(null);
+    this.filterSubjects.set([]);
+    if (gradeId != null) this.loadFilterSubjects(gradeId);
+    this.reload();
+  }
+
+  setSubject(subjectId: number | null): void {
+    this.subjectFilter.set(subjectId);
+    this.reload();
+  }
+
+  setStatus(status: BookImportStatus | null): void {
+    this.statusFilter.set(status);
+    if (status && FILTER_STATUS[this.filter()]) this.filter.set('all');
+    this.reload();
+  }
+
+  setSort(sort: BookImportListSort): void {
+    this.sort.set(sort);
+    this.reload();
+  }
+
+  clearFilters(): void {
+    this.search.set('');
+    this.searchInput.next('');
+    this.gradeFilter.set(null);
+    this.subjectFilter.set(null);
+    this.filterSubjects.set([]);
+    this.statusFilter.set(null);
+    this.filter.set('all');
+    this.reload();
+  }
+
+  /** Filtre değişti: listeyi baştan yükle, adres çubuğunu güncelle. */
+  private reload(): void {
     this.take.set(BOOK_IMPORTS_PAGE);
     this.loading.set(true);
+    this.writeQuery();
     this.load();
+  }
+
+  private loadFilterSubjects(gradeId: number): void {
+    this.subjectsApi.getSubjectsByGrade(gradeId).subscribe({
+      next: (subjects) => this.filterSubjects.set(subjects ?? []),
+      error: () => this.filterSubjects.set([]),
+    });
+  }
+
+  private readQuery(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const view = params.get('view') as StatusFilter | null;
+    if (view && STATUS_FILTERS.includes(view)) this.filter.set(view);
+    this.search.set(params.get('q') ?? '');
+    const grade = Number(params.get('grade'));
+    if (grade > 0) this.gradeFilter.set(grade);
+    const subject = Number(params.get('subject'));
+    if (subject > 0) this.subjectFilter.set(subject);
+    const status = params.get('status') as BookImportStatus | null;
+    if (status && LIST_STATUSES.includes(status)) this.statusFilter.set(status);
+    const sort = params.get('sort') as BookImportListSort | null;
+    if (sort && LIST_SORTS.includes(sort)) this.sort.set(sort);
+  }
+
+  private writeQuery(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      replaceUrl: true,
+      queryParams: {
+        view: this.filter() === 'all' ? null : this.filter(),
+        q: this.search().trim() || null,
+        grade: this.gradeFilter(),
+        subject: this.subjectFilter(),
+        status: this.statusFilter(),
+        sort: this.sort() === 'Newest' ? null : this.sort(),
+      },
+    });
   }
 
   loadMore(): void {
@@ -531,6 +689,7 @@ export class BookImportsComponent implements OnInit {
 
   /** Satır eylemi duruma göre (maket). */
   actionKey(job: BookImportJob): string {
+    if (job.cleaningRequired) return 'actions.openSetup';
     switch (job.status) {
       case 'AwaitingConfirmation':
         return 'actions.openSetup';

@@ -548,6 +548,9 @@ namespace ExamApp.Api.Migrations
                     b.Property<string>("CleanJson")
                         .HasColumnType("text");
 
+                    b.Property<bool>("CleaningRequired")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal?>("CostCeilingUsd")
                         .HasColumnType("numeric(10,4)");
 

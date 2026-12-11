@@ -56,6 +56,16 @@
     gap: 8px;
     margin-left: auto;
   }
+
+  // #1431: temizlik bekliyor.
+  &[data-testid='cleaning-required'] {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+
+    p {
+      margin: 4px 0;
+    }
+  }
 }
 
 .bis-summary {

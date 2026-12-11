@@ -118,8 +118,9 @@ public class BookImportSetupTests : IDisposable
         job.Status.ShouldBe(BookImportJobStatus.AwaitingConfirmation);
         job.Stage.ShouldBe(BookImportStage.SetupConfirmation);
         job.Error.ShouldBeNull();
-        // 2 tarama (1000/100) + 2 anahtar okuması + hakem (2000/500) + ünite eşleme (100/10), 1 USD / 1M token.
-        job.AiCostUsd.ShouldBe((2 * 1100m + 3 * 2500m + 110m) / 1_000_000m);
+        // 2 tarama (1000/100) + 2 anahtar okuması + hakem (2000/500) + ünite eşleme (100/10) + basılı işaret denetimi
+        // (#1431, 3 sayfa × 500/30), 1 USD / 1M token.
+        job.AiCostUsd.ShouldBe((2 * 1100m + 3 * 2500m + 110m + 3 * 530m) / 1_000_000m);
 
         var summary = BookSetupSummary.Parse(job.SetupJson)!;
         summary.SchemaRevision.ShouldBe(ClaudeBookSetupAi.SchemaRevision);
@@ -178,8 +179,8 @@ public class BookImportSetupTests : IDisposable
         await using var after = _db.NewContext();
         (await after.BookImportJobs.SingleAsync()).Status.ShouldBe(BookImportJobStatus.AwaitingConfirmation);
         var costs = await after.BookImportCosts.ToListAsync();
-        // 1 tarama + 2 ucuz anahtar okuması + hakem (okumalar çelişir) + ünite eşleme.
-        costs.Count.ShouldBe(5);
+        // 1 tarama + 2 ucuz anahtar okuması + hakem (okumalar çelişir) + ünite eşleme + basılı işaret denetimi (#1431).
+        costs.Count.ShouldBe(6);
         costs.ShouldAllBe(c => c.Stage == BookImportStage.Setup && c.TestId == null && c.ModelId == Model.Id);
         costs.Sum(c => c.CostUsd).ShouldBe((after.BookImportJobs.Single()).AiCostUsd);
     }
@@ -699,6 +700,74 @@ public class BookImportSetupTests : IDisposable
         setup.Tests.Select(t => t.KeySource).ShouldBe(["Book", "Book"]);
         setup.Tests.ShouldAllBe(t => t.QrLink == null);
         (await NewService(ctx).GetSetupAsync(BookImportOwner.Create(99), id, default)).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Printed_answer_marks_without_cleaning_hold_the_setup_until_the_owner_goes_on_without_it()
+    {
+        // #1431: Claude sees painted answers on the test pages and question-detector was down (no cleaning).
+        _ai.AnswerMarkPages.UnionWith([2, 4]);
+        var id = await SetUpAsync();
+
+        _ai.MarkChecks.ShouldBe([[2, 3, 4]]);
+        await using (var check = _db.NewContext())
+        {
+            var job = await check.BookImportJobs.SingleAsync();
+            job.CleaningRequired.ShouldBeTrue();
+            var marks = BookSetupSummary.Parse(job.SetupJson)!.PrintedMarks!;
+            (marks.AnswerMarks, marks.Watermark).ShouldBe((true, false));
+            marks.AnswerMarkPages.ShouldBe([2, 4]);
+            var setup = (await NewService(check).GetSetupAsync(BookImportOwner.Create(OwnerId), id, default))!;
+            setup.CleaningRequired.ShouldBeTrue();
+            setup.PrintedMarks!.NeedsCleaning.ShouldBeTrue();
+            var listed = await NewService(check).ListAsync(BookImportOwner.Create(OwnerId), 50, default,
+                filter: new BookImportListFilter(View: BookImportListView.Cleaning));
+            listed.Single().CleaningRequired.ShouldBeTrue();
+            (await NewService(check).CountsAsync(BookImportOwner.Create(OwnerId), default)).AwaitingCleaning.ShouldBe(1);
+        }
+
+        (await ConfirmAsync(id, Request(Confirmed(1)))).Error.ShouldBe(ConfirmSetupError.CleaningRequired);
+        await AssertStillAwaitingAsync();
+
+        var request = Request(Confirmed(1));
+        request.SkipCleaning = true;
+        (await ConfirmAsync(id, request)).Error.ShouldBe(ConfirmSetupError.None);
+    }
+
+    [Fact]
+    public async Task One_page_with_a_watermark_is_not_enough_and_a_clean_book_is_not_held()
+    {
+        _ai.WatermarkPages.Add(3);
+        var id = await SetUpAsync();
+
+        await using var check = _db.NewContext();
+        var job = await check.BookImportJobs.SingleAsync();
+        job.CleaningRequired.ShouldBeFalse();
+        BookSetupSummary.Parse(job.SetupJson)!.PrintedMarks!.Watermark.ShouldBeFalse();
+        (await NewService(check).ListAsync(BookImportOwner.Create(OwnerId), 50, default,
+            filter: new BookImportListFilter(View: BookImportListView.Cleaning))).ShouldBeEmpty();
+        (await ConfirmAsync(id, Request(Confirmed(1)))).Error.ShouldBe(ConfirmSetupError.None);
+    }
+
+    [Theory]
+    [InlineData(BookPageCleaning.Done, false)]
+    [InlineData(BookPageCleaning.NothingFound, false)]
+    [InlineData(BookPageCleaning.Unavailable, true)]
+    [InlineData(null, true)]
+    public void Cleaning_is_still_needed_until_it_completes(string? status, bool needed)
+    {
+        var marks = new BookSetupPrintedMarks { CheckedPages = [2, 3, 4], WatermarkPages = [2, 3] };
+        var clean = status is null ? null : new BookPageCleaning { Status = status }.Serialize();
+
+        BookPrintedMarks.StillNeeded(marks, clean).ShouldBe(needed);
+        BookPrintedMarks.StillNeeded(new BookSetupPrintedMarks { CheckedPages = [2, 3, 4] }, null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Sample_pages_are_spread_over_the_book()
+    {
+        BookPrintedMarks.Sample(Enumerable.Range(1, 100)).ShouldBe([1, 21, 41, 60, 80, 100]);
+        BookPrintedMarks.Sample([5, 3, 3]).ShouldBe([3, 5]);
     }
 
     private static ConfirmBookImportTestDto Confirmed(int order) =>

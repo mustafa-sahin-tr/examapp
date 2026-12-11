@@ -114,7 +114,22 @@
     "progress": "İlerleme",
     "started": "Başlangıç",
     "status": "Durum",
-    "action": "İşlem"
+    "action": "İşlem",
+    "attention": "İlgilenmem gerekenler",
+    "cleaning": "Temizlik bekliyor ({{count}})",
+    "search": "Kitap ara",
+    "grade": "Sınıf",
+    "subject": "Ders",
+    "any": "Tümü",
+    "sort": "Sırala",
+    "sorts": {
+      "Newest": "En yeni",
+      "Name": "Ada göre",
+      "Flagged": "En çok işaretli"
+    },
+    "clearFilters": "Filtreleri temizle",
+    "emptyFiltered": "Bu filtrelere uyan aktarım yok.",
+    "flagged": "İşaretli"
   },
   "stages": {
     "Upload": "Yükleme",
@@ -135,7 +150,8 @@
     "Failed": "Hata",
     "Cancelled": "İptal edildi",
     "AwaitingBudget": "Yapay zekâ bekleniyor",
-    "AwaitingCostApproval": "Maliyet onayı bekliyor"
+    "AwaitingCostApproval": "Maliyet onayı bekliyor",
+    "AwaitingCleaning": "Temizlik bekliyor"
   },
   "testStatus": {
     "Pending": "Bekliyor",
@@ -359,7 +375,13 @@
     "repairedRow": "AI düzeltti",
     "repairedRowTitle": "Bu testin sayfalarını ya da anahtarını yapay zekâ düzeltti",
     "repairCost": "Onarım",
-    "repairCostValue": "{{cost}} · {{input}} giriş / {{output}} çıkış token"
+    "repairCostValue": "{{cost}} · {{input}} giriş / {{output}} çıkış token",
+    "cleaningRequiredTitle": "Bu kitap temizlik bekliyor",
+    "cleaningRequiredMarks": "Doğru şıklar kitapta boyalı (örnek sayfalar: {{pages}}); temizlenmezse cevap anahtarı okunmaz ve cevap soru görselinde görünür.",
+    "cleaningRequiredWatermark": "Sayfalarda filigran var (örnek sayfalar: {{pages}}).",
+    "cleaningRequiredStart": "Önce \"Sayfaları temizle\" ile temizleyin, sonra onaylayın.",
+    "cleaningRequiredUnavailable": "Temizlik hizmeti şu an çalışmıyor; hizmet açılınca buradan temizleyip devam edin.",
+    "cleaningSkip": "Temizlemeden devam et"
   },
   "reviewFlags": {
     "countMismatch": "{{found}} soru bulundu, anahtarda {{expected}}",

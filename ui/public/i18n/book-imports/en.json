@@ -114,7 +114,22 @@
     "progress": "Progress",
     "started": "Started",
     "status": "Status",
-    "action": "Action"
+    "action": "Action",
+    "attention": "Needs my attention",
+    "cleaning": "Awaiting cleaning ({{count}})",
+    "search": "Search books",
+    "grade": "Grade",
+    "subject": "Subject",
+    "any": "All",
+    "sort": "Sort",
+    "sorts": {
+      "Newest": "Newest",
+      "Name": "By name",
+      "Flagged": "Most flagged"
+    },
+    "clearFilters": "Clear filters",
+    "emptyFiltered": "No imports match these filters.",
+    "flagged": "Flagged"
   },
   "stages": {
     "Upload": "Upload",
@@ -135,7 +150,8 @@
     "Failed": "Failed",
     "Cancelled": "Cancelled",
     "AwaitingBudget": "Waiting for AI",
-    "AwaitingCostApproval": "Waiting for cost approval"
+    "AwaitingCostApproval": "Waiting for cost approval",
+    "AwaitingCleaning": "Awaiting cleaning"
   },
   "testStatus": {
     "Pending": "Pending",
@@ -359,7 +375,13 @@
     "repairedRow": "AI fixed",
     "repairedRowTitle": "AI changed this test's pages or answer key",
     "repairCost": "Repair",
-    "repairCostValue": "{{cost}} · {{input}} input / {{output}} output tokens"
+    "repairCostValue": "{{cost}} · {{input}} input / {{output}} output tokens",
+    "cleaningRequiredTitle": "This book is waiting for cleaning",
+    "cleaningRequiredMarks": "The correct options are painted in the book (sample pages: {{pages}}); without cleaning the answer key is not read and the answer shows in the question image.",
+    "cleaningRequiredWatermark": "The pages have a watermark (sample pages: {{pages}}).",
+    "cleaningRequiredStart": "Clean them with \"Clean pages\" first, then confirm.",
+    "cleaningRequiredUnavailable": "The cleaning service is not running now; clean and go on from here once it is up.",
+    "cleaningSkip": "Go on without cleaning"
   },
   "reviewFlags": {
     "countMismatch": "{{found}} questions found, {{expected}} in the key",

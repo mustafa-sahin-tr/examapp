@@ -43,7 +43,11 @@ export interface BookImportDemo {
 export interface BookImportJobCounts {
   total: number;
   awaitingConfirmation: number;
+  /** #1431: kurulum onayı bekleyip sayfa temizliği bekleyenler (`awaitingConfirmation`'a dahil). */
+  awaitingCleaning?: number;
   failed: number;
+  /** #1432: durum adına göre sayılar (sonraya bırakılanlar hariç). */
+  byStatus?: Partial<Record<BookImportStatus, number>>;
   /** #1231: sonraya bırakılan, incelemesi süren işler (`total`'a dahil değil). */
   deferred?: number;
 }
@@ -53,6 +57,11 @@ export interface BookImportJob {
   isDemoSource?: boolean;
   /** #1260: sayfalar temizlendi; düzeltmede orijinal sayfa ayrıca gösterilir. */
   hasOriginalPages?: boolean;
+  /** #1431: kurulumda filigran / basılı cevap işareti görüldü, sayfalar temizlenmedi ("Temizlik bekliyor"). */
+  cleaningRequired?: boolean;
+  /** #1432: yalnız liste satırında — test sayısı ve incelemede işaretli testler. */
+  testCount?: number | null;
+  flaggedTests?: number | null;
   /** #1259 / #1266: aktarılan testlerin öğretmen paylaşımı (kurulum onayında seçilir). */
   teacherSharing?: WorksheetTeacherSharing;
   id: string;
@@ -348,6 +357,10 @@ export interface BookImportSetup {
   cleaning?: BookImportCleaning | null;
   /** #1234: "Sayfaları temizle" kullanılabilir (temizlik hizmeti çalışıyor). */
   cleaningAvailable?: boolean;
+  /** #1431: Claude'un filigran / basılı cevap işareti denetimi; yapılmadıysa null. */
+  printedMarks?: BookImportPrintedMarks | null;
+  /** #1431: sayfalar temizlenmeden onaylanamaz ("Temizlemeden devam et" hariç). */
+  cleaningRequired?: boolean;
   aiCostUsd: number;
   schemaRevision: number;
   existingBook: BookImportBookRef | null;
@@ -455,8 +468,33 @@ export interface BookImportKeyMatchResponse {
   aiCostUsd: number;
 }
 
+/** #1431: kurulumda örnek test sayfalarında filigran / basılı cevap işareti denetimi. */
+export interface BookImportPrintedMarks {
+  watermark: boolean;
+  answerMarks: boolean;
+  checkedPages: number[];
+  watermarkPages: number[];
+  answerMarkPages: number[];
+  cleaningStatus: string | null;
+  needsCleaning: boolean;
+}
+
+/** #1432: liste görünümü ve sıralama (sunucudaki `BookImportListView` / `BookImportListSort`). */
+export type BookImportListView = 'All' | 'Cleaning' | 'Attention';
+export type BookImportListSort = 'Newest' | 'Name' | 'Flagged';
+export interface BookImportListQuery {
+  status?: BookImportStatus;
+  q?: string;
+  gradeId?: number;
+  subjectId?: number;
+  view?: BookImportListView;
+  sort?: BookImportListSort;
+}
+
 export interface ConfirmBookImportSetup {
   bookName: string;
+  /** #1431: filigran / basılı cevap işareti olan kitabı temizlemeden onayla. */
+  skipCleaning?: boolean;
   existingBookId: number | null;
   tests: {
     order: number;

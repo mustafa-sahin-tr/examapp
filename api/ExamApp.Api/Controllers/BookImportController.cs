@@ -163,12 +163,14 @@ public class BookImportController : BaseController
     [HttpGet]
     [ProducesResponseType(typeof(List<BookImportJobDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> List([FromQuery] int take = 50, [FromQuery] BookImportJobStatus? status = null,
+        [FromQuery] string? q = null, [FromQuery] int? gradeId = null, [FromQuery] int? subjectId = null,
+        [FromQuery] BookImportListView view = BookImportListView.All, [FromQuery] BookImportListSort sort = BookImportListSort.Newest,
         CancellationToken ct = default)
     {
         var owner = await ResolveOwnerAsync(ct);
         if (owner is null)
             return UserNotResolved(new { message = _localizer["bookImport.userNotResolved"].Value });
-        return Ok(await _service.ListAsync(owner, take, ct, status));
+        return Ok(await _service.ListAsync(owner, take, ct, status, new BookImportListFilter(q, gradeId, subjectId, view, sort)));
     }
 
     /// <summary>Listenin filtre sayıları (onay bekleyen, başarısız, toplam) — yüklenen sayfadan bağımsız.</summary>
@@ -216,6 +218,30 @@ public class BookImportController : BaseController
             StartBookImportDemoError.None => Ok(result.Job),
             StartBookImportDemoError.LimitReached => Conflict(new { code = "bookImport.demoLimitReached", message = _localizer["bookImport.demoLimitReached"].Value }),
             _ => NotFound(new { code = "bookImport.demoUnavailable", message = _localizer["bookImport.demoUnavailable"].Value }),
+        };
+    }
+
+    /// <summary>
+    /// #1431: Claude looks at sample test pages of an existing import (original images) for a watermark / printed answer marks
+    /// and stores the result; a job awaiting setup confirmation then waits for cleaning. Used to find the books imported while
+    /// page cleaning was unavailable. 503 Claude not configured, 429 budget.
+    /// </summary>
+    [HttpPost("{id:guid}/printed-marks")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(BookImportPrintedMarksDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> CheckPrintedMarks(Guid id, [FromServices] BookPrintedMarksService marks, CancellationToken ct)
+    {
+        var result = await marks.CheckAsync(id, ct);
+        return result.Error switch
+        {
+            PrintedMarksCheckError.None when result.Marks is not null => Ok(result.Marks),
+            PrintedMarksCheckError.None => StatusCode(StatusCodes.Status502BadGateway,
+                new { code = "bookImport.keyMatchFailed", message = _localizer["bookImport.keyMatchFailed"].Value }),
+            PrintedMarksCheckError.NotFound => NotFound(new { message = _localizer["bookImport.notFound"].Value }),
+            PrintedMarksCheckError.Budget => StatusCode(StatusCodes.Status429TooManyRequests,
+                new { code = "bookImport.keyMatchBudget", message = _localizer["bookImport.keyMatchBudget"].Value }),
+            _ => StatusCode(StatusCodes.Status503ServiceUnavailable,
+                new { code = "bookImport.keyMatchNotConfigured", message = _localizer["bookImport.keyMatchNotConfigured"].Value }),
         };
     }
 
@@ -433,6 +459,11 @@ public class BookImportController : BaseController
                 message = _localizer["bookImport.bookNameTaken"].Value,
             }),
             ConfirmSetupError.QuotaReached => QuotaReached(result.Quota),
+            ConfirmSetupError.CleaningRequired => Conflict(new
+            {
+                code = "bookImport.cleaningRequired",
+                message = _localizer["bookImport.cleaningRequired"].Value,
+            }),
             _ => BadRequest(new { code = result.Code, message = _localizer[result.Code ?? "bookImport.invalidSetup"].Value }),
         };
     }

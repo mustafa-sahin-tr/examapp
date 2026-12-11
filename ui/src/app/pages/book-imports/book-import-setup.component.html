@@ -83,6 +83,22 @@
       }
     </div>
     }
+    @if (cleaningRequired() && s.printedMarks; as m) {
+    <div class="bis-banner bis-banner--warning" role="alert" data-testid="cleaning-required">
+      <mat-icon aria-hidden="true">cleaning_services</mat-icon>
+      <div>
+        <strong>{{ t('setup.cleaningRequiredTitle') }}</strong>
+        <p>
+          @if (m.answerMarks) { {{ t('setup.cleaningRequiredMarks', { pages: m.answerMarkPages.join(', ') }) }} }
+          @if (m.watermark) { {{ t('setup.cleaningRequiredWatermark', { pages: m.watermarkPages.join(', ') }) }} }
+          {{ t(s.cleaningAvailable ? 'setup.cleaningRequiredStart' : 'setup.cleaningRequiredUnavailable') }}
+        </p>
+        <mat-checkbox data-testid="cleaning-skip" [checked]="skipCleaning()" (change)="skipCleaning.set($event.checked)">
+          {{ t('setup.cleaningSkip') }}
+        </mat-checkbox>
+      </div>
+    </div>
+    }
     @if (!s.isDemo && (cleaning() || s.cleaningAvailable)) {
     <div class="bis-aimatch bis-clean" role="status" data-testid="cleaning">
       @if (cleaningRunning()) {

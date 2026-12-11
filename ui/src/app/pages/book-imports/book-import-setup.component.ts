@@ -203,6 +203,10 @@ export class BookImportSetupComponent implements OnInit {
   private qrPoll?: Subscription;
   /** #1234 sayfa temizliği: sonuç sunucudan (kurulum yeniden okunur); başlatma hatası ('generic' çevrilir). */
   readonly cleaning = computed(() => this.setup()?.cleaning ?? null);
+  /** #1431: kurulumda filigran / basılı cevap işareti görüldü ve sayfalar temizlenmedi. */
+  readonly cleaningRequired = computed(() => this.setup()?.cleaningRequired === true && this.cleaning()?.status !== 'Done');
+  /** #1431: sahip temizlemeden devam etmeyi seçti. */
+  readonly skipCleaning = signal(false);
   readonly cleaningRunning = computed(() => this.cleaning()?.running === true);
   readonly cleaningError = signal<string | null>(null);
   /** Görüntüleyicide temizlenmiş sayfanın orijinali gösteriliyor (önce / sonra). */
@@ -310,6 +314,7 @@ export class BookImportSetupComponent implements OnInit {
           this.bookName().trim().length > 0 &&
           !this.qrRunning() &&
           !this.cleaningRunning() &&
+          (!this.cleaningRequired() || this.skipCleaning()) &&
           !this.audienceMissing() &&
           (!this.setup()?.noAnswerKey || this.noKeyAcknowledged() || this.anyKey()))),
   );
@@ -838,6 +843,7 @@ export class BookImportSetupComponent implements OnInit {
     const existing = setup.existingBook && this.useExisting() === 'existing' ? setup.existingBook : null;
     const request: ConfirmBookImportSetup = {
       bookName: this.bookName().trim(),
+      skipCleaning: this.cleaningRequired() && this.skipCleaning() ? true : undefined,
       existingBookId: existing?.id ?? null,
       tests: this.included().map((r) => ({
         order: r.order,

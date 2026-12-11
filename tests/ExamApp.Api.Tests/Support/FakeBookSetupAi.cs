@@ -49,6 +49,21 @@ public sealed class FakeBookSetupAi : IBookSetupAi
         return Repair.ToList();
     }
 
+    /// <summary>#1431: pages whose printed-mark check reports a watermark / answer marks; the pages each check was asked with.</summary>
+    public HashSet<int> WatermarkPages { get; } = new();
+    public HashSet<int> AnswerMarkPages { get; } = new();
+    public List<IReadOnlyList<int>> MarkChecks { get; } = new();
+
+    public async Task<IReadOnlyList<PrintedMarksPage>> DetectPrintedMarksAsync(IReadOnlyList<BookPageImage> pages, BookSetupCost cost,
+        CancellationToken ct)
+    {
+        await cost.EnsureAsync(ct);
+        cost.Add(Model, new LabelingAiUsage(500 * pages.Count, 30 * pages.Count));
+        MarkChecks.Add(pages.Select(p => p.FilePage).ToList());
+        return pages.Select(p => new PrintedMarksPage(p.FilePage, WatermarkPages.Contains(p.FilePage), AnswerMarkPages.Contains(p.FilePage)))
+            .ToList();
+    }
+
     public static SurveyedPage DefaultPage(int filePage) =>
         new(filePage, BookPageKind.Test, filePage, filePage == 1 ? 1 : null, filePage == 1 ? 1 : null, filePage == 1 ? "Test" : null);
 

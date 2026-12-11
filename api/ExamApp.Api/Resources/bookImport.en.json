@@ -20,6 +20,7 @@
     "uploadIncomplete": "Some parts of the file are missing; restart the upload.",
     "quotaReached": "You have used this month's book imports.",
     "notAwaitingSetup": "This import is not waiting for setup confirmation.",
+    "cleaningRequired": "This book has a watermark or printed answer marks; the setup cannot be confirmed before the pages are cleaned.",
     "keyMatchNotConfigured": "Claude is not configured; AI key search is unavailable.",
     "keyMatchBudget": "The daily Claude budget is used up; try the AI search again tomorrow.",
     "keyMatchFailed": "AI key search failed; try again.",

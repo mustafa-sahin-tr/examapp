@@ -46,6 +46,9 @@ public sealed class BookSetupCost
 
 public sealed record SurveyResult(IReadOnlyList<SurveyedPage> Pages, IReadOnlyList<SurveyedTocRow> Toc);
 
+/// <summary>#1431: one sample page's printed-mark check (watermark across the page, correct options painted / boxed).</summary>
+public sealed record PrintedMarksPage(int FilePage, bool Watermark, bool AnswerMarks);
+
 /// <summary>Ünite eşlemesi için konu adayı.</summary>
 public sealed record TopicCandidate(int Id, string Name);
 
@@ -98,6 +101,13 @@ public interface IBookSetupAi
     /// </summary>
     Task<IReadOnlyList<RepairedTest>> RepairSetupAsync(string brief, IReadOnlyList<BookPageImage> pages, BookSetupCost cost,
         CancellationToken ct);
+
+    /// <summary>
+    /// #1431: does the book carry a watermark or printed answer marks (the correct option painted / boxed in colour)? Cheap model,
+    /// a few sample test pages; the answer only tells whether page cleaning (#1234) is needed, it reads no answers.
+    /// </summary>
+    Task<IReadOnlyList<PrintedMarksPage>> DetectPrintedMarksAsync(IReadOnlyList<BookPageImage> pages, BookSetupCost cost,
+        CancellationToken ct);
 }
 
 /// <summary>
@@ -109,7 +119,7 @@ public interface IBookSetupAi
 public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
 {
     /// <summary>1: ilk sürüm (#1021). 2: test başlığı olmayan bölümlü kitaplar ve test numarasız anahtarlar (#1122). 5: "AI ile eşle" (sahipsiz anahtar satırı → anahtarsız test). 7: etkinlik sayfası türü (#1134). 8: ünite sayfa altından da okunur, şıklı soru olan sayfa test, etkinlik sayfasında test no, deneme sınavları (exam). 9: kurulum onarımı (#1421).</summary>
-    public const int SchemaRevision = 9;
+    public const int SchemaRevision = 10; // #1431: printed-mark check
 
     public const string DefaultSurveyModel = "claude-haiku-5-5";
     public const string DefaultAnswerKeyModel = "claude-haiku-5-5";
@@ -151,6 +161,23 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
         "section (\"1. Ünite\", an exam year cover) is kind cover. answerKey is the answer key table (\"Cevap Anahtarı\"); " +
         "selfAssessment is a scoring or self-evaluation page; toc is the table of contents (\"İçindekiler\"). For toc " +
         "pages also list the rows in tocRows: unit number, title and printed start page.";
+
+    // #1431: image edge for the printed-mark check; a faint watermark and a small coloured answer box need more pixels than the
+    // survey.
+    private const int MarksImageEdge = 1400;
+    private const int MarksOutputTokensPerPage = 80;
+
+    private const string MarksSystemPrompt =
+        "You inspect pages of scanned Turkish school question banks before import. Report only what is visible.";
+
+    private const string MarksInstruction =
+        "Each image above is one page; the text before it gives its file page number. For every page answer two questions. " +
+        "watermark: is a watermark printed over the page content — a large faint logo, stamp or text (publisher name, " +
+        "\"örnektir\", \"deneme\", a web address) repeated or spread across the page, usually light grey or pale colour, " +
+        "behind the questions? A logo or name only in the header, footer or margin is not a watermark. " +
+        "answerMarks: is the correct answer of the questions printed on the page — an option letter painted, boxed or circled " +
+        "in colour (often pink, red, green or blue) in at least one question, unlike the other options? Plain option letters, " +
+        "coloured option letters used for every option alike, and a separate answer key table are not answer marks.";
 
     private const string KeySystemPrompt =
         "You transcribe answer key tables (Cevap Anahtarı) of Turkish school question banks exactly as printed. " +
@@ -463,6 +490,31 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
             .ToList();
     }
 
+    public async Task<IReadOnlyList<PrintedMarksPage>> DetectPrintedMarksAsync(IReadOnlyList<BookPageImage> pages,
+        BookSetupCost cost, CancellationToken ct)
+    {
+        if (pages.Count == 0)
+            return [];
+        var content = new List<AIContent>();
+        foreach (var page in pages)
+        {
+            content.Add(new TextContent($"File page {page.FilePage}:"));
+            content.Add(new DataContent(Encode(page.Image, MarksImageEdge, null), "image/jpeg"));
+        }
+
+        content.Add(new TextContent(MarksInstruction));
+        var model = Model(_surveyModelId);
+        var batch = await AskAsync<MarksBatch>(model, MarksOutputTokensPerPage * pages.Count + 500, MarksSystemPrompt, content, cost,
+            ct, retryTruncated: true);
+        var asked = pages.Select(p => p.FilePage).ToHashSet();
+        return (batch.Pages ?? [])
+            .Where(p => p is not null && asked.Contains(p.FilePage))
+            .GroupBy(p => p.FilePage)
+            .Select(g => new PrintedMarksPage(g.Key, g.First().Watermark, g.First().AnswerMarks))
+            .OrderBy(p => p.FilePage)
+            .ToList();
+    }
+
     public void Dispose() => _chat?.Dispose();
 
     private async Task<T> AskAsync<T>(LabelingAiModelOption model, int maxOutputTokens, string system, List<AIContent> content,
@@ -570,6 +622,13 @@ public sealed class ClaudeBookSetupAi : IBookSetupAi, IDisposable
         [property: Description("Unit/section number; null when the row has none.")] int? Unit,
         string Title,
         [property: Description("Printed start page; null when none.")] int? PrintedPage);
+
+    internal sealed record MarksBatch([property: Description("One entry per page image, in the given order.")] List<MarksPage> Pages);
+
+    internal sealed record MarksPage(
+        [property: Description("The file page number written before the image.")] int FilePage,
+        [property: Description("True when a watermark is printed over the page content.")] bool Watermark,
+        [property: Description("True when the correct option of a question is painted, boxed or circled in colour.")] bool AnswerMarks);
 
     internal sealed record KeyTable(List<KeyTableRow> Rows);
 

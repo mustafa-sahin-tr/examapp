@@ -77,8 +77,11 @@
 
       @if (!previewMode() && imageSrc()) {
         <div class="ms-canvas-wrapper">
-          <canvas #canvas (mousedown)="startSelection($event)" (click)="tapCorrectAnswer($event)"
-            (mousemove)="onMouseMove($event)" (mouseup)="endSelection($event)"
+          <!-- #1442: pointer olayları — fare, kalem (Apple Pencil) ve parmak aynı yoldan; kalem sayfayı kaydırmaz. -->
+          <canvas #canvas (pointerdown)="onCanvasPointerDown($event)" (click)="onCanvasClick($event)"
+            (pointermove)="onCanvasPointerMove($event)" (pointerup)="onCanvasPointerUp($event)"
+            (pointercancel)="onCanvasPointerCancel($event)"
+            (touchstart)="onCanvasTouch($event)" (touchmove)="onCanvasTouch($event)" (touchend)="onCanvasTouchEnd($event)"
           (contextmenu)="onRightClick($event)"></canvas>
           <!-- Sol bölge – Previous -->
           <div class="ms-nav-area ms-nav-prev" [class.ms-nav-disabled]="isDrawing || navigationLocked" (click)="previousImage()"></div>
@@ -115,7 +118,8 @@
           <!-- Analiz sürerken tuval kilitli: sonuç bölgeleri zaten değiştirir. -->
           @if (inProgress()) {
             <div class="ms-analysis-overlay" aria-hidden="true"
-              (mousedown)="$event.stopPropagation(); $event.preventDefault()" (click)="$event.stopPropagation()"
+              (mousedown)="$event.stopPropagation(); $event.preventDefault()" (pointerdown)="$event.stopPropagation()"
+              (click)="$event.stopPropagation()"
               (contextmenu)="$event.stopPropagation(); $event.preventDefault()">
               <mat-spinner diameter="40"></mat-spinner>
               <span class="ms-analysis-overlay__text">{{ busyLabel ?? t('messages.analysisInProgress') }}</span>

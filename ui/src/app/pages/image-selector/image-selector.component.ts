@@ -616,6 +616,7 @@ export class ImageSelectorComponent {
       // Süren sayfa yüklemesi / analizi geçersiz: geç gelen olaylar yok edilmiş komponente dokunmasın.
       this.loadSeq++;
       this.predictSeq++;
+      this.clearLongPress();
     });
   }
 
@@ -1877,6 +1878,144 @@ export class ImageSelectorComponent {
         }
       }
     }
+  }
+
+  // --- #1442: kalem / dokunma — tuval pointer olaylarıyla çalışır --------------------------------------------------
+  /** Tuvalde basılı tutulan işaretçi (kalem, parmak, fare); diğerleri yok sayılır (çoklu dokunma, avuç). */
+  private activePointerId: number | null = null;
+  private activePointerType = '';
+  private pointerDownClient = { x: 0, y: 0 };
+  private longPressTimer: ReturnType<typeof setTimeout> | null = null;
+  private longPressFired = false;
+  /** Kalem / parmak tıkı pointerup'ta işlendi; ardından gelen tarayıcı click'i ikinci kez işlemesin. */
+  private suppressClickUntil = 0;
+  private static readonly LONG_PRESS_MS = 550;
+  private static readonly TAP_SLOP_PX = 8;
+
+  onCanvasPointerDown(event: PointerEvent) {
+    if (this.activePointerId !== null) {
+      return;
+    }
+    this.activePointerId = event.pointerId;
+    this.activePointerType = event.pointerType;
+    this.pointerDownClient = { x: event.clientX, y: event.clientY };
+    this.longPressFired = false;
+    this.startSelection(event);
+    if (this.isDrawing) {
+      try {
+        this.canvas.nativeElement.setPointerCapture(event.pointerId);
+      } catch {
+        // İşaretçi bu arada kalkmış olabilir; yakalamasız da çizim sürer.
+      }
+    }
+    if (event.pointerType !== 'mouse') {
+      this.clearLongPress();
+      this.longPressTimer = setTimeout(() => this.fireLongPress(event), ImageSelectorComponent.LONG_PRESS_MS);
+    }
+  }
+
+  onCanvasPointerMove(event: PointerEvent) {
+    if (this.activePointerId === null) {
+      // Basılı değil: fare / kalem üstünde gezinme (şık vurgusu).
+      if (event.pointerType !== 'touch') this.onMouseMove(event);
+      return;
+    }
+    if (event.pointerId !== this.activePointerId || this.longPressFired) {
+      return;
+    }
+    if (this.longPressTimer && this.movedBeyondSlop(event)) {
+      this.clearLongPress();
+    }
+    this.onMouseMove(event);
+  }
+
+  onCanvasPointerUp(event: PointerEvent) {
+    if (event.pointerId !== this.activePointerId) {
+      return;
+    }
+    this.clearLongPress();
+    const pointerType = this.activePointerType;
+    this.activePointerId = null;
+    this.activePointerType = '';
+    if (this.longPressFired) {
+      this.longPressFired = false;
+      return;
+    }
+    const isTap = !this.movedBeyondSlop(event);
+    this.endSelection(event);
+    // Kalemde touchstart engellendiği için tarayıcı click üretmez; tık davranışı (doğru şık) burada.
+    if (pointerType !== 'mouse' && isTap) {
+      this.suppressClickUntil = Date.now() + 700;
+      this.tapCorrectAnswer(event);
+    }
+  }
+
+  /** Parmak sayfayı kaydırmaya başladı (ya da sistem işaretçiyi aldı): yarım çizimi bırak. */
+  onCanvasPointerCancel(event: PointerEvent) {
+    if (event.pointerId !== this.activePointerId) {
+      return;
+    }
+    this.clearLongPress();
+    this.activePointerId = null;
+    this.activePointerType = '';
+    this.longPressFired = false;
+    this.isDrawing = false;
+    this.pendingHit = null;
+    this.drawImage();
+  }
+
+  onCanvasClick(event: MouseEvent) {
+    if (Date.now() < this.suppressClickUntil) {
+      return;
+    }
+    this.tapCorrectAnswer(event);
+  }
+
+  /**
+   * Kalem sürüklemesi sayfayı kaydırmasın: kalemin touchstart / touchmove'u engellenir (parmak kaydırmaya devam eder).
+   * Safari kalemi `touchType === 'stylus'` ile bildirir; diğer tarayıcılarda pointerdown'daki tür kullanılır.
+   */
+  onCanvasTouch(event: TouchEvent) {
+    const stylus = Array.from(event.changedTouches).some(
+      (t) => (t as Touch & { touchType?: string }).touchType === 'stylus',
+    );
+    if (stylus || this.activePointerType === 'pen' || this.longPressFired) {
+      if (event.cancelable) event.preventDefault();
+    }
+  }
+
+  /** Uzun basıştan sonra parmağı kaldırmak tık sayılmasın (menü hemen kapanmasın). */
+  onCanvasTouchEnd(event: TouchEvent) {
+    if ((this.longPressFired || Date.now() < this.suppressClickUntil) && event.cancelable) {
+      event.preventDefault();
+    }
+  }
+
+  private fireLongPress(event: PointerEvent) {
+    this.longPressTimer = null;
+    if (this.activePointerId !== event.pointerId) {
+      return;
+    }
+    // Tablette sağ tık yok: uzun basış bağlam menüsünü açar, başlamış çizim iptal.
+    this.longPressFired = true;
+    this.isDrawing = false;
+    this.pendingHit = null;
+    this.drawImage();
+    this.onRightClick(event);
+  }
+
+  private clearLongPress() {
+    if (this.longPressTimer) {
+      clearTimeout(this.longPressTimer);
+      this.longPressTimer = null;
+    }
+  }
+
+  private movedBeyondSlop(event: PointerEvent): boolean {
+    return (
+      Math.hypot(event.clientX - this.pointerDownClient.x, event.clientY - this.pointerDownClient.y) >
+      ImageSelectorComponent.TAP_SLOP_PX
+    );
   }
 
   onMouseMove(event: MouseEvent) {

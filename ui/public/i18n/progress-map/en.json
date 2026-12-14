@@ -1,0 +1,71 @@
+{
+  "title": "My progress map",
+  "subtitle": "Where you stand in each topic, from your recent answers. Tap a topic for what to do next.",
+  "loading": "Loading…",
+  "error": "Could not load your progress map.",
+  "retry": "Try again",
+  "subjects": "Subjects",
+  "levels": {
+    "NotStarted": "Not started",
+    "Attempted": "Attempted",
+    "Familiar": "Familiar",
+    "Proficient": "Proficient",
+    "Mastered": "Mastered"
+  },
+  "legend": "Levels",
+  "trend": {
+    "new": "Started this week",
+    "up": "Last week {{level}}",
+    "down": "Last week {{level}}",
+    "stale": "Not practised for {{days}} days",
+    "steady": "Steady · {{count}} questions",
+    "none": "No questions yet"
+  },
+  "openTopic": "{{topic}}: {{level}}. Details and suggestions",
+  "next": {
+    "title": "Best next step",
+    "focus": "Focus",
+    "stretch": "Stretch",
+    "keep": "Keep fresh",
+    "focusWhyWrong": "{{count}} wrong in the last 4 weeks. Fix it with a short practice.",
+    "focusWhy": "You have solved only a few questions here. Start with a short practice.",
+    "stretchWhy": "You are {{level}}. Solve new questions for the next level.",
+    "keepWhy": "Not practised for {{days}} days; a short review before you forget.",
+    "practice": "Start practice",
+    "empty": "Solve a few more questions to see suggestions for you here."
+  },
+  "summary": {
+    "up": "{{count}} topics moved up a level this week.",
+    "none": "Every correct answer moves your level up."
+  },
+  "empty": {
+    "title": "Let's draw your map",
+    "body": "Take a short placement test; we will show where you are strong and where to start.",
+    "placement": "Start the placement test",
+    "tests": "I'll solve my tests first"
+  },
+  "noGrade": "Your grade is not set. Choose it in settings to see your map.",
+  "rule": "The level comes from your last 20 answers in the topic; it is not compared with others.",
+  "topic": {
+    "back": "My progress map",
+    "notFound": "This topic is not on your map.",
+    "levelNow": "now",
+    "weeks": "Last 4 weeks",
+    "noWeek": "—",
+    "thisWeek": "This week",
+    "outcomes": "Learning outcomes",
+    "noOutcomes": "You have not solved questions with a learning outcome in this topic.",
+    "outcomeWrong": "{{count}} wrong",
+    "actions": "What you can do",
+    "practice": "Practise this topic",
+    "practiceHint": "A short set, a few minutes",
+    "mistakes": "Redo my mistakes",
+    "mistakesHint": "Your mistakes in this topic",
+    "flashcards": "Flashcards",
+    "flashcardsHint": "A short review",
+    "toNext": "Raise your accuracy to {{pct}}% or more for {{level}}.",
+    "toMastered": "Mastered needs {{pct}}% or more over at least {{count}} questions.",
+    "atTop": "You are at the top level; review now and then to keep it.",
+    "stats": "{{pct}}% correct in your last {{count}} answers"
+  }
+}

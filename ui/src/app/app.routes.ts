@@ -211,6 +211,17 @@ export const routes: Routes = [
       // Issue #373: yalnız öğrenci verisiyle çalışır; öğretmen/admin boş sayfa + 500 görüyordu → /dashboard'a yönlendirilir.
       { path: 'student-profile', component: StudentProfileComponent, canActivate: [authGuard, studentGuard] },
       {
+        // Issue #1447: gelişim haritası ve konu ayrıntısı (analiz Pro; kilit sayfanın içinde gösterilir).
+        path: 'progress',
+        canActivate: [authGuard, studentGuard],
+        loadComponent: () => import('./pages/progress-map/progress-map.component').then((m) => m.ProgressMapComponent),
+      },
+      {
+        path: 'progress/topic/:topicId',
+        canActivate: [authGuard, studentGuard],
+        loadComponent: () => import('./pages/progress-map/progress-topic.component').then((m) => m.ProgressTopicComponent),
+      },
+      {
         // #1378: the tablet app's Downloads tab (offline sessions on the device).
         path: 'downloads',
         canActivate: [authGuard, studentGuard],

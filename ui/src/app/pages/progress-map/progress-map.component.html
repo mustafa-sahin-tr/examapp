@@ -1,0 +1,119 @@
+<div class="pm" *transloco="let t; prefix: 'progress-map'">
+  <header class="pm__header">
+    <div>
+      <h1 class="ms-page-title">{{ t('title') }}</h1>
+      <p class="ms-page-subtitle">{{ t('subtitle') }}</p>
+    </div>
+    <ul class="pm__legend" [attr.aria-label]="t('legend')">
+      @for (level of levels; track level) {
+        <li><span class="pm__swatch" [attr.data-level]="level"></span>{{ t('levels.' + level) }}</li>
+      }
+    </ul>
+  </header>
+
+  @if (allowed() === false) {
+    <app-plan-locked-card feature="analytics" />
+  } @else if (loading() || allowed() === null) {
+    <p class="pm__muted" role="status">{{ t('loading') }}</p>
+  } @else if (error()) {
+    <div class="pm__error" role="alert">
+      <span>{{ t('error') }}</span>
+      <button mat-stroked-button type="button" (click)="load()">{{ t('retry') }}</button>
+    </div>
+  } @else if (map(); as m) {
+    @if (m.gradeId === null) {
+      <p class="pm__muted" data-testid="pm-no-grade">{{ t('noGrade') }}</p>
+    } @else if (!started()) {
+      <section class="pm__empty" data-testid="pm-empty" aria-labelledby="pm-empty-title">
+        <mat-icon class="pm__empty-icon" aria-hidden="true">map</mat-icon>
+        <h2 id="pm-empty-title">{{ t('empty.title') }}</h2>
+        <p>{{ t('empty.body') }}</p>
+        <a mat-flat-button routerLink="/placement">{{ t('empty.placement') }}</a>
+        <a mat-button routerLink="/tests">{{ t('empty.tests') }}</a>
+      </section>
+    } @else {
+      <div class="pm__subjects" role="tablist" [attr.aria-label]="t('subjects')">
+        @for (subject of m.subjects; track subject.id) {
+          <button type="button" role="tab" class="pm__subject" [class.pm__subject--active]="subject.id === subjectId()"
+            [attr.aria-selected]="subject.id === subjectId()" (click)="pickSubject(subject.id)">{{ subject.name }}</button>
+        }
+      </div>
+
+      <div class="pm__body">
+        <section class="pm__grid" role="tabpanel" data-testid="pm-topics">
+          @for (topic of topics(); track topic.topicId) {
+            @let trend = trendOf(topic);
+            <a class="pm__tile" [attr.data-level]="topic.level" [routerLink]="['/progress/topic', topic.topicId]"
+              [attr.aria-label]="t('openTopic', { topic: topic.topicName, level: t('levels.' + topic.level) })">
+              <span class="pm__tile-name">{{ topic.topicName }}</span>
+              <span class="pm__tile-level">
+                <span class="pm__pill" [attr.data-level]="topic.level">{{ t('levels.' + topic.level) }}</span>
+                <span class="pm__bar" aria-hidden="true">
+                  @for (on of filled(topic.level); track $index) {
+                    <span [class.pm__bar--on]="on === 1"></span>
+                  }
+                </span>
+              </span>
+              <span class="pm__trend" [attr.data-trend]="trend.kind">
+                @switch (trend.kind) {
+                  @case ('up') {
+                    <mat-icon aria-hidden="true">north_east</mat-icon>{{ t('trend.up', { level: t('levels.' + trend.previous) }) }}
+                  }
+                  @case ('down') {
+                    <mat-icon aria-hidden="true">south_east</mat-icon>{{ t('trend.down', { level: t('levels.' + trend.previous) }) }}
+                  }
+                  @case ('stale') {
+                    {{ t('trend.stale', { days: trend.days }) }}
+                  }
+                  @case ('steady') {
+                    {{ t('trend.steady', { count: trend.count }) }}
+                  }
+                  @case ('new') {
+                    {{ t('trend.new') }}
+                  }
+                  @default {
+                    {{ t('trend.none') }}
+                  }
+                }
+              </span>
+            </a>
+          }
+        </section>
+
+        <aside class="pm__next" [attr.aria-label]="t('next.title')">
+          <h2 class="pm__next-title">{{ t('next.title') }}</h2>
+          @if (next()?.focus; as focus) {
+            <a class="pm__card pm__card--focus" data-testid="pm-next-focus" routerLink="/practice" [queryParams]="practiceQuery(focus)">
+              <span class="pm__card-kind"><mat-icon aria-hidden="true">track_changes</mat-icon>{{ t('next.focus') }}</span>
+              <strong>{{ focus.topicName }}</strong>
+              <span class="pm__card-why">{{ focus.recentWrong > 0 ? t('next.focusWhyWrong', { count: focus.recentWrong }) : t('next.focusWhy') }}</span>
+              <span class="pm__card-cta">{{ t('next.practice') }}</span>
+            </a>
+          }
+          @if (next()?.stretch; as stretch) {
+            <a class="pm__card" data-testid="pm-next-stretch" routerLink="/practice" [queryParams]="practiceQuery(stretch)">
+              <span class="pm__card-kind pm__card-kind--stretch"><mat-icon aria-hidden="true">trending_up</mat-icon>{{ t('next.stretch') }}</span>
+              <strong>{{ stretch.topicName }}</strong>
+              <span class="pm__card-why">{{ t('next.stretchWhy', { level: t('levels.' + stretch.level) }) }}</span>
+            </a>
+          }
+          @if (next()?.keep; as keep) {
+            <a class="pm__card" data-testid="pm-next-keep" routerLink="/practice" [queryParams]="practiceQuery(keep)">
+              <span class="pm__card-kind pm__card-kind--keep"><mat-icon aria-hidden="true">replay</mat-icon>{{ t('next.keep') }}</span>
+              <strong>{{ keep.topicName }}</strong>
+              <span class="pm__card-why">{{ t('next.keepWhy', { days: keep.daysSinceLast }) }}</span>
+            </a>
+          }
+          @if (!hasNext()) {
+            <p class="pm__muted">{{ t('next.empty') }}</p>
+          }
+          <p class="pm__summary" data-testid="pm-summary">
+            <mat-icon aria-hidden="true">star</mat-icon>
+            {{ movedUp() > 0 ? t('summary.up', { count: movedUp() }) : t('summary.none') }}
+          </p>
+          <p class="pm__muted pm__rule">{{ t('rule') }}</p>
+        </aside>
+      </div>
+    }
+  }
+</div>

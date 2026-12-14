@@ -1,0 +1,71 @@
+{
+  "title": "Gelişim haritam",
+  "subtitle": "Son cevaplarına göre her konuda neredesin. Dokun, ne yapacağını söyleyelim.",
+  "loading": "Yükleniyor…",
+  "error": "Gelişim haritası yüklenemedi.",
+  "retry": "Tekrar dene",
+  "subjects": "Dersler",
+  "levels": {
+    "NotStarted": "Başlamadın",
+    "Attempted": "Denedi",
+    "Familiar": "Tanıdık",
+    "Proficient": "Yetkin",
+    "Mastered": "Usta"
+  },
+  "legend": "Seviyeler",
+  "trend": {
+    "new": "Bu hafta başladın",
+    "up": "Geçen hafta {{level}}",
+    "down": "Geçen hafta {{level}}",
+    "stale": "{{days}} gündür çalışılmadı",
+    "steady": "Sabit · {{count}} soru",
+    "none": "Henüz soru yok"
+  },
+  "openTopic": "{{topic}}: {{level}}. Ayrıntı ve öneriler",
+  "next": {
+    "title": "Sıradaki en iyi adım",
+    "focus": "Odaklan",
+    "stretch": "İleri git",
+    "keep": "Pekiştir",
+    "focusWhyWrong": "Son 4 haftada {{count}} yanlış. Kısa bir pratikle düzelt.",
+    "focusWhy": "Bu konuda henüz az soru çözdün. Kısa bir pratikle başla.",
+    "stretchWhy": "{{level}} oldun. Bir üst seviye için yeni sorular çöz.",
+    "keepWhy": "{{days}} gündür bakmadın; unutmadan kısa bir tekrar.",
+    "practice": "Pratiğe başla",
+    "empty": "Biraz daha soru çözünce burada sana özel öneriler göreceksin."
+  },
+  "summary": {
+    "up": "Bu hafta {{count}} konu seviye atladı.",
+    "none": "Her doğru cevap seviyeni yukarı taşır."
+  },
+  "empty": {
+    "title": "Haritanı birlikte çıkaralım",
+    "body": "Kısa bir seviye tespiti çöz; hangi konuda iyi olduğunu, nereden başlaman gerektiğini hemen görelim.",
+    "placement": "Seviye tespitine başla",
+    "tests": "Önce testlerimi çözeyim"
+  },
+  "noGrade": "Sınıfın seçili değil. Ayarlardan sınıfını seçince haritan görünür.",
+  "rule": "Seviye, o konuda son 20 cevabından hesaplanır; başkalarıyla kıyaslanmaz.",
+  "topic": {
+    "back": "Gelişim haritam",
+    "notFound": "Bu konu haritanda yok.",
+    "levelNow": "şu an",
+    "weeks": "Son 4 hafta",
+    "noWeek": "—",
+    "thisWeek": "Bu hafta",
+    "outcomes": "Kazanımlar",
+    "noOutcomes": "Bu konuda kazanımı belli soru çözmedin.",
+    "outcomeWrong": "{{count}} yanlış",
+    "actions": "Ne yapabilirsin",
+    "practice": "Bu konuda pratik yap",
+    "practiceHint": "Kısa bir set, birkaç dakika",
+    "mistakes": "Yanlışlarımı çöz",
+    "mistakesHint": "Bu konudaki yanlışların",
+    "flashcards": "Bilgi kartları",
+    "flashcardsHint": "Kısa bir tekrar",
+    "toNext": "{{level}} için doğruluğunu %{{pct}} ve üstüne çıkar.",
+    "toMastered": "Usta için en az {{count}} soruda %{{pct}} ve üstü.",
+    "atTop": "En üst seviyedesin; ara ara tekrar ederek koru.",
+    "stats": "Son {{count}} cevapta %{{pct}} doğru"
+  }
+}

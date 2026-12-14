@@ -1,0 +1,101 @@
+<div class="pm" *transloco="let t; prefix: 'progress-map'">
+  <a mat-button class="pm__back" routerLink="/progress"><mat-icon aria-hidden="true">arrow_back</mat-icon>{{ t('topic.back') }}</a>
+
+  @if (allowed() === false) {
+    <app-plan-locked-card feature="analytics" />
+  } @else if (loading() || allowed() === null) {
+    <p class="pm__muted" role="status">{{ t('loading') }}</p>
+  } @else if (error()) {
+    <div class="pm__error" role="alert">
+      <span>{{ t('error') }}</span>
+      <button mat-stroked-button type="button" (click)="load()">{{ t('retry') }}</button>
+    </div>
+  } @else if (notFound()) {
+    <p class="pm__muted" data-testid="pt-not-found">{{ t('topic.notFound') }}</p>
+  } @else if (topic(); as topic) {
+    <header class="pm__header">
+      <div>
+        <p class="pm__muted">{{ topic.subjectName }}</p>
+        <h1 class="ms-page-title">{{ topic.topicName }}</h1>
+      </div>
+      <ol class="pt__ladder" [attr.aria-label]="t('legend')">
+        @for (level of ladder; track level) {
+          <li class="pt__step" [attr.data-level]="level" [class.pt__step--current]="level === topic.level"
+            [class.pt__step--done]="levelRank(level) < levelRank(topic.level)"
+            [attr.aria-current]="level === topic.level ? 'step' : null">
+            {{ t('levels.' + level) }}@if (level === topic.level) { · {{ t('topic.levelNow') }}}
+          </li>
+        }
+      </ol>
+    </header>
+
+    <div class="pm__body">
+      <div class="pt__main">
+        <section class="pt__card" aria-labelledby="pt-weeks">
+          <div class="pt__card-head">
+            <h2 id="pt-weeks">{{ t('topic.weeks') }}</h2>
+            @if (topic.accuracyPct !== null) {
+              <span class="pm__muted">{{ t('topic.stats', { count: topic.answered, pct: topic.accuracyPct }) }}</span>
+            }
+          </div>
+          <div class="pt__weeks" data-testid="pt-weeks">
+            @for (week of weeks(); track week.weekStart; let last = $last) {
+              <div class="pt__week" [class.pt__week--low]="week.lowSample">
+                <span class="pt__week-pct">{{ week.accuracyPct === null ? t('topic.noWeek') : '%' + week.accuracyPct }}</span>
+                <span class="pt__week-bar" [attr.data-level]="topic.level" [style.height.%]="barHeight(week)" [class.pt__week-bar--now]="last"></span>
+                <span class="pt__week-label">{{ last ? t('topic.thisWeek') : week.weekStart.slice(5).split('-').reverse().join('.') }}</span>
+              </div>
+            }
+          </div>
+          @if (hint(); as h) {
+            <p class="pt__hint" data-testid="pt-hint">
+              @switch (h.key) {
+                @case ('toNext') { {{ t('topic.toNext', { level: t('levels.' + $any(h).level), pct: $any(h).pct }) }} }
+                @case ('toMastered') { {{ t('topic.toMastered', { pct: $any(h).pct, count: $any(h).count }) }} }
+                @default { {{ t('topic.atTop') }} }
+              }
+            </p>
+          }
+        </section>
+
+        <section class="pt__card" aria-labelledby="pt-outcomes">
+          <h2 id="pt-outcomes">{{ t('topic.outcomes') }}</h2>
+          @if (outcomes().length) {
+            <ul class="pt__outcomes" data-testid="pt-outcomes">
+              @for (item of outcomes(); track item.learningOutcomeId) {
+                <li>
+                  <span>
+                    @if (item.code) {
+                      <span class="pt__code">{{ item.code }}</span>
+                    }
+                    {{ item.statement }}
+                  </span>
+                  <span class="pm__pill" [attr.data-level]="outcomeLevel(item)">{{ t('levels.' + outcomeLevel(item)) }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="pm__muted">{{ t('topic.noOutcomes') }}</p>
+          }
+        </section>
+      </div>
+
+      <section class="pm__next" aria-labelledby="pt-actions">
+        <h2 id="pt-actions" class="pm__next-title">{{ t('topic.actions') }}</h2>
+        <a class="pt__action pt__action--primary" data-testid="pt-practice" routerLink="/practice" [queryParams]="practiceQuery(topic)">
+          <mat-icon aria-hidden="true">track_changes</mat-icon>
+          <span><strong>{{ t('topic.practice') }}</strong><span>{{ t('topic.practiceHint') }}</span></span>
+        </a>
+        <a class="pt__action" routerLink="/mistakes">
+          <mat-icon aria-hidden="true">replay</mat-icon>
+          <span><strong>{{ t('topic.mistakes') }}</strong><span>{{ t('topic.mistakesHint') }}</span></span>
+        </a>
+        <a class="pt__action" routerLink="/flashcards">
+          <mat-icon aria-hidden="true">style</mat-icon>
+          <span><strong>{{ t('topic.flashcards') }}</strong><span>{{ t('topic.flashcardsHint') }}</span></span>
+        </a>
+        <p class="pm__muted pm__rule">{{ t('rule') }}</p>
+      </section>
+    </div>
+  }
+</div>

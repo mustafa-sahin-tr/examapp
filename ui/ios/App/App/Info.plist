@@ -83,5 +83,7 @@
 	<string>Çözemediğin sorunun fotoğrafını çekip öğretmenine göndermek için kamera kullanılır.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Çözemediğin sorunun fotoğrafını galeriden seçip öğretmenine göndermek için fotoğraflarına erişilir.</string>
+	<key>WidgetKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.mtafasahin.hedefokul.widgetshare</string>
 </dict>
 </plist>

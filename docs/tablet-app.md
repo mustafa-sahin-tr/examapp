@@ -231,7 +231,7 @@ Slice 5a (sending, `ui/`):
   it), the app keeps the row unsent and drops its `syncId`, so the next try is a fresh sync.
 - Activity images are the item (question) images already in the package; plans carry no image URLs.
 
-## Home screen widgets (#1452, iOS)
+## Home screen widgets (#1452)
 
 - **Extension** `ui/ios/App/HedefOkulWidget` (target `HedefOkulWidget`, bundle `com.mtafasahin.hedefokul.widget`, embedded in the app):
   Today (small, medium), Streak (small), My progress (medium, large). SwiftUI, light theme colours of the app, Turkish with English
@@ -244,4 +244,8 @@ Slice 5a (sending, `ui/`):
   `widgetSnapshot`) and reloads the timelines. Capacitor Preferences cannot be used: it always writes to the app's standard defaults.
   The widget refreshes every 30 minutes on its own; it shows "open the app" until the first snapshot and after sign-out (`clear`).
 - **Signing**: both targets carry the App Group entitlement; automatic signing registers the group and the widget id on the first build
-  with `-allowProvisioningUpdates`. Android widgets follow.
+  with `-allowProvisioningUpdates`.
+- **Android**: the same `WidgetBridge` plugin in Java (`widget/WidgetBridgePlugin`, registered in `MainActivity`) stores the snapshot in
+  the app's SharedPreferences (`hedefokul_widget`) and broadcasts an update to the three `AppWidgetProvider`s (Today 4×2, Streak 2×2,
+  My progress 4×3; RemoteViews layouts `widget_*.xml`, refresh every 30 min). Tapping sends `ACTION_VIEW` with the same
+  `com.mtafasahin.hedefokul://open/<path>` link to the app (existing intent filter of the scheme).

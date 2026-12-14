@@ -4,4 +4,7 @@
     <string name="title_activity_main">Hedef Okul</string>
     <string name="package_name">com.mtafasahin.hedefokul</string>
     <string name="custom_url_scheme">com.mtafasahin.hedefokul</string>
+    <string name="widget_today_description">Bugünün işleri ve sıradaki iş</string>
+    <string name="widget_streak_description">Haftalık serin ve bu haftanın günleri</string>
+    <string name="widget_progress_description">Seviye atlayan konular ve sıradaki adım</string>
 </resources>

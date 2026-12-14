@@ -16,12 +16,12 @@ const STORAGE_KEY = 'hedefokul.widgetSnapshot';
 
 /**
  * Issue #1452: hands the iOS home screen widgets their data. Pages publish their part (Today: list + streak, Progress map:
- * topics); the parts are merged with the last snapshot and sent to the native `WidgetBridge`, which writes them into the
- * shared App Group and reloads the widgets. Only in the iOS tablet app; elsewhere every call is a no-op.
+ * topics); the parts are merged with the last snapshot and sent to the native `WidgetBridge` (iOS: shared App Group, Android:
+ * the app's SharedPreferences), which stores them and redraws the widgets. Only in the tablet app; on the web every call is a no-op.
  */
 @Injectable({ providedIn: 'root' })
 export class WidgetSnapshotService {
-  readonly enabled = isTabletApp() && Capacitor.getPlatform() === 'ios';
+  readonly enabled = isTabletApp() && ['ios', 'android'].includes(Capacitor.getPlatform());
 
   publish(part: Partial<Pick<WidgetSnapshot, 'today' | 'streak' | 'progress'>>, lang: string): void {
     if (!this.enabled) return;

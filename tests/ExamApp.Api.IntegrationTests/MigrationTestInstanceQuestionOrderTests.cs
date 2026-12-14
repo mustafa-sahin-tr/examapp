@@ -93,7 +93,9 @@ public class MigrationTestInstanceQuestionOrderTests : IntegrationTestBase
 
             using (var ctx = new AppDbContext(options))
             {
+                // Yalnız bu migration'ın sütunları: sonraki migration'ların eklediği sütunlar (ör. #1448 IsConfident) bu şemada yok.
                 var orders = await ctx.TestInstanceQuestions.IgnoreQueryFilters().AsNoTracking()
+                    .Select(r => new { r.Id, r.Order })
                     .ToDictionaryAsync(r => r.Id, r => r.Order);
 
                 // Oturum 1: 11 (1, Id 11) → 12 (1, Id 12) → 13 (3) → 10 (5).

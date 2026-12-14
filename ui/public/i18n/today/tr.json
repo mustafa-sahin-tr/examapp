@@ -1,0 +1,112 @@
+{
+  "title": "Bugün",
+  "greeting": {
+    "morning": "Günaydın, {{name}}",
+    "afternoon": "İyi günler, {{name}}",
+    "evening": "İyi akşamlar, {{name}}"
+  },
+  "summary": {
+    "withMinutes": "Bugün için {{count}} iş, yaklaşık {{minutes}} dakika",
+    "count": "Bugün için {{count}} iş",
+    "allDone": "Bugünün işleri bitti. Harika!",
+    "nothing": "Bugün için planlı bir iş yok."
+  },
+  "home": "Ana sayfa",
+  "loading": "Yükleniyor…",
+  "start": "Başla",
+  "openShort": "Aç",
+  "open": "{{title}}: aç",
+  "doneLabel": "Bitti",
+  "minutes": "yaklaşık {{count}} dk",
+  "kind": {
+    "assignment": "Ödev",
+    "homework": "Ödev",
+    "program": "Programın",
+    "studyPage": "Çalışma sayfası",
+    "daily": "Günün soruları",
+    "plan": "Haftalık görev",
+    "flashcards": "Bilgi kartları"
+  },
+  "detail": {
+    "overdue": "Süresi geçti · {{teacher}}",
+    "dueToday": "Bugün bitiyor · {{teacher}}",
+    "dueTomorrow": "Yarın bitiyor · {{teacher}}",
+    "program": "{{program}}",
+    "programQuestions": "{{program}} · {{count}} soru",
+    "studyPage": "{{program}}",
+    "daily": "{{total}} soru, karışık",
+    "dailyDone": "{{answered}} sorudan {{correct}} doğru",
+    "plan": "Bu haftanın görevi",
+    "planSubject": "Bu haftanın görevi · {{subject}}",
+    "flashcards": "{{count}} kart tekrar zamanı"
+  },
+  "planKind": {
+    "assignment": "Atanmış test",
+    "mockExam": "Deneme",
+    "practiceTopic": "Konu pratiği",
+    "mistakes": "Yanlışlarını çöz",
+    "flashcards": "Bilgi kartları",
+    "practice": "Soru çöz"
+  },
+  "empty": {
+    "title": "Bugün boş bir gün",
+    "body": "Planlı ödev ya da program yok. Kısa bir pratik ya da gelişim haritana bakmaya ne dersin?",
+    "practice": "Soru çöz",
+    "progress": "Gelişim haritam"
+  },
+  "name": {
+    "daily": "Günün soruları",
+    "flashcards": "Bilgi kartlarını tekrar et"
+  },
+  "streak": {
+    "aria": "Haftalık seri",
+    "weeks": "{{count}} haftalık seri",
+    "start": "Seriye başla",
+    "thisWeek": "Bu hafta {{done}} / {{goal}} gün",
+    "freezes": "{{count}} dondurma hakkın var",
+    "frozen": "Geçen hafta bir hakkın seriyi korudu",
+    "dayStudied": "{{day}}: çalıştın",
+    "dayNot": "{{day}}: çalışmadın",
+    "day0": "Pt",
+    "day1": "Sa",
+    "day2": "Ça",
+    "day3": "Pe",
+    "day4": "Cu",
+    "day5": "Ct",
+    "day6": "Pz"
+  },
+  "story": {
+    "title": "Haftam hazır",
+    "body": "Geçen haftanın kısa özeti: neler başardın?",
+    "link": "Geçen haftamı gör"
+  },
+  "plan": {
+    "title": "Çalışma planın",
+    "prompt": "Ne zaman ve nerede çalışacağını, seni neyin engelleyebileceğini yazmak çalışmayı kolaylaştırır.",
+    "start": "Planımı yaz",
+    "when": "Ne zaman",
+    "where": "Nerede",
+    "obstacle": "Seni ne engelleyebilir",
+    "then": "O zaman ne yaparsın",
+    "whenHint": "Örn. okuldan sonra 17:30",
+    "whereHint": "Örn. odamda, masada",
+    "obstacleHint": "Örn. telefon",
+    "thenHint": "Örn. önce 5 soruyu bitiririm",
+    "ifThen": "Eğer {{obstacle}} olursa, o zaman {{then}}.",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "edit": "Planı değiştir",
+    "error": "Plan kaydedilemedi. Tekrar dene."
+  },
+  "focus": {
+    "title": "Odak modu",
+    "body": "25 dk çalış, 5 dk mola; ekran açık kalır",
+    "work": "Odaklan",
+    "break": "Mola",
+    "remaining": "Kalan süre {{time}}",
+    "rounds": "Tamamlanan tur: {{count}}",
+    "pause": "Duraklat",
+    "resume": "Devam et",
+    "stop": "Bitir"
+  }
+}

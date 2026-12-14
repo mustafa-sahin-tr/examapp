@@ -1,0 +1,161 @@
+<div class="td" *transloco="let t; prefix: 'today'">
+  <header class="td__header">
+    <div>
+      <h1 class="ms-page-title">{{ firstName() ? t(greetingKey(), { name: firstName() }) : t('title') }}</h1>
+      @if (items(); as list) {
+        <p class="ms-page-subtitle" data-testid="today-summary">
+          @if (open().length) {
+            {{ minutes() > 0 ? t('summary.withMinutes', { count: open().length, minutes: minutes() }) : t('summary.count', { count: open().length }) }}
+          } @else if (list.length) {
+            {{ t('summary.allDone') }}
+          } @else {
+            {{ t('summary.nothing') }}
+          }
+        </p>
+      }
+    </div>
+    <!-- Issue #1450: haftalık seri — haftada hedef gün; dondurma hakkı eksik bir haftada seriyi korur. -->
+    @if (streak(); as s) {
+      <section class="td__streak" data-testid="today-streak" [attr.aria-label]="t('streak.aria')">
+        <div class="td__streak-text">
+          <strong>{{ s.streakWeeks > 0 ? t('streak.weeks', { count: s.streakWeeks }) : t('streak.start') }}</strong>
+          <span>
+            {{ t('streak.thisWeek', { done: s.thisWeek.studiedDays, goal: s.goalDays }) }}
+            @if (s.freezesAvailable > 0) {
+              · {{ t('streak.freezes', { count: s.freezesAvailable }) }}
+            }
+          </span>
+          @if (s.lastWeekFrozen) {
+            <span class="td__streak-frozen">{{ t('streak.frozen') }}</span>
+          }
+        </div>
+        <ol class="td__days">
+          @for (day of s.thisWeek.days; track day.day; let i = $index) {
+            <li class="td__day" [class.td__day--done]="day.studied" [class.td__day--today]="day.isToday"
+              [class.td__day--future]="day.isFuture"
+              [attr.aria-label]="t(day.studied ? 'streak.dayStudied' : 'streak.dayNot', { day: t('streak.day' + i) })">{{ t('streak.day' + i) }}</li>
+          }
+        </ol>
+      </section>
+    }
+    <a mat-stroked-button routerLink="/dashboard"><mat-icon aria-hidden="true">home</mat-icon>{{ t('home') }}</a>
+  </header>
+
+  <!-- Issue #1451: Haftam. -->
+  @if (weekStoryFresh()) {
+    <a class="td__story" routerLink="/my-week" data-testid="today-my-week">
+      <mat-icon aria-hidden="true">auto_stories</mat-icon>
+      <span><strong>{{ t('story.title') }}</strong><span>{{ t('story.body') }}</span></span>
+      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    </a>
+  }
+
+  @if (items() === null) {
+    <p class="td__muted" role="status">{{ t('loading') }}</p>
+  } @else if (items()!.length === 0) {
+    <section class="td__empty" data-testid="today-empty">
+      <mat-icon aria-hidden="true">wb_sunny</mat-icon>
+      <h2>{{ t('empty.title') }}</h2>
+      <p>{{ t('empty.body') }}</p>
+      <div class="td__empty-actions">
+        <a mat-flat-button routerLink="/practice">{{ t('empty.practice') }}</a>
+        <a mat-button routerLink="/progress">{{ t('empty.progress') }}</a>
+      </div>
+    </section>
+  } @else {
+    <ol class="td__list" data-testid="today-list">
+      @for (item of open(); track item.key; let first = $first) {
+        <li class="td__item" [class.td__item--next]="first" [class.td__item--urgent]="item.urgent" [attr.data-kind]="item.kind">
+          <span class="td__check" aria-hidden="true"></span>
+          <span class="td__body">
+            <span class="td__kind">{{ t('kind.' + item.kind) }}</span>
+            <strong class="td__title">{{ item.title || t(item.titleKey ?? '') }}</strong>
+            <span class="td__detail">
+              {{ t(item.detailKey, item.detailParams) }}
+              @if (item.minutes) {
+                · {{ t('minutes', { count: item.minutes }) }}
+              }
+            </span>
+          </span>
+          <a class="td__go" [class.td__go--primary]="first" [routerLink]="item.route" [queryParams]="item.queryParams ?? null"
+            [attr.aria-label]="t('open', { title: item.title || t(item.titleKey ?? '') })">{{ first ? t('start') : t('openShort') }}</a>
+        </li>
+      }
+      @for (item of done(); track item.key) {
+        <li class="td__item td__item--done" [attr.data-kind]="item.kind">
+          <span class="td__check td__check--done" aria-hidden="true"><mat-icon>check</mat-icon></span>
+          <span class="td__body">
+            <span class="td__kind">{{ t('kind.' + item.kind) }}</span>
+            <strong class="td__title">{{ item.title || t(item.titleKey ?? '') }}</strong>
+            <span class="td__detail">{{ t(item.detailKey, item.detailParams) }}</span>
+          </span>
+          <span class="td__done-label">{{ t('doneLabel') }}</span>
+        </li>
+      }
+    </ol>
+  }
+  <!-- Issue #1450 dilim 3: çalışma niyeti (ne zaman, nerede, engel → o zaman) ve odak modu. -->
+  @if (items() !== null) {
+    <div class="td__extras">
+      <section class="td__plan" data-testid="today-plan" aria-labelledby="td-plan-title">
+        <h2 id="td-plan-title">{{ t('plan.title') }}</h2>
+        @if (editingIntention()) {
+          <form class="td__plan-form" (ngSubmit)="saveIntention()">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('plan.when') }}</mat-label>
+              <input matInput name="when" [maxlength]="max.when" [ngModel]="draft().when" (ngModelChange)="setDraft('when', $event)"
+                [placeholder]="t('plan.whenHint')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('plan.where') }}</mat-label>
+              <input matInput name="where" [maxlength]="max.where" [ngModel]="draft().where" (ngModelChange)="setDraft('where', $event)"
+                [placeholder]="t('plan.whereHint')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('plan.obstacle') }}</mat-label>
+              <input matInput name="obstacle" [maxlength]="max.obstacle" [ngModel]="draft().obstacle" (ngModelChange)="setDraft('obstacle', $event)"
+                [placeholder]="t('plan.obstacleHint')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('plan.then') }}</mat-label>
+              <input matInput name="then" [maxlength]="max.then" [ngModel]="draft().then" (ngModelChange)="setDraft('then', $event)"
+                [placeholder]="t('plan.thenHint')" />
+            </mat-form-field>
+            @if (intentionError()) {
+              <p class="td__error" role="alert">{{ t('plan.error') }}</p>
+            }
+            <div class="td__plan-actions">
+              <button mat-flat-button type="submit" [disabled]="savingIntention()">{{ t('plan.save') }}</button>
+              <button mat-button type="button" (click)="editingIntention.set(false)">{{ t('plan.cancel') }}</button>
+            </div>
+          </form>
+        } @else if (intention(); as i) {
+          <dl class="td__plan-list">
+            @if (i.when) { <dt>{{ t('plan.when') }}</dt><dd>{{ i.when }}</dd> }
+            @if (i.where) { <dt>{{ t('plan.where') }}</dt><dd>{{ i.where }}</dd> }
+            @if (i.obstacle) { <dt>{{ t('plan.obstacle') }}</dt><dd>{{ i.obstacle }}</dd> }
+          </dl>
+          @if (i.obstacle && i.then) {
+            <p class="td__ifthen" data-testid="today-ifthen">{{ t('plan.ifThen', { obstacle: i.obstacle, then: i.then }) }}</p>
+          }
+          <button mat-button type="button" (click)="editIntention()">{{ t('plan.edit') }}</button>
+        } @else {
+          <p class="td__muted">{{ t('plan.prompt') }}</p>
+          <button mat-stroked-button type="button" data-testid="today-plan-start" (click)="editIntention()">{{ t('plan.start') }}</button>
+        }
+      </section>
+
+      <button class="td__focus" type="button" data-testid="today-focus" (click)="focusOpen.set(true)">
+        <span class="td__focus-ring" aria-hidden="true">25</span>
+        <span><strong>{{ t('focus.title') }}</strong><span>{{ t('focus.body') }}</span></span>
+      </button>
+    </div>
+  }
+  @if (focusOpen()) {
+    <app-focus-timer (closed)="focusOpen.set(false)" />
+  }
+
+  @if (!weekStoryFresh()) {
+    <a class="td__story-link" routerLink="/my-week" data-testid="today-my-week-link">{{ t('story.link') }}</a>
+  }
+</div>

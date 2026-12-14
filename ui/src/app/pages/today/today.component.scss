@@ -1,0 +1,398 @@
+// Issue #1450: bugünün işleri.
+.td {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--paragraphFontFamily);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  &__muted {
+    margin: 0;
+    color: var(--ms-text-weak);
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    border: 1px solid var(--ms-border);
+    background: var(--ms-surface);
+
+    &--next {
+      border: 2px solid var(--ms-action-border);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--ms-action-background) 14%, transparent);
+    }
+
+    &--done {
+      opacity: 0.7;
+
+      .td__title {
+        text-decoration: line-through;
+      }
+    }
+  }
+
+  &__check {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 2px solid var(--ms-border-strong);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &--done {
+      border: 0;
+      background: var(--ms-success-border);
+      color: var(--ms-surface);
+
+      mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+      }
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__kind {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ms-text-weak);
+  }
+
+  &__item--urgent &__kind {
+    color: var(--ms-danger-text-medium);
+  }
+
+  &__title {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__detail {
+    font-size: 0.8125rem;
+    color: var(--ms-text-weak);
+  }
+
+  &__go {
+    flex-shrink: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--ms-action-border);
+    color: var(--ms-action-text);
+    font-weight: 600;
+    text-decoration: none;
+
+    &--primary {
+      background: var(--ms-action-background);
+      border-color: var(--ms-action-background);
+      color: var(--ms-action-text-inverse);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ms-action-border-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &__done-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ms-success-text-weak);
+  }
+
+  &__empty {
+    align-self: center;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 32px;
+    text-align: center;
+    border-radius: 24px;
+    border: 1px solid var(--ms-border);
+    background: var(--ms-surface);
+
+    mat-icon {
+      width: 44px;
+      height: 44px;
+      font-size: 44px;
+      color: var(--ms-warning-border);
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--mainFontFamily);
+    }
+
+    p {
+      margin: 0;
+      color: var(--ms-text-medium);
+    }
+  }
+
+  &__empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .td__item {
+    flex-wrap: wrap;
+  }
+
+  .td__go {
+    margin-left: 48px;
+  }
+}
+
+// Issue #1450: haftalık seri.
+.td__streak {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-surface);
+}
+
+.td__streak-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.75rem;
+  color: var(--ms-text-weak);
+
+  strong {
+    font-family: var(--mainFontFamily);
+    font-size: 1rem;
+    color: var(--ms-text);
+  }
+}
+
+.td__streak-frozen {
+  color: var(--ms-info-text-weak);
+  font-weight: 600;
+}
+
+.td__days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.td__day {
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  background: var(--ms-surface-medium);
+  color: var(--ms-text-weak);
+
+  &--done {
+    background: var(--ms-success-border);
+    color: var(--ms-surface);
+  }
+
+  &--today:not(.td__day--done) {
+    border: 2px solid var(--ms-action-border);
+    color: var(--ms-action-text);
+  }
+
+  &--future {
+    opacity: 0.6;
+  }
+}
+
+// Issue #1451: Haftam girişi.
+.td__story {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--ms-action-background);
+  color: var(--ms-action-text-inverse);
+  text-decoration: none;
+
+  > span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span {
+      font-size: 0.8125rem;
+      opacity: 0.9;
+    }
+  }
+}
+
+.td__story-link {
+  align-self: flex-start;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--ms-action-text);
+  font-weight: 600;
+}
+
+// Issue #1450 dilim 3: çalışma niyeti ve odak modu.
+.td__extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.td__plan {
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+    font-family: var(--mainFontFamily);
+    font-size: 1.0625rem;
+  }
+}
+
+.td__plan-form {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.td__plan-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.td__plan-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 6px;
+  font-size: 0.875rem;
+
+  dt {
+    color: var(--ms-text-weak);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.td__ifthen {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ms-surface-medium);
+  color: var(--ms-action-text);
+  font-size: 0.875rem;
+}
+
+.td__error {
+  margin: 0;
+  color: var(--ms-danger-text);
+}
+
+.td__focus {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 0;
+  background: var(--ms-surface-inverse);
+  color: var(--ms-text-inverse);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span {
+      font-size: 0.8125rem;
+      opacity: 0.8;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ms-action-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.td__focus-ring {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 3px solid var(--ms-action-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mainFontFamily);
+  font-weight: 800;
+}

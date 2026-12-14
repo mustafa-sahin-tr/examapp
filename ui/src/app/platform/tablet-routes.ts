@@ -13,6 +13,8 @@ import { TABLET_LOGIN_PATH } from './platform-urls';
  */
 export const TABLET_ROUTE_PATHS: ReadonlySet<string> = new Set([
   'dashboard',
+  'today', // #1450
+  'my-week', // #1451
   'downloads',
   'account', // #1381: Account tab
   'search', // #1381: search button in the tab bar

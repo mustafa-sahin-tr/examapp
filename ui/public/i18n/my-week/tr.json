@@ -1,0 +1,41 @@
+{
+  "title": "Haftam",
+  "loading": "Yükleniyor…",
+  "error": "Haftanın özeti yüklenemedi.",
+  "toToday": "Bugün'e git",
+  "close": "Kapat",
+  "previous": "Önceki",
+  "progressAria": "Kart {{current}} / {{total}}",
+  "intro": {
+    "kicker": "Geçen hafta",
+    "body": "soru çözdün; {{days}} gün çalıştın, {{correct}} doğru."
+  },
+  "quiet": {
+    "kicker": "Geçen hafta",
+    "title": "Sessiz bir haftaydı",
+    "body": "Sorun değil. Bu hafta 4 gün çalışarak seriye başlayabilirsin."
+  },
+  "improved": {
+    "kicker": "En çok gelişen konun",
+    "body": "{{subject}} · önceki 4 haftaya göre doğruluğun"
+  },
+  "levelUps": {
+    "kicker": "Seviye atladın"
+  },
+  "levels": {
+    "NotStarted": "Başlamadın",
+    "Attempted": "Denedi",
+    "Familiar": "Tanıdık",
+    "Proficient": "Yetkin",
+    "Mastered": "Usta"
+  },
+  "streak": {
+    "kicker": "Haftalık seri",
+    "body": "hafta üst üste hedefini tuttun."
+  },
+  "next": {
+    "kicker": "Bu hafta",
+    "title": "Yeni hafta, yeni hedef: 4 gün çalış.",
+    "button": "Sonraki"
+  }
+}

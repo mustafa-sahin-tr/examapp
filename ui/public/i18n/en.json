@@ -62,6 +62,7 @@
     "menu": {
       "dashboard": "Home",
       "progress": "My progress",
+      "today": "Today",
       "teacherApprovalStatus": "Application Status",
       "exams": "Tests",
       "practice": "Practice",

@@ -88,6 +88,8 @@ interface MenuItem {
   onlySchoolTeacherNotAdmin?: boolean;
   /** Issue #1281: yalnız okula bağlı olduğu BİLİNEN öğretmene (okul yöneticisi dahil). Asıl kapı backend. */
   onlySchoolTeacher?: boolean;
+  /** Issue #1450: telefonun alt çubuğunda gösterilmez (yer yok); menüde ve tablet / web sekmelerinde durur. */
+  wideOnly?: boolean;
 }
 
 import { AssistantLauncherComponent } from '../../shared/components/assistant-panel/assistant-launcher.component';
@@ -380,6 +382,8 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
     // Issue #287: onaysız öğretmenin tek öğretmen girişi — öğretmene özel diğer tüm öğeler gizlenir.
     { id: 'teacher-approval-status', labelKey: 'menu.teacherApprovalStatus', icon: 'hourglass_top', route: TEACHER_APPROVAL_PENDING_URL, type: 'menu', onlyUnapprovedTeacher: true },
     { id: 'dashboard', labelKey: 'menu.dashboard', icon: 'dashboard', route: '/dashboard', type: 'menu', roles: ['Student', 'Teacher'] },
+    // Issue #1450: bugünün işleri tek listede (ana sayfa da kalır).
+    { id: 'today', labelKey: 'menu.today', icon: 'today', route: '/today', type: 'menu', roles: ['Student'] },
     { id: 'exams', labelKey: 'menu.exams', icon: 'quiz', route: '/tests', type: 'menu', roles: ['Student', 'Teacher'] },
     { id: 'practice', labelKey: 'menu.practice', icon: 'bolt', route: '/practice', type: 'menu', roles: ['Student'] },
     { id: 'progress', labelKey: 'menu.progress', icon: 'insights', route: '/progress', type: 'menu', roles: ['Student'] },
@@ -531,6 +535,7 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   bottomNavItems: MenuItem[] = [
     { id: 'teacher-approval-status', labelKey: 'menu.teacherApprovalStatus', icon: 'hourglass_top', route: TEACHER_APPROVAL_PENDING_URL, type: 'menu', onlyUnapprovedTeacher: true },
     { id: 'dashboard', labelKey: 'bottomNav.home', icon: 'home', route: '/dashboard', type: 'menu', roles: ['Student', 'Teacher'] },
+    { id: 'today', labelKey: 'menu.today', icon: 'today', route: '/today', type: 'menu', roles: ['Student'], wideOnly: true },
     { id: 'exams', labelKey: 'menu.exams', icon: 'quiz', route: '/tests', type: 'menu', roles: ['Student', 'Teacher'] },
     { id: 'practice', labelKey: 'menu.practice', icon: 'bolt', route: '/practice', type: 'menu', roles: ['Student'] },
     // Issue #1447: gelişim haritası.
@@ -602,7 +607,9 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
   readonly visibleBottomNavItems = computed<MenuItem[]>(() => {
     const unapprovedTeacher = this.authService.isUnapprovedTeacher();
     const notIndependent = this.isKnownNotIndependent();
-    const items = this.bottomNavItems.filter((item) => this.isItemAllowed(item, unapprovedTeacher, notIndependent));
+    const items = this.bottomNavItems
+      .filter((item) => this.isItemAllowed(item, unapprovedTeacher, notIndependent))
+      .filter((item) => !item.wideOnly || !this.isMobile());
     // Issue #719: öğrenci ve öğretmende birincil işler alt çubukta; Ayarlar "Menü"nün içinde.
     return items.some((item) => item.id === 'dashboard') ? items.filter((item) => item.id !== 'settings') : items;
   });

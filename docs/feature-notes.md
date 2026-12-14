@@ -899,3 +899,32 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
 - Metin: haftalık ortalama artış / düşüş; hedef varsa "bu hızla yaklaşık N hafta" (hız > 0 ve 52 haftadan kısaysa) ve "8 haftada yetişmek
   için haftada X puan". Tahmindir; yalnız öğrencinin kendi denemelerinden.
 - "En çok puan getirecek konular": son denemenin sonucundan #1446 ile aynı kayıp net hesabı (en çok 3 konu), `/practice?subjectId=&topicId=`.
+
+## Bugün (#1450, epic #1453) — dilim 1: tek liste
+
+- `/today` ("Bugün"; öğrenci menüsü ve tablet / web sekme çubuğunda, telefonun alt çubuğunda yer olmadığı için yalnız menüde; ana sayfa
+  kalır). Yeni uç yok: mevcut uçlar birleştirilir (`today-items.ts`), plan kapısı arayüzde önceden bakılır ki yükseltme penceresi açılmasın
+  (program ve bilgi kartları `study-tools`, haftalık görevler `weekly-plan`). Yüklenemeyen kaynak listeden düşer.
+- İçerik: süresi geçmiş ya da bugün / yarın biten test-etkinlik ödevleri ve düz ödevler; aktif programların bugünkü dersleri ve tarih
+  aralığı bugünü kapsayan çalışma sayfaları; haftalık planın yapılmamış ilk 2 görevi; günün soruları; tekrar zamanı gelen kartlar.
+  Bugün biten iş "Bitti" olarak altta kalır. Sıra: yapılmamış, acil, tür. Tahmini süre: program dakikası, günün soruları soru × 1,5 dk,
+  kartlar 4 kart / dk.
+- **Dilim 2 — haftalık seri:** `GET /api/exam/student/me/weekly-streak` (öğrenci, plan kapısı yok). Ek tablo yok: son 52 haftanın
+  cevaplarından (test + pratik, boş sayılmaz; `StudentAnswerReader`) yerel güne göre çalışılan günler. Kural `WeeklyStreakRules`: hafta
+  Pazartesi başlar, haftada 4 gün = tamam; art arda 4 tamam hafta 1 dondurma hakkı (en çok 2); eksik hafta seri sürerken bir hakkı
+  harcar (seri bozulmaz, artmaz), hak yoksa seri sıfırlanır; bu hafta tamamsa seriye eklenir, değilse hafta bitene kadar seri bekler.
+  Bugün ekranının başlığında: seri, bu haftanın günleri, hak sayısı, "geçen hafta bir hakkın seriyi korudu".
+
+- **Dilim 3 — çalışma niyeti ve odak modu:** `StudentStudyIntentions` (öğrenci başına tek satır, migration `AddStudentStudyIntentions`):
+  ne zaman (80), nerede (80), engel (120), "o zaman" (200); `GET|PUT /api/exam/student/me/study-intention` (yoksa / hepsi boşsa 204,
+  boş PUT siler; uzun metin kesilir). Bugün ekranında kart: boşken soru, doluyken "Eğer … olursa, o zaman …" satırı. Odak modu
+  (`FocusTimerComponent`): 25 dk çalışma / 5 dk mola döngüsü, tam ekran, destekleyen tarayıcıda Screen Wake Lock; sayaç yenilemede sıfırlanır.
+
+## Haftam (#1451, epic #1453)
+
+- `GET /api/exam/student/me/week-summary`: son tamamlanmış hafta (Pazartesi–Pazar, yerel gün) için cevaplanan soru, doğru, çalışılan gün,
+  haftalık seri; en çok gelişen konu (hafta ve önceki 4 haftada en az 5'er cevap, doğruluk artışı en büyük); seviye atlayan konular (hafta
+  başı ile hafta sonu seviyesi, `ProgressLevels`). Boş cevaplar sayılmaz, kıyas yok.
+- `/my-week`: hikâye kartları (giriş ya da "sessiz hafta", gelişim, seviye atlamalar en çok 3, seri, kapanış). Dokunma (sol üçte bir geri),
+  kaydırma, ok tuşları ve düğmeler. Bugün ekranında Pazartesi–Çarşamba belirgin bant, diğer günler küçük bağlantı.
+- Sonraki: veli paneline gönderme ve görsel olarak kaydetme.

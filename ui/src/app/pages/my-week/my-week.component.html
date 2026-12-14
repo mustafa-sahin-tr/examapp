@@ -1,0 +1,74 @@
+<div class="mw" *transloco="let t; prefix: 'my-week'">
+  @if (error()) {
+    <div class="mw__state" role="alert">
+      <p>{{ t('error') }}</p>
+      <a mat-stroked-button routerLink="/today">{{ t('toToday') }}</a>
+    </div>
+  } @else if (!summary()) {
+    <p class="mw__state" role="status">{{ t('loading') }}</p>
+  } @else {
+    <div class="mw__top">
+      <ol class="mw__bars" [attr.aria-label]="t('progressAria', { current: index() + 1, total: cards().length })">
+        @for (c of cards(); track $index) {
+          <li class="mw__bar" [class.mw__bar--on]="$index <= index()"></li>
+        }
+      </ol>
+      <div class="mw__head">
+        <span>{{ t('title') }} · {{ date(summary()!.weekStart) }} – {{ date(weekEnd()) }}</span>
+        <a mat-icon-button routerLink="/today" [attr.aria-label]="t('close')"><mat-icon>close</mat-icon></a>
+      </div>
+    </div>
+
+    @if (card(); as c) {
+      <!-- Kartın kendisi dokunma ve kaydırma alanı; erişilebilir gezinme altta düğmelerle. -->
+      <article class="mw__card" [attr.data-kind]="c.kind" data-testid="week-card" aria-live="polite"
+        (click)="tap($event)" (pointerdown)="pointerDown($event)" (pointerup)="pointerUp($event)">
+        @switch (c.kind) {
+          @case ('intro') {
+            <span class="mw__kicker">{{ t('intro.kicker') }}</span>
+            <strong class="mw__big">{{ $any(c).answered }}</strong>
+            <p class="mw__text">{{ t('intro.body', { days: $any(c).days, correct: $any(c).correct }) }}</p>
+          }
+          @case ('quiet') {
+            <span class="mw__kicker">{{ t('quiet.kicker') }}</span>
+            <p class="mw__headline">{{ t('quiet.title') }}</p>
+            <p class="mw__text">{{ t('quiet.body') }}</p>
+          }
+          @case ('improved') {
+            <span class="mw__kicker">{{ t('improved.kicker') }}</span>
+            <h2 class="mw__headline">{{ $any(c).topic }}</h2>
+            <p class="mw__compare"><span class="mw__from">%{{ $any(c).from }}</span><mat-icon aria-hidden="true">east</mat-icon><span class="mw__to">%{{ $any(c).to }}</span></p>
+            <p class="mw__text">{{ t('improved.body', { subject: $any(c).subject }) }}</p>
+          }
+          @case ('levelUps') {
+            <span class="mw__kicker">{{ t('levelUps.kicker') }}</span>
+            <ul class="mw__levels">
+              @for (l of $any(c).items; track l.topicId) {
+                <li><strong>{{ l.topicName }}</strong><span>{{ t('levels.' + l.from) }} → {{ t('levels.' + l.to) }}</span></li>
+              }
+            </ul>
+          }
+          @case ('streak') {
+            <span class="mw__kicker">{{ t('streak.kicker') }}</span>
+            <strong class="mw__big">{{ $any(c).weeks }}</strong>
+            <p class="mw__text">{{ t('streak.body') }}</p>
+          }
+          @case ('next') {
+            <span class="mw__kicker">{{ t('next.kicker') }}</span>
+            <p class="mw__headline">{{ t('next.title') }}</p>
+            <a mat-flat-button class="mw__cta" routerLink="/today" (click)="$event.stopPropagation()">{{ t('toToday') }}</a>
+          }
+        }
+      </article>
+    }
+
+    <div class="mw__nav">
+      <button mat-stroked-button type="button" (click)="previous()" [disabled]="index() === 0">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>{{ t('previous') }}
+      </button>
+      <button mat-flat-button type="button" (click)="next()" [disabled]="index() >= cards().length - 1">
+        {{ t('next.button') }}<mat-icon aria-hidden="true" iconPositionEnd>chevron_right</mat-icon>
+      </button>
+    </div>
+  }
+</div>

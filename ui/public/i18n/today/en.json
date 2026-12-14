@@ -1,0 +1,112 @@
+{
+  "title": "Today",
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "summary": {
+    "withMinutes": "{{count}} things for today, about {{minutes}} minutes",
+    "count": "{{count}} things for today",
+    "allDone": "Today's work is done. Great!",
+    "nothing": "Nothing planned for today."
+  },
+  "home": "Home",
+  "loading": "Loading…",
+  "start": "Start",
+  "openShort": "Open",
+  "open": "{{title}}: open",
+  "doneLabel": "Done",
+  "minutes": "about {{count}} min",
+  "kind": {
+    "assignment": "Homework",
+    "homework": "Homework",
+    "program": "Your program",
+    "studyPage": "Study page",
+    "daily": "Daily questions",
+    "plan": "Weekly task",
+    "flashcards": "Flashcards"
+  },
+  "detail": {
+    "overdue": "Overdue · {{teacher}}",
+    "dueToday": "Due today · {{teacher}}",
+    "dueTomorrow": "Due tomorrow · {{teacher}}",
+    "program": "{{program}}",
+    "programQuestions": "{{program}} · {{count}} questions",
+    "studyPage": "{{program}}",
+    "daily": "{{total}} mixed questions",
+    "dailyDone": "{{correct}} of {{answered}} right",
+    "plan": "This week's task",
+    "planSubject": "This week's task · {{subject}}",
+    "flashcards": "{{count}} cards to review"
+  },
+  "planKind": {
+    "assignment": "Assigned test",
+    "mockExam": "Mock exam",
+    "practiceTopic": "Topic practice",
+    "mistakes": "Redo your mistakes",
+    "flashcards": "Flashcards",
+    "practice": "Practice"
+  },
+  "empty": {
+    "title": "A free day",
+    "body": "No homework or program today. How about a short practice or a look at your progress map?",
+    "practice": "Practise",
+    "progress": "My progress map"
+  },
+  "name": {
+    "daily": "Daily questions",
+    "flashcards": "Review your flashcards"
+  },
+  "streak": {
+    "aria": "Weekly streak",
+    "weeks": "{{count}}-week streak",
+    "start": "Start a streak",
+    "thisWeek": "This week {{done}} / {{goal}} days",
+    "freezes": "{{count}} streak freezes",
+    "frozen": "A freeze kept your streak last week",
+    "dayStudied": "{{day}}: studied",
+    "dayNot": "{{day}}: not studied",
+    "day0": "Mo",
+    "day1": "Tu",
+    "day2": "We",
+    "day3": "Th",
+    "day4": "Fr",
+    "day5": "Sa",
+    "day6": "Su"
+  },
+  "story": {
+    "title": "Your week is ready",
+    "body": "A short look back at last week.",
+    "link": "See my last week"
+  },
+  "plan": {
+    "title": "Your study plan",
+    "prompt": "Writing when and where you will study, and what could get in the way, makes it easier to start.",
+    "start": "Write my plan",
+    "when": "When",
+    "where": "Where",
+    "obstacle": "What could get in the way",
+    "then": "Then what will you do",
+    "whenHint": "e.g. after school, 17:30",
+    "whereHint": "e.g. at my desk",
+    "obstacleHint": "e.g. my phone",
+    "thenHint": "e.g. I finish 5 questions first",
+    "ifThen": "If {{obstacle}} happens, then {{then}}.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Change the plan",
+    "error": "Could not save the plan. Try again."
+  },
+  "focus": {
+    "title": "Focus mode",
+    "body": "25 min work, 5 min break; the screen stays on",
+    "work": "Focus",
+    "break": "Break",
+    "remaining": "{{time}} left",
+    "rounds": "Rounds done: {{count}}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Finish"
+  }
+}

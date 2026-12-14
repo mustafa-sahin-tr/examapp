@@ -79,6 +79,11 @@ export class TabletLoginFlowService {
       return;
     }
     await this.restore();
+    // Issue #1452: cold start from a widget opens its screen once the session is back.
+    const widgetPath = launch?.url ? widgetLinkPath(launch.url) : null;
+    if (widgetPath) {
+      void this.router.navigateByUrl(widgetPath);
+    }
   }
 
   /** Opens Keycloak in the system browser. */
@@ -114,6 +119,12 @@ export class TabletLoginFlowService {
   }
 
   private async handleUrl(url: string): Promise<void> {
+    // Issue #1452: a home screen widget opens the app on its screen (`com.mtafasahin.hedefokul://open/today`).
+    const widgetPath = widgetLinkPath(url);
+    if (widgetPath) {
+      void this.router.navigateByUrl(widgetPath);
+      return;
+    }
     const callback = parseAppCallback(url);
     if (!callback) {
       return;
@@ -196,4 +207,13 @@ export class TabletLoginFlowService {
       return null;
     }
   }
+}
+
+/** Screens a widget may open; anything else is ignored. */
+const WIDGET_PATHS = new Set(['today', 'progress', 'my-week', 'dashboard']);
+
+/** Issue #1452: `com.mtafasahin.hedefokul://open/<path>` → `/<path>` for a known screen, otherwise null. */
+export function widgetLinkPath(url: string): string | null {
+  const match = /^com\.mtafasahin\.hedefokul:\/\/open\/([a-z-]+)\/?$/.exec(url);
+  return match && WIDGET_PATHS.has(match[1]) ? `/${match[1]}` : null;
 }

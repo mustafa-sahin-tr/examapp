@@ -21,6 +21,9 @@ import { WeeklyStreak } from '../../models/weekly-streak.model';
 import { INTENTION_MAX, StudyIntention } from '../../models/study-intention.model';
 import { FocusTimerComponent } from './focus-timer.component';
 import { TodayItem, TodaySources, buildTodayItems, remainingMinutes } from './today-items';
+import { TranslocoService } from '@jsverse/transloco';
+import { WidgetSnapshotService } from '../../platform/widget-snapshot.service';
+import { streakPart, todayPart } from '../../platform/widget-snapshot';
 
 /** Bir kaynak yüklenemezse liste o kaynaksız çizilir; diğerleri etkilenmez. */
 function orNull<T>(source: Observable<T>): Observable<T | null> {
@@ -51,6 +54,8 @@ export class TodayComponent implements OnInit {
   private readonly entitlements = inject(EntitlementStateService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly transloco = inject(TranslocoService);
+  private readonly widget = inject(WidgetSnapshotService);
 
   readonly items = signal<TodayItem[] | null>(null);
   /** Issue #1450 dilim 2: haftalık seri; yüklenemezse kutu çizilmez. */
@@ -108,7 +113,16 @@ export class TodayComponent implements OnInit {
         this.now.set(now);
         this.streak.set(sources.streak);
         this.intention.set(sources.intention);
-        this.items.set(buildTodayItems(sources, now));
+        const items = buildTodayItems(sources, now);
+        this.items.set(items);
+        // Issue #1452: iOS ana ekran widget'ları bu listeden beslenir (yalnız tablet uygulamasında).
+        this.widget.publish(
+          {
+            today: todayPart(items, (key, params) => this.transloco.translate(`today.${key}`, params)),
+            streak: streakPart(sources.streak),
+          },
+          this.transloco.getActiveLang(),
+        );
       });
   }
 

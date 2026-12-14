@@ -11,6 +11,7 @@ import { LocaleService } from './locale.service';
 import { TEACHER_APPROVAL_PENDING_URL, teacherAccountApprovalOf } from '../models/teacher-approval.model';
 import { isTabletApp, loginUrl } from '../platform/platform-urls';
 import { TabletSessionService } from '../platform/tablet-session.service';
+import { WidgetSnapshotService } from '../platform/widget-snapshot.service';
 import { ParentStatusStore } from './parent-status.store';
 
 export interface UserProfile {
@@ -50,6 +51,7 @@ export class AuthService {
   private readonly parentStatusStore = inject(ParentStatusStore);
   /** Tablet app (#1380): refresh token in native storage instead of the cookie. Unused on the web. */
   private readonly tabletSession = inject(TabletSessionService);
+  private readonly widgetSnapshot = inject(WidgetSnapshotService);
   private tokenKey = 'auth_token';
   private roleKey = 'user_role';
   private avatarKey = 'user_avatar';
@@ -201,6 +203,7 @@ export class AuthService {
       // Tablet app (#1380): revoke only this device's offline token. The web logout ends ALL Keycloak sessions of
       // the user (admin logout), which would also sign the student out of the website.
       this.clearSession();
+      this.widgetSnapshot.clear(); // #1452: widgets show "open the app" after sign-out
       void this.tabletSession.logout().finally(() => this.goLogin());
       return;
     }

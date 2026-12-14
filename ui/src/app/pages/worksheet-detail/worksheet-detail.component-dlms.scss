@@ -1555,3 +1555,15 @@ table {
     transition: width 0.2s ease;
   }
 }
+
+// Issue #1448: emin olunan yanlışlar.
+.confidence-card {
+  border-color: var(--ms-danger-border);
+}
+
+.confidence-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}

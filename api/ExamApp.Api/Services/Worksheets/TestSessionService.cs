@@ -658,6 +658,7 @@ public class TestSessionService : ITestSessionService
                     SelectedAnswerId = tiq.SelectedAnswerId,
                     AnswerPayload = tiq.AnswerPayload,
                     TimeTaken = tiq.TimeTaken,
+                    IsConfident = tiq.IsConfident,
                     IsCorrect = exposeGrade ? tiq.IsCorrect : null,
                     CorrectCount = exposeGrade ? tiq.CorrectCount : null,
                     TotalCount = exposeGrade ? tiq.TotalCount : null,
@@ -686,6 +687,35 @@ public class TestSessionService : ITestSessionService
         questions
             .OrderBy(tiq => tiq.Order)
             .ThenBy(tiq => tiq.Id);
+
+    /// <inheritdoc />
+    public async Task<ConfidenceWriteResult> SetConfidenceAsync(int instanceId, int instanceQuestionId, bool? confident, int userId, CancellationToken ct = default)
+    {
+        var row = await _context.TestInstanceQuestions
+            .WithRemovedWorksheetItems()
+            .Where(t => t.Id == instanceQuestionId && t.WorksheetInstanceId == instanceId && t.WorksheetInstance.Student.UserId == userId)
+            .Select(t => new
+            {
+                t.WorksheetInstance.Status,
+                t.WorksheetInstance.StartTime,
+                t.WorksheetInstance.MaxDurationSeconds,
+                Answered = t.SelectedAnswerId != null || t.AnswerPayload != null,
+            })
+            .FirstOrDefaultAsync(ct);
+        if (row is null)
+            return ConfidenceWriteResult.NotFound;
+        // Güven cevabı görmeden önceki tahmindir: biten ya da süresi dolan oturumda yazılmaz.
+        if (row.Status != WorksheetInstanceStatus.Started || TestTimeLimit.IsOver(row.StartTime, row.MaxDurationSeconds, DateTime.UtcNow))
+            return ConfidenceWriteResult.NotInProgress;
+        if (!row.Answered && confident is not null)
+            return ConfidenceWriteResult.NotAnswered;
+
+        await _context.TestInstanceQuestions
+            .WithRemovedWorksheetItems()
+            .Where(t => t.Id == instanceQuestionId)
+            .ExecuteUpdateAsync(set => set.SetProperty(t => t.IsConfident, confident), ct);
+        return ConfidenceWriteResult.Saved;
+    }
 
     public Task<TestSessionResultDto> SaveAnswer(SaveAnswerDto dto, UserProfileDto user, CancellationToken ct = default) =>
         SaveAnswerCore(dto, user, offlineSync: false, ct);
@@ -768,6 +798,10 @@ public class TestSessionService : ITestSessionService
             var rejected = await LockStartedInstanceAsync(testInstanceQuestion.WorksheetInstanceId, user.Id, transaction, ct, offlineSync);
             if (rejected != null)
                 return rejected;
+
+            // Issue #1448: güven belirli bir cevap içindir; cevap değişince (ya da silinince) öğrenci yeniden seçer.
+            if (testInstanceQuestion.SelectedAnswerId != selectedAnswerId || testInstanceQuestion.AnswerPayload != payload)
+                testInstanceQuestion.IsConfident = null;
 
             // Store MCQ selection and/or structured answer payload
             testInstanceQuestion.SelectedAnswerId = selectedAnswerId;

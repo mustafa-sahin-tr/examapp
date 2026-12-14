@@ -24,6 +24,12 @@ public interface ITestSessionService
     Task<TestSessionResultDto> SaveAnswer(SaveAnswerDto dto, UserProfileDto user, CancellationToken ct = default);
 
     /// <summary>
+    /// Issue #1448: öğrencinin bir cevaptan ne kadar emin olduğunu yazar (true / false / null). Yalnız kendi, süren oturumunda ve cevaplanmış
+    /// satırda; puan, revizyon ve olay yok. Sonuç: <see cref="ConfidenceWriteResult"/>.
+    /// </summary>
+    Task<ConfidenceWriteResult> SetConfidenceAsync(int instanceId, int instanceQuestionId, bool? confident, int userId, CancellationToken ct = default);
+
+    /// <summary>
     /// Issue #1378: <see cref="SaveAnswer"/> for the offline sync — the only write path of an offline session (online
     /// save-answer is refused with <see cref="TestSessionErrorCodes.OfflineSession"/>). Same grading, lock and events.
     /// </summary>
@@ -61,4 +67,13 @@ public interface ITestSessionService
     /// (sahibi değil / yok), Conflict (409: etkinlik değil / tamamlanmamış). Zaten yeniden çözülüyorsa idempotent başarı.
     /// </summary>
     Task<ActivityRetakeResultDto> RetakeActivityAsync(int instanceId, int userId, CancellationToken ct = default);
+}
+
+/// <summary>Issue #1448: güven yazımının sonucu.</summary>
+public enum ConfidenceWriteResult
+{
+    Saved,
+    NotFound,
+    NotInProgress,
+    NotAnswered,
 }

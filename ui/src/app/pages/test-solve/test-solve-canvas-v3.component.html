@@ -89,6 +89,20 @@
         (click)="openFullscreen(activeQuestion.index)">
         <mat-icon>fullscreen</mat-icon>
       </button>
+      <!-- Issue #1448: isteğe bağlı güven; puanı değiştirmez, sonuçta emin olunan yanlışlar öne çıkar. -->
+      @if (canRateConfidence(activeQuestion.index)) {
+      @let confident = activeQuestion.question.isConfident;
+      <div class="confidence" role="group" [attr.aria-label]="t('confidence.label')" data-testid="confidence">
+        <button type="button" class="confidence__btn confidence__btn--sure" [class.is-active]="confident === true"
+          [attr.aria-pressed]="confident === true" (click)="setConfidence(activeQuestion.index, true)">
+          <mat-icon aria-hidden="true">check</mat-icon>{{ t('confidence.sure') }}
+        </button>
+        <button type="button" class="confidence__btn" [class.is-active]="confident === false"
+          [attr.aria-pressed]="confident === false" (click)="setConfidence(activeQuestion.index, false)">
+          {{ t('confidence.unsure') }}
+        </button>
+      </div>
+      }
     </div>
     }
 

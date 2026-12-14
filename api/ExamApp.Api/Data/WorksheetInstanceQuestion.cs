@@ -77,6 +77,13 @@ public class WorksheetInstanceQuestion : BaseEntity
     /// edilmediyse / testte null.
     /// </summary>
     public int? CheckedAnswerRevision { get; set; }
+
+    /// <summary>
+    /// Issue #1448: öğrencinin cevabından ne kadar emin olduğu (isteğe bağlı tek dokunuş): true "Eminim", false "Emin değilim",
+    /// null söylemedi. Puanı değiştirmez; sonuçta emin olunan yanlışlar öne çıkar. Cevap kaydından ayrı uçla yazılır
+    /// (<c>AnswerRevision</c> ve puan olayına dokunmaz); cevap silinince ya da değişince sıfırlanmaz, öğrenci yeniden seçer.
+    /// </summary>
+    public bool? IsConfident { get; set; }
 }
 
 /// <summary>issue #571: cevabın sonucunu kim verdi.</summary>

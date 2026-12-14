@@ -1,0 +1,61 @@
+{
+  "title": "Bugün",
+  "greeting": {
+    "morning": "Günaydın, {{name}}",
+    "afternoon": "İyi günler, {{name}}",
+    "evening": "İyi akşamlar, {{name}}"
+  },
+  "summary": {
+    "withMinutes": "Bugün için {{count}} iş, yaklaşık {{minutes}} dakika",
+    "count": "Bugün için {{count}} iş",
+    "allDone": "Bugünün işleri bitti. Harika!",
+    "nothing": "Bugün için planlı bir iş yok."
+  },
+  "home": "Ana sayfa",
+  "loading": "Yükleniyor…",
+  "start": "Başla",
+  "openShort": "Aç",
+  "open": "{{title}}: aç",
+  "doneLabel": "Bitti",
+  "minutes": "yaklaşık {{count}} dk",
+  "kind": {
+    "assignment": "Ödev",
+    "homework": "Ödev",
+    "program": "Programın",
+    "studyPage": "Çalışma sayfası",
+    "daily": "Günün soruları",
+    "plan": "Haftalık görev",
+    "flashcards": "Bilgi kartları"
+  },
+  "detail": {
+    "overdue": "Süresi geçti · {{teacher}}",
+    "dueToday": "Bugün bitiyor · {{teacher}}",
+    "dueTomorrow": "Yarın bitiyor · {{teacher}}",
+    "program": "{{program}}",
+    "programQuestions": "{{program}} · {{count}} soru",
+    "studyPage": "{{program}}",
+    "daily": "{{total}} soru, karışık",
+    "dailyDone": "{{answered}} sorudan {{correct}} doğru",
+    "plan": "Bu haftanın görevi",
+    "planSubject": "Bu haftanın görevi · {{subject}}",
+    "flashcards": "{{count}} kart tekrar zamanı"
+  },
+  "planKind": {
+    "assignment": "Atanmış test",
+    "mockExam": "Deneme",
+    "practiceTopic": "Konu pratiği",
+    "mistakes": "Yanlışlarını çöz",
+    "flashcards": "Bilgi kartları",
+    "practice": "Soru çöz"
+  },
+  "empty": {
+    "title": "Bugün boş bir gün",
+    "body": "Planlı ödev ya da program yok. Kısa bir pratik ya da gelişim haritana bakmaya ne dersin?",
+    "practice": "Soru çöz",
+    "progress": "Gelişim haritam"
+  },
+  "name": {
+    "daily": "Günün soruları",
+    "flashcards": "Bilgi kartlarını tekrar et"
+  }
+}

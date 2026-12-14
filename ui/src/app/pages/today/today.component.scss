@@ -1,0 +1,187 @@
+// Issue #1450: bugünün işleri.
+.td {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--paragraphFontFamily);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  &__muted {
+    margin: 0;
+    color: var(--ms-text-weak);
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    border: 1px solid var(--ms-border);
+    background: var(--ms-surface);
+
+    &--next {
+      border: 2px solid var(--ms-action-border);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--ms-action-background) 14%, transparent);
+    }
+
+    &--done {
+      opacity: 0.7;
+
+      .td__title {
+        text-decoration: line-through;
+      }
+    }
+  }
+
+  &__check {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 2px solid var(--ms-border-strong);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &--done {
+      border: 0;
+      background: var(--ms-success-border);
+      color: var(--ms-surface);
+
+      mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+      }
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__kind {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ms-text-weak);
+  }
+
+  &__item--urgent &__kind {
+    color: var(--ms-danger-text-medium);
+  }
+
+  &__title {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__detail {
+    font-size: 0.8125rem;
+    color: var(--ms-text-weak);
+  }
+
+  &__go {
+    flex-shrink: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--ms-action-border);
+    color: var(--ms-action-text);
+    font-weight: 600;
+    text-decoration: none;
+
+    &--primary {
+      background: var(--ms-action-background);
+      border-color: var(--ms-action-background);
+      color: var(--ms-action-text-inverse);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ms-action-border-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &__done-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ms-success-text-weak);
+  }
+
+  &__empty {
+    align-self: center;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 32px;
+    text-align: center;
+    border-radius: 24px;
+    border: 1px solid var(--ms-border);
+    background: var(--ms-surface);
+
+    mat-icon {
+      width: 44px;
+      height: 44px;
+      font-size: 44px;
+      color: var(--ms-warning-border);
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--mainFontFamily);
+    }
+
+    p {
+      margin: 0;
+      color: var(--ms-text-medium);
+    }
+  }
+
+  &__empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .td__item {
+    flex-wrap: wrap;
+  }
+
+  .td__go {
+    margin-left: 48px;
+  }
+}

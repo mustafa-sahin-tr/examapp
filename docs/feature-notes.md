@@ -899,3 +899,14 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
 - Metin: haftalık ortalama artış / düşüş; hedef varsa "bu hızla yaklaşık N hafta" (hız > 0 ve 52 haftadan kısaysa) ve "8 haftada yetişmek
   için haftada X puan". Tahmindir; yalnız öğrencinin kendi denemelerinden.
 - "En çok puan getirecek konular": son denemenin sonucundan #1446 ile aynı kayıp net hesabı (en çok 3 konu), `/practice?subjectId=&topicId=`.
+
+## Bugün (#1450, epic #1453) — dilim 1: tek liste
+
+- `/today` ("Bugün"; öğrenci menüsü ve tablet / web sekme çubuğunda, telefonun alt çubuğunda yer olmadığı için yalnız menüde; ana sayfa
+  kalır). Yeni uç yok: mevcut uçlar birleştirilir (`today-items.ts`), plan kapısı arayüzde önceden bakılır ki yükseltme penceresi açılmasın
+  (program ve bilgi kartları `study-tools`, haftalık görevler `weekly-plan`). Yüklenemeyen kaynak listeden düşer.
+- İçerik: süresi geçmiş ya da bugün / yarın biten test-etkinlik ödevleri ve düz ödevler; aktif programların bugünkü dersleri ve tarih
+  aralığı bugünü kapsayan çalışma sayfaları; haftalık planın yapılmamış ilk 2 görevi; günün soruları; tekrar zamanı gelen kartlar.
+  Bugün biten iş "Bitti" olarak altta kalır. Sıra: yapılmamış, acil, tür. Tahmini süre: program dakikası, günün soruları soru × 1,5 dk,
+  kartlar 4 kart / dk.
+- Sonraki dilimler: haftalık seri + dondurma hakkı, plan sorusu ve odak modu.

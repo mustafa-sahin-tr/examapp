@@ -1344,7 +1344,7 @@ describe('EnhancedLayoutComponent role navigation (issue #719)', () => {
 
     it('student_PrimaryItemsPlusBadgesAndSettings', () => {
         const items = renderLayout(['Student'], false).componentInstance.visibleMenuItems().filter((i) => i.type === 'menu');
-        expect(labels(items)).toEqual(['dashboard', 'exams', 'practice', 'progress', 'my-calendar', 'tutors', 'teacher-messages', 'badges', 'settings']);
+        expect(labels(items)).toEqual(['dashboard', 'today', 'exams', 'practice', 'progress', 'my-calendar', 'tutors', 'teacher-messages', 'badges', 'settings']);
     });
 
     it('teacher_GroupsSectionsAndDropsCreateTest', () => {
@@ -1580,7 +1580,7 @@ describe('EnhancedLayoutComponent tablet top tabs (issue #1381)', () => {
         expect(c.sidenavContentOffsetPx()).toBe(0);
         expect(el.querySelector('[data-testid="top-tabs"]')).not.toBeNull();
         const tabIds = c.topTabItems().map((i) => i.id);
-        expect(tabIds).toEqual(['dashboard', 'exams', 'practice', 'progress', 'my-calendar']);
+        expect(tabIds).toEqual(['dashboard', 'today', 'exams', 'practice', 'progress', 'my-calendar']); // #1450: Bugün yalnız geniş ekranda
         const moreIds = c.moreMenuItems().map((i) => i.id);
         expect(moreIds).toContain('settings');
         expect(moreIds.some((id) => tabIds.includes(id))).toBe(false);

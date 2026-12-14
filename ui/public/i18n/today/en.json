@@ -1,0 +1,61 @@
+{
+  "title": "Today",
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "summary": {
+    "withMinutes": "{{count}} things for today, about {{minutes}} minutes",
+    "count": "{{count}} things for today",
+    "allDone": "Today's work is done. Great!",
+    "nothing": "Nothing planned for today."
+  },
+  "home": "Home",
+  "loading": "Loading…",
+  "start": "Start",
+  "openShort": "Open",
+  "open": "{{title}}: open",
+  "doneLabel": "Done",
+  "minutes": "about {{count}} min",
+  "kind": {
+    "assignment": "Homework",
+    "homework": "Homework",
+    "program": "Your program",
+    "studyPage": "Study page",
+    "daily": "Daily questions",
+    "plan": "Weekly task",
+    "flashcards": "Flashcards"
+  },
+  "detail": {
+    "overdue": "Overdue · {{teacher}}",
+    "dueToday": "Due today · {{teacher}}",
+    "dueTomorrow": "Due tomorrow · {{teacher}}",
+    "program": "{{program}}",
+    "programQuestions": "{{program}} · {{count}} questions",
+    "studyPage": "{{program}}",
+    "daily": "{{total}} mixed questions",
+    "dailyDone": "{{correct}} of {{answered}} right",
+    "plan": "This week's task",
+    "planSubject": "This week's task · {{subject}}",
+    "flashcards": "{{count}} cards to review"
+  },
+  "planKind": {
+    "assignment": "Assigned test",
+    "mockExam": "Mock exam",
+    "practiceTopic": "Topic practice",
+    "mistakes": "Redo your mistakes",
+    "flashcards": "Flashcards",
+    "practice": "Practice"
+  },
+  "empty": {
+    "title": "A free day",
+    "body": "No homework or program today. How about a short practice or a look at your progress map?",
+    "practice": "Practise",
+    "progress": "My progress map"
+  },
+  "name": {
+    "daily": "Daily questions",
+    "flashcards": "Review your flashcards"
+  }
+}

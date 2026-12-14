@@ -1,0 +1,64 @@
+<div class="td" *transloco="let t; prefix: 'today'">
+  <header class="td__header">
+    <div>
+      <h1 class="ms-page-title">{{ firstName() ? t(greetingKey(), { name: firstName() }) : t('title') }}</h1>
+      @if (items(); as list) {
+        <p class="ms-page-subtitle" data-testid="today-summary">
+          @if (open().length) {
+            {{ minutes() > 0 ? t('summary.withMinutes', { count: open().length, minutes: minutes() }) : t('summary.count', { count: open().length }) }}
+          } @else if (list.length) {
+            {{ t('summary.allDone') }}
+          } @else {
+            {{ t('summary.nothing') }}
+          }
+        </p>
+      }
+    </div>
+    <a mat-stroked-button routerLink="/dashboard"><mat-icon aria-hidden="true">home</mat-icon>{{ t('home') }}</a>
+  </header>
+
+  @if (items() === null) {
+    <p class="td__muted" role="status">{{ t('loading') }}</p>
+  } @else if (items()!.length === 0) {
+    <section class="td__empty" data-testid="today-empty">
+      <mat-icon aria-hidden="true">wb_sunny</mat-icon>
+      <h2>{{ t('empty.title') }}</h2>
+      <p>{{ t('empty.body') }}</p>
+      <div class="td__empty-actions">
+        <a mat-flat-button routerLink="/practice">{{ t('empty.practice') }}</a>
+        <a mat-button routerLink="/progress">{{ t('empty.progress') }}</a>
+      </div>
+    </section>
+  } @else {
+    <ol class="td__list" data-testid="today-list">
+      @for (item of open(); track item.key; let first = $first) {
+        <li class="td__item" [class.td__item--next]="first" [class.td__item--urgent]="item.urgent" [attr.data-kind]="item.kind">
+          <span class="td__check" aria-hidden="true"></span>
+          <span class="td__body">
+            <span class="td__kind">{{ t('kind.' + item.kind) }}</span>
+            <strong class="td__title">{{ item.title || t(item.titleKey ?? '') }}</strong>
+            <span class="td__detail">
+              {{ t(item.detailKey, item.detailParams) }}
+              @if (item.minutes) {
+                · {{ t('minutes', { count: item.minutes }) }}
+              }
+            </span>
+          </span>
+          <a class="td__go" [class.td__go--primary]="first" [routerLink]="item.route" [queryParams]="item.queryParams ?? null"
+            [attr.aria-label]="t('open', { title: item.title || t(item.titleKey ?? '') })">{{ first ? t('start') : t('openShort') }}</a>
+        </li>
+      }
+      @for (item of done(); track item.key) {
+        <li class="td__item td__item--done" [attr.data-kind]="item.kind">
+          <span class="td__check td__check--done" aria-hidden="true"><mat-icon>check</mat-icon></span>
+          <span class="td__body">
+            <span class="td__kind">{{ t('kind.' + item.kind) }}</span>
+            <strong class="td__title">{{ item.title || t(item.titleKey ?? '') }}</strong>
+            <span class="td__detail">{{ t(item.detailKey, item.detailParams) }}</span>
+          </span>
+          <span class="td__done-label">{{ t('doneLabel') }}</span>
+        </li>
+      }
+    </ol>
+  }
+</div>

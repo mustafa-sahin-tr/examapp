@@ -230,3 +230,18 @@ Slice 5a (sending, `ui/`):
 - **Unclosed finish is not "Sent".** If a finishing sync comes back with status `Started` (the server could not end
   it), the app keeps the row unsent and drops its `syncId`, so the next try is a fresh sync.
 - Activity images are the item (question) images already in the package; plans carry no image URLs.
+
+## Home screen widgets (#1452, iOS)
+
+- **Extension** `ui/ios/App/HedefOkulWidget` (target `HedefOkulWidget`, bundle `com.mtafasahin.hedefokul.widget`, embedded in the app):
+  Today (small, medium), Streak (small), My progress (medium, large). SwiftUI, light theme colours of the app, Turkish with English
+  when the app language is English. Tapping opens `com.mtafasahin.hedefokul://open/<today|progress>`; `TabletLoginFlowService` routes
+  known paths only (`widgetLinkPath`), also on cold start after the session is restored.
+- **Data**: the web app builds a JSON snapshot (`platform/widget-snapshot.ts`) — Today publishes the list's next item and counts plus the
+  weekly streak, the progress map publishes the topics that moved and the focus card. `WidgetSnapshotService` merges the parts with the
+  last snapshot (localStorage) and calls the app's own plugin `WidgetBridge` (`App/WidgetBridgePlugin.swift`, registered by
+  `MainViewController`), which writes it into the App Group `group.com.mtafasahin.hedefokul` (`UserDefaults(suiteName:)`, key
+  `widgetSnapshot`) and reloads the timelines. Capacitor Preferences cannot be used: it always writes to the app's standard defaults.
+  The widget refreshes every 30 minutes on its own; it shows "open the app" until the first snapshot and after sign-out (`clear`).
+- **Signing**: both targets carry the App Group entitlement; automatic signing registers the group and the widget id on the first build
+  with `-allowProvisioningUpdates`. Android widgets follow.

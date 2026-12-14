@@ -9,6 +9,9 @@ import { PROGRESS_LEVELS, ProgressLevel, ProgressMap, ProgressMapTopic, levelRan
 import { EntitlementStateService } from '../../services/entitlement-state.service';
 import { TopicPerformanceService } from '../../services/topic-performance.service';
 import { PlanLockedCardComponent } from '../../shared/components/plan-locked-card/plan-locked-card.component';
+import { TranslocoService } from '@jsverse/transloco';
+import { WidgetSnapshotService } from '../../platform/widget-snapshot.service';
+import { progressPart } from '../../platform/widget-snapshot';
 
 /** Karonun altındaki değişim satırı. */
 export type TopicTrend =
@@ -53,6 +56,8 @@ export class ProgressMapComponent implements OnInit {
   private readonly api = inject(TopicPerformanceService);
   private readonly entitlements = inject(EntitlementStateService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly widget = inject(WidgetSnapshotService);
+  private readonly transloco = inject(TranslocoService);
 
   readonly levels = PROGRESS_LEVELS.filter((l) => l !== 'NotStarted');
   readonly allowed = computed(() => (this.entitlements.loaded() ? this.entitlements.has('analytics') : null));
@@ -96,6 +101,8 @@ export class ProgressMapComponent implements OnInit {
         next: (map) => {
           this.map.set(map);
           this.loading.set(false);
+          // Issue #1452: "Gelişimim" widget'ı.
+          this.widget.publish({ progress: progressPart(map) }, this.transloco.getActiveLang());
         },
         error: () => {
           this.error.set(true);

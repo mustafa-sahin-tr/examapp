@@ -120,6 +120,23 @@
       "rate": "{{percent}}% correct",
       "few": "Too few answers",
       "note": "Success comes from the first answer of students who finished; blanks don't count. Hidden below 5 answers."
+    },
+    "self": {
+      "up": "+{{net}} net",
+      "down": "−{{net}} net",
+      "flat": "Same net",
+      "since": "compared with your last exam ({{name}})",
+      "best": "best of your last {{count}} exams",
+      "trendLabel": "Net trend of your last {{count}} exams",
+      "column": "Since last exam",
+      "same": "same",
+      "wrongCost": "Your {{wrong}} wrong answers cost {{net}} net ({{count}} wrong cancel 1 correct)."
+    },
+    "lost": {
+      "title": "Where you lost net",
+      "counts": "{{wrong}} wrong, {{blank}} blank",
+      "practice": "{{topic}}: practise this topic",
+      "note": "Only questions with a topic are counted; a wrong answer costs more than a blank because of the penalty."
     }
   },
   "templates": {

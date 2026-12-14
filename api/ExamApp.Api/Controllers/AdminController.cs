@@ -766,6 +766,11 @@ public class AdminController : BaseController
         return Ok(await _dashboard.GetTrendsAsync(days, ct));
     }
 
+    /// <summary>Panodaki "Sınıflandırılmış" sayısının sınıf / ders / konu kırılımı.</summary>
+    [HttpGet("dashboard/classification/by-topic")]
+    public async Task<ActionResult<IReadOnlyList<ClassificationTopicCountDto>>> GetClassificationByTopic(CancellationToken ct)
+        => Ok(await _dashboard.GetClassificationByTopicAsync(ct));
+
     /// <summary>
     /// Issue #1315: konusuz soruları yeniden sınıflandırmaya gönderir. <c>group</c> = <c>notClassified</c> (hiç denenmemiş,
     /// "AI ile sınıflandır") ya da <c>aiNoTopic</c> (AI konu bulamadı, "Yeniden dene"). Plan sınırı (#1031) uygulanmaz: admin kararı.

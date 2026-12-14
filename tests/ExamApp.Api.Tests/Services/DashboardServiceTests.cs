@@ -220,6 +220,49 @@ public class DashboardServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetClassificationByTopicAsync_CountsPublishedClassifiedQuestionsPerTopic_SumMatchesClassifiedCard()
+    {
+        await using (var ctx = _db.NewContext())
+        {
+            var tax = await SeedTaxonomyAsync(ctx);
+            var other = new Topic { Name = "Açılar", SubjectId = tax.SubjectId, GradeId = tax.GradeId };
+            ctx.Add(other);
+            await ctx.SaveChangesAsync();
+            var otherTax = tax with { TopicId = other.Id };
+            ctx.Questions.AddRange(
+                Q("ai", ClassificationSource.AI, tax), Q("book", ClassificationSource.Book, tax), Q("legacy", null, tax),
+                Q("angle", ClassificationSource.Human, otherTax),
+                Q("aiNoTopic", ClassificationSource.AI), Q("never", null));
+            var withdrawn = Q("withdrawn", ClassificationSource.AI, tax);
+            withdrawn.IsUnpublished = true;
+            ctx.Questions.Add(withdrawn);
+            await ctx.SaveChangesAsync();
+        }
+
+        await using var check = _db.NewContext();
+        var service = NewService(check);
+        var rows = await service.GetClassificationByTopicAsync();
+
+        rows.Select(r => (r.TopicName, r.Count)).ShouldBe([("Açılar", 1), ("Kesirler", 3)]);
+        rows.ShouldAllBe(r => r.SubjectName == "Matematik" && r.GradeName == "5");
+        var card = (await service.GetSummaryAsync()).Classification;
+        rows.Sum(r => r.Count).ShouldBe(card.Ai + card.Book + card.Teacher);
+    }
+
+    [Fact]
+    public async Task GetClassificationByTopicAsync_NoClassifiedQuestions_ReturnsEmpty()
+    {
+        await using (var ctx = _db.NewContext())
+        {
+            ctx.Questions.Add(Q("never", null));
+            await ctx.SaveChangesAsync();
+        }
+
+        await using var check = _db.NewContext();
+        (await NewService(check).GetClassificationByTopicAsync()).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task QueueClassificationRetryAsync_NotClassified_QueuesOnlyPublishedTopiclessNonAiQuestionsWithoutSubTopics_issue1315()
     {
         int neverId, nullId, withGradeId;

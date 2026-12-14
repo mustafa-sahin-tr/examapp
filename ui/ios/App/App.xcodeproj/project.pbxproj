@@ -20,6 +20,8 @@
 		D74DB7B35FB3B79CE3E876C1 /* WidgetBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F114885400B13D5F2B9BC06 /* WidgetBridgePlugin.swift */; };
 		6A09582FD046625F2E60FAE9 /* HedefOkulWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52F72095FE7FD64852B2937D /* HedefOkulWidget.swift */; };
 		EED2FD2115B8DCB8873498C4 /* HedefOkulWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 15F9B4A751AEF1A3FC308395 /* HedefOkulWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C14A1DA0BDA9E3CFD70A6317 /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E38DF7C4326B1285FFE63C /* WidgetSnapshotStore.swift */; };
+		AE7AF663E3D4F479B6D3FD38 /* WidgetSnapshotStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E38DF7C4326B1285FFE63C /* WidgetSnapshotStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,6 +67,7 @@
 		707C8BCE077FD3638F6389CB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B8EF5DC16B00347F0876C3DB /* HedefOkulWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HedefOkulWidget.entitlements; sourceTree = "<group>"; };
 		15F9B4A751AEF1A3FC308395 /* HedefOkulWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HedefOkulWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		36E38DF7C4326B1285FFE63C /* WidgetSnapshotStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -92,6 +95,7 @@
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				EB9AD5BFE6C89067C9CC7AA4 /* HedefOkulWidget */,
+				0AEA0DF9C8D180BF8E4F4939 /* Shared */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -132,6 +136,14 @@
 				B8EF5DC16B00347F0876C3DB /* HedefOkulWidget.entitlements */,
 			);
 			path = HedefOkulWidget;
+			sourceTree = "<group>";
+		};
+		0AEA0DF9C8D180BF8E4F4939 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				36E38DF7C4326B1285FFE63C /* WidgetSnapshotStore.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -248,6 +260,7 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				C14A1DA0BDA9E3CFD70A6317 /* WidgetSnapshotStore.swift in Sources */,
 				19936513A5B10EE23B34189E /* MainViewController.swift in Sources */,
 				D74DB7B35FB3B79CE3E876C1 /* WidgetBridgePlugin.swift in Sources */,
 			);
@@ -258,6 +271,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6A09582FD046625F2E60FAE9 /* HedefOkulWidget.swift in Sources */,
+				AE7AF663E3D4F479B6D3FD38 /* WidgetSnapshotStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

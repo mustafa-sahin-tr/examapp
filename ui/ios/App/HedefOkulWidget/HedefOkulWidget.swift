@@ -1,11 +1,8 @@
 import SwiftUI
 import WidgetKit
 
-// Issue #1452: home screen widgets of the student app. The app writes a JSON snapshot into the shared App Group
-// (`WidgetBridgePlugin`); the widgets only read it. Tapping opens the app on the matching screen.
-
-private let appGroup = "group.com.mtafasahin.hedefokul"
-private let snapshotKey = "widgetSnapshot"
+// Issue #1452: home screen widgets of the student app. The app writes a JSON snapshot into the shared keychain group
+// (`WidgetSnapshotStore`, via `WidgetBridgePlugin`); the widgets only read it. Tapping opens the app on the matching screen.
 private let linkBase = "com.mtafasahin.hedefokul://open/"
 
 // MARK: - Snapshot (same shape as `WidgetSnapshot` in the web app)
@@ -26,7 +23,7 @@ struct WidgetSnapshot: Codable {
     let progress: Progress?
 
     static func load() -> WidgetSnapshot? {
-        guard let json = UserDefaults(suiteName: appGroup)?.string(forKey: snapshotKey), let data = json.data(using: .utf8) else { return nil }
+        guard let json = WidgetSnapshotStore.load(), let data = json.data(using: .utf8) else { return nil }
         return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
     }
 

@@ -240,11 +240,15 @@ Slice 5a (sending, `ui/`):
 - **Data**: the web app builds a JSON snapshot (`platform/widget-snapshot.ts`) — Today publishes the list's next item and counts plus the
   weekly streak, the progress map publishes the topics that moved and the focus card. `WidgetSnapshotService` merges the parts with the
   last snapshot (localStorage) and calls the app's own plugin `WidgetBridge` (`App/WidgetBridgePlugin.swift`, registered by
-  `MainViewController`), which writes it into the App Group `group.com.mtafasahin.hedefokul` (`UserDefaults(suiteName:)`, key
-  `widgetSnapshot`) and reloads the timelines. Capacitor Preferences cannot be used: it always writes to the app's standard defaults.
+  `MainViewController`), which writes it into a shared keychain access group (`Shared/WidgetSnapshotStore.swift`, group
+  `$(AppIdentifierPrefix)com.mtafasahin.hedefokul.widgetshare`, read from the `WidgetKeychainGroup` Info.plist key, accessible after
+  first unlock) and reloads the timelines. Capacitor Preferences cannot be used (always the app's standard defaults), and an App Group
+  needs a manual developer-portal step (no ASC API for it); a keychain group needs no registration and the team's wildcard
+  development profile covers it.
   The widget refreshes every 30 minutes on its own; it shows "open the app" until the first snapshot and after sign-out (`clear`).
-- **Signing**: both targets carry the App Group entitlement; automatic signing registers the group and the widget id on the first build
-  with `-allowProvisioningUpdates`.
+- **Signing**: both targets carry the `keychain-access-groups` entitlement only. Development builds sign with the team's wildcard profile
+  (`-allowProvisioningUpdates DEVELOPMENT_TEAM=38FN3NX7M8`). For TestFlight the widget needs its own App Store profile for
+  `com.mtafasahin.hedefokul.widget` (register the bundle id through the ASC API first).
 - **Android**: the same `WidgetBridge` plugin in Java (`widget/WidgetBridgePlugin`, registered in `MainActivity`) stores the snapshot in
   the app's SharedPreferences (`hedefokul_widget`) and broadcasts an update to the three `AppWidgetProvider`s (Today 4×2, Streak 2×2,
   My progress 4×3; RemoteViews layouts `widget_*.xml`, refresh every 30 min). Tapping sends `ACTION_VIEW` with the same

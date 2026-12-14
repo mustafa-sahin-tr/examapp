@@ -57,6 +57,15 @@ import { FlashcardService } from '../../services/flashcard.service';
 const TARGET_PROGRAMS_MENU_ID = 'target-programs';
 const MY_TARGET_MENU_ID = 'my-target';
 
+/** Bottom-bar items that are not top tabs (they show on the Account page instead). */
+const TOP_TAB_EXCLUDED = new Set(['my-calendar']);
+
+/** Tablet app (students): screens that only the app has, listed first on the Account page. */
+const TABLET_ACCOUNT_ROWS: MenuItem[] = [
+  { id: 'downloads', labelKey: 'menu.downloads', icon: 'download_for_offline', route: '/downloads', type: 'menu', roles: ['Student'] },
+  { id: 'ask-teacher', labelKey: 'menu.askTeacher', icon: 'add_a_photo', route: '/ask-teacher', type: 'menu', roles: ['Student'] },
+];
+
 interface MenuItem {
   id: string;
   /** Kök sözlükteki `layout.menu.*` anahtarı (issue #183). Ayırıcılarda boş. */
@@ -183,15 +192,20 @@ export class EnhancedLayoutComponent implements OnInit, OnDestroy {
    */
   private readonly topTabsEnabled = usesTabletLayout() || usesTopTabsOnWeb(inject(AuthService));
   readonly topTabs = computed(() => this.topTabsEnabled && !this.isMobile());
-  /** Tabs = the bottom bar's primary items; the rest of the menu goes under "More". */
-  readonly topTabItems = computed(() => this.visibleBottomNavItems());
+  /**
+   * Tabs = the bottom bar's primary items; the rest of the menu goes under "More" (the Account page). The tab bar keeps at most the
+   * main screens: the calendar, Downloads and Ask a teacher live on the Account page (owner feedback, 2026-12-14: too many tabs).
+   */
+  readonly topTabItems = computed(() => this.visibleBottomNavItems().filter((item) => !TOP_TAB_EXCLUDED.has(item.id)));
   readonly moreMenuItems = computed(() => {
     const tabRoutes = new Set(this.topTabItems().map((item) => item.route));
     // In the tablet app only screens its router has (#1379): tutoring, messages etc. would fall to the dashboard.
     const tablet = isTabletApp();
-    return this.visibleMenuItems().filter(
+    const rest = this.visibleMenuItems().filter(
       (item) => item.type === 'menu' && !!item.route && !tabRoutes.has(item.route) && (!tablet || isTabletRoute(item.route)),
     );
+    // Tablet app students: Downloads (#1378) and Ask a teacher (#1111) were tabs; now the first rows of the Account page.
+    return this.showDownloadsTab ? [...TABLET_ACCOUNT_ROWS, ...rest.filter((item) => item.route !== '/ask-teacher')] : rest;
   });
   readonly moreMenuActive = computed(() => this.moreMenuItems().some((item) => item.id === this.activeMenuItem()));
   /** Issue #1378: Downloads tab — students in the tablet app only (offline solving needs the app's file storage). */

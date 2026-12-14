@@ -1580,8 +1580,11 @@ describe('EnhancedLayoutComponent tablet top tabs (issue #1381)', () => {
         expect(c.sidenavContentOffsetPx()).toBe(0);
         expect(el.querySelector('[data-testid="top-tabs"]')).not.toBeNull();
         const tabIds = c.topTabItems().map((i) => i.id);
-        expect(tabIds).toEqual(['dashboard', 'today', 'exams', 'practice', 'progress', 'my-calendar']); // #1450: Bugün yalnız geniş ekranda
+        // #1450: Bugün yalnız geniş ekranda; 2026-12-14: takvim sekme değil, Hesabım sayfasında.
+        expect(tabIds).toEqual(['dashboard', 'today', 'exams', 'practice', 'progress']);
         const moreIds = c.moreMenuItems().map((i) => i.id);
+        expect(moreIds).toContain('my-calendar');
+        expect(el.querySelector('[data-testid="toolbar-assistant"]')).toBeNull();
         expect(moreIds).toContain('settings');
         expect(moreIds.some((id) => tabIds.includes(id))).toBe(false);
         expect(el.querySelector('[data-test="toolbar-search"]')).toBeNull();

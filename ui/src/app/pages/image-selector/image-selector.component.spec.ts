@@ -67,6 +67,112 @@ describe('ImageSelectorComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    describe('pen and touch input (#1442)', () => {
+        const pointer = (type: string, init: Partial<{ id: number; x: number; y: number; pointerType: string }> = {}) => {
+            const e = new MouseEvent(type, { clientX: init.x ?? 100, clientY: init.y ?? 100, cancelable: true });
+            Object.defineProperty(e, 'pointerId', { value: init.id ?? 1 });
+            Object.defineProperty(e, 'pointerType', { value: init.pointerType ?? 'pen' });
+            return e as PointerEvent;
+        };
+        let start: ReturnType<typeof vi.spyOn>;
+        let end: ReturnType<typeof vi.spyOn>;
+        let tap: ReturnType<typeof vi.spyOn>;
+
+        beforeEach(() => {
+            start = vi.spyOn(component, 'startSelection').mockImplementation(() => undefined);
+            end = vi.spyOn(component, 'endSelection').mockImplementation(() => undefined);
+            tap = vi.spyOn(component, 'tapCorrectAnswer').mockImplementation(() => undefined);
+            vi.spyOn(component, 'onMouseMove').mockImplementation(() => undefined);
+        });
+
+        afterEach(() => vi.useRealTimers());
+
+        it('penDrag_StartsAndEndsSelection_WithoutTap', () => {
+            component.onCanvasPointerDown(pointer('pointerdown'));
+            component.onCanvasPointerMove(pointer('pointermove', { x: 300, y: 250 }));
+            component.onCanvasPointerUp(pointer('pointerup', { x: 300, y: 250 }));
+
+            expect(start).toHaveBeenCalledTimes(1);
+            expect(end).toHaveBeenCalledTimes(1);
+            expect(tap).not.toHaveBeenCalled();
+        });
+
+        it('penTap_SetsCorrectAnswerOnce_EvenIfBrowserClickFollows', () => {
+            component.onCanvasPointerDown(pointer('pointerdown'));
+            component.onCanvasPointerUp(pointer('pointerup', { x: 103, y: 101 }));
+            component.onCanvasClick(new MouseEvent('click'));
+
+            expect(tap).toHaveBeenCalledTimes(1);
+        });
+
+        it('mouseClick_StillGoesThroughClick', () => {
+            component.onCanvasPointerDown(pointer('pointerdown', { pointerType: 'mouse' }));
+            component.onCanvasPointerUp(pointer('pointerup', { pointerType: 'mouse' }));
+            expect(tap).not.toHaveBeenCalled();
+
+            component.onCanvasClick(new MouseEvent('click'));
+            expect(tap).toHaveBeenCalledTimes(1);
+        });
+
+        it('secondPointerWhilePenDown_IsIgnored', () => {
+            component.onCanvasPointerDown(pointer('pointerdown', { id: 1 }));
+            component.onCanvasPointerDown(pointer('pointerdown', { id: 2, pointerType: 'touch' }));
+            component.onCanvasPointerUp(pointer('pointerup', { id: 2, pointerType: 'touch' }));
+
+            expect(start).toHaveBeenCalledTimes(1);
+            expect(end).not.toHaveBeenCalled();
+        });
+
+        it('pointerCancel_DropsHalfDrawnBox', () => {
+            (component as any).isDrawing = true;
+            component.onCanvasPointerDown(pointer('pointerdown', { pointerType: 'touch' }));
+            component.onCanvasPointerCancel(pointer('pointercancel', { pointerType: 'touch' }));
+
+            expect((component as any).isDrawing).toBe(false);
+            component.onCanvasPointerUp(pointer('pointerup', { pointerType: 'touch' }));
+            expect(end).not.toHaveBeenCalled();
+        });
+
+        it('longPress_OpensContextMenu_AndReleaseDoesNothingElse', () => {
+            vi.useFakeTimers();
+            const menu = vi.spyOn(component, 'onRightClick').mockImplementation(() => undefined);
+
+            component.onCanvasPointerDown(pointer('pointerdown'));
+            vi.advanceTimersByTime(600);
+            component.onCanvasPointerUp(pointer('pointerup'));
+
+            expect(menu).toHaveBeenCalledTimes(1);
+            expect(end).not.toHaveBeenCalled();
+            expect(tap).not.toHaveBeenCalled();
+        });
+
+        it('movingBeforeLongPress_CancelsMenu', () => {
+            vi.useFakeTimers();
+            const menu = vi.spyOn(component, 'onRightClick').mockImplementation(() => undefined);
+
+            component.onCanvasPointerDown(pointer('pointerdown'));
+            component.onCanvasPointerMove(pointer('pointermove', { x: 140, y: 100 }));
+            vi.advanceTimersByTime(600);
+
+            expect(menu).not.toHaveBeenCalled();
+        });
+
+        it('penTouch_PreventsScroll_FingerTouchDoesNot', () => {
+            const touch = (touchType: string) => {
+                const e = new Event('touchstart', { cancelable: true }) as TouchEvent;
+                Object.defineProperty(e, 'changedTouches', { value: [{ touchType }] });
+                return e;
+            };
+            const pen = touch('stylus');
+            component.onCanvasTouch(pen);
+            expect(pen.defaultPrevented).toBe(true);
+
+            const finger = touch('direct');
+            component.onCanvasTouch(finger);
+            expect(finger.defaultPrevented).toBe(false);
+        });
+    });
+
     describe('answerCount', () => {
         it('answerCount_NoExplicitChange_DefaultsToFour', () => {
             expect(component.answerCount()).toBe(4);

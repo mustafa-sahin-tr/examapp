@@ -17,6 +17,10 @@
 		display: block;
 		max-width: 100%;
 		height: auto;
+		// #1442: kalemle basılı tutma metin seçimi / iOS menüsü açmasın (uzun basış = bağlam menüsü).
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
 	}
 }
 

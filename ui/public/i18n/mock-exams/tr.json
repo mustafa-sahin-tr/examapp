@@ -120,6 +120,23 @@
       "rate": "%{{percent}} doğru",
       "few": "Az veri",
       "note": "Başarı, denemeyi bitiren öğrencilerin ilk cevabından hesaplanır; boş bırakılan sayılmaz. 5 cevaptan az ise gösterilmez."
+    },
+    "self": {
+      "up": "+{{net}} net",
+      "down": "−{{net}} net",
+      "flat": "Netin aynı",
+      "since": "geçen denemene göre ({{name}})",
+      "best": "son {{count}} denemenin en iyisi",
+      "trendLabel": "Son {{count}} denemenin net çizgisi",
+      "column": "Geçen denemeye göre",
+      "same": "aynı",
+      "wrongCost": "{{wrong}} yanlışın {{net}} net götürdü ({{count}} yanlış 1 doğruyu siler)."
+    },
+    "lost": {
+      "title": "Neti nereden kaybettin",
+      "counts": "{{wrong}} yanlış, {{blank}} boş",
+      "practice": "{{topic}}: bu konuda pratik yap",
+      "note": "Yalnız konusu belli sorular sayılır; yanlış soru, cezasıyla birlikte daha çok net götürür."
     }
   },
   "templates": {

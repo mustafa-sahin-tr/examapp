@@ -133,6 +133,27 @@ export interface MockExamResult {
   ranking?: MockExamRanking | null;
   /** #1094: sonuç tamamsa madde başına öğrencinin cevabı ve çözenlerin başarısı. */
   questions?: MockExamQuestionResult[];
+  /** #1446: aynı şablondan bundan önce bitirilen son deneme; yoksa null. */
+  previous?: MockExamPreviousResult | null;
+  /** #1446: aynı şablondaki son en çok 6 denemenin toplam neti, eskiden yeniye; son nokta bu deneme. */
+  history?: MockExamHistoryPoint[];
+}
+
+/** #1446: kıyas için önceki deneme. */
+export interface MockExamPreviousResult {
+  id: number;
+  name: string;
+  finishedAt: string;
+  net: number;
+  sections: MockExamScore[];
+}
+
+/** #1446: geçmiş çizgisinde bir deneme. */
+export interface MockExamHistoryPoint {
+  id: number;
+  name: string;
+  finishedAt: string;
+  net: number;
 }
 
 export interface MockExamQuestionResult {
@@ -142,6 +163,10 @@ export interface MockExamQuestionResult {
   number: number;
   outcome: 'correct' | 'wrong' | 'blank';
   stats: QuestionAnswerStats | null;
+  /** #1446: sorunun konusu; sınıflandırılmamışsa null. */
+  topicId?: number | null;
+  topicName?: string | null;
+  subjectId?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })

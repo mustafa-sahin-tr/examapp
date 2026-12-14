@@ -561,8 +561,52 @@ public sealed class MockExamService(AppDbContext db, IQuestionTestLinkService li
         var result = await BuildResultAsync(exam, student.Id, now, ct);
         result.Ranking = await RankingAsync(exam, result, now, ct);
         if (result.Complete)
+        {
             result.Questions = await QuestionResultsAsync(exam, student.Id, now, ct);
+            await AddOwnHistoryAsync(exam, result, student.Id, now, ct);
+        }
         return result;
+    }
+
+    /// <summary>#1446: sonuç ekranında öğrencinin kendi geçmişi; ilk 5 önceki deneme + bu deneme.</summary>
+    public const int OwnHistoryLength = 6;
+
+    /// <summary>
+    /// #1446: aynı şablondan bundan önce bitirilmiş denemeler (bitiş zamanına göre; eşitlikte küçük id önce). Önceki denemenin ders
+    /// netleri tam sonuçtan, geçmiş çizgisi toplam netlerden gelir.
+    /// </summary>
+    private async Task AddOwnHistoryAsync(MockExam exam, MockExamResultDto result, int studentId, DateTime now, CancellationToken ct)
+    {
+        var attempts = await CompleteAttemptsAsync(studentId, [exam.ExamTemplate.Code], now, ct);
+        var current = attempts.FirstOrDefault(a => a.Id == exam.Id);
+        if (current.Id == 0)
+            return;
+        var history = attempts
+            .Where(a => a.FinishedAt < current.FinishedAt || (a.FinishedAt == current.FinishedAt && a.Id < current.Id))
+            .OrderBy(a => a.FinishedAt).ThenBy(a => a.Id)
+            .TakeLast(OwnHistoryLength - 1)
+            .ToList();
+
+        var ids = history.Select(a => a.Id).ToList();
+        var exams = await db.Set<MockExam>().AsNoTracking()
+            .Include(e => e.ExamTemplate)
+            .Include(e => e.Sessions).ThenInclude(s => s.TemplateSession).ThenInclude(s => s.Sections)
+            .Where(e => ids.Contains(e.Id))
+            .ToDictionaryAsync(e => e.Id, ct);
+
+        foreach (var attempt in history)
+        {
+            if (!exams.TryGetValue(attempt.Id, out var past))
+                continue;
+            var pastResult = await BuildResultAsync(past, studentId, now, ct);
+            result.History.Add(new MockExamHistoryPointDto { Id = past.Id, Name = past.Name, FinishedAt = attempt.FinishedAt, Net = pastResult.Net });
+            if (attempt.Id == history[^1].Id)
+                result.Previous = new MockExamPreviousResultDto
+                {
+                    Id = past.Id, Name = past.Name, FinishedAt = attempt.FinishedAt, Net = pastResult.Net, Sections = pastResult.Sections,
+                };
+        }
+        result.History.Add(new MockExamHistoryPointDto { Id = exam.Id, Name = exam.Name, FinishedAt = current.FinishedAt, Net = result.Net });
     }
 
     public async Task<List<MockExamResultDto>> GetLatestCompleteResultsAsync(int studentId, IReadOnlyCollection<string> templateCodes, CancellationToken ct)
@@ -797,9 +841,14 @@ public sealed class MockExamService(AppDbContext db, IQuestionTestLinkService li
         var questionIds = items.Select(i => i.QuestionId).Distinct().ToList();
         var questions = await db.Questions.AsNoTracking().IgnoreQueryFilters()
             .Where(q => questionIds.Contains(q.Id))
-            .Select(q => new { q.Id, q.CorrectAnswerId, q.IsDeleted })
+            .Select(q => new { q.Id, q.CorrectAnswerId, q.IsDeleted, q.TopicId, q.SubjectId })
             .ToDictionaryAsync(q => q.Id, ct);
         var stats = await QuestionAnswerStatsReader.ReadAsync(db, questionIds, now, worksheetIds, ct);
+        // #1446: konu adları ayrı küçük sorgu (silinmiş konu da adıyla gelir).
+        var topicIds = questions.Values.Where(q => q.TopicId != null).Select(q => q.TopicId!.Value).Distinct().ToList();
+        var topicNames = await db.Topics.AsNoTracking().IgnoreQueryFilters()
+            .Where(t => topicIds.Contains(t.Id))
+            .ToDictionaryAsync(t => t.Id, t => t.Name, ct);
 
         return items
             .Where(i => sections.ContainsKey(i.ExamTemplateSectionId))
@@ -821,6 +870,9 @@ public sealed class MockExamService(AppDbContext db, IQuestionTestLinkService li
                     Number = i.Order,
                     Outcome = outcome,
                     Stats = stats.GetValueOrDefault(i.QuestionId),
+                    TopicId = question?.TopicId,
+                    TopicName = question?.TopicId is { } topicId ? topicNames.GetValueOrDefault(topicId) : null,
+                    SubjectId = question?.SubjectId,
                 };
             })
             .ToList();

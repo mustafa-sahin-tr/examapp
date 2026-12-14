@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
-import { MockExamResult, MockExamService, StudentMockExam, StudentMockExamSession } from '../../services/mock-exam.service';
+import { MockExamResult, MockExamScore, MockExamService, StudentMockExam, StudentMockExamSession } from '../../services/mock-exam.service';
 import { TestService } from '../../services/test.service';
 import { entitlementLimitOf } from '../../models/subscription';
+import { isPersonalBest, lostNetByTopic, sectionDelta, sparklinePath, totalDelta, wrongCost } from './mock-exam-insights';
 
 /** Issue #693: öğrencinin denemeleri. Her oturum ayrı başlar, süresi sunucuda işler. #901: boş durum denemeyi anlatır. */
 @Component({
@@ -167,6 +168,23 @@ export class StudentMockExamsComponent {
           <p class="me-note">{{ t('result.rankAsOf') }}</p>
         }
 
+        <!-- #1446: başkalarıyla değil, öğrencinin kendi önceki denemesiyle kıyas. -->
+        @if (delta() !== null) {
+          <div class="me-self" [class.me-self--down]="delta()! < 0" data-testid="mock-self-compare">
+            @if (spark(); as line) {
+              <svg class="me-self__spark" width="120" height="40" viewBox="0 0 120 40" role="img"
+                [attr.aria-label]="t('result.self.trendLabel', { count: current.history!.length })">
+                <path [attr.d]="line.d" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <circle [attr.cx]="line.lastX" [attr.cy]="line.lastY" r="4.5" />
+              </svg>
+            }
+            <div class="me-self__text">
+              <strong>{{ t(deltaKey(), { net: (absDelta() | number: '1.0-2') }) }}</strong>
+              <span>{{ t('result.self.since', { name: current.previous!.name }) }}@if (best()) { · {{ t('result.self.best', { count: current.history!.length }) }}}</span>
+            </div>
+          </div>
+        }
+
         <mat-card class="me-card">
           <mat-card-content>
             <table class="me-table">
@@ -177,6 +195,9 @@ export class StudentMockExamsComponent {
                   <th scope="col">{{ t('result.wrong') }}</th>
                   <th scope="col">{{ t('result.blank') }}</th>
                   <th scope="col">{{ t('result.net') }}</th>
+                  @if (current.previous) {
+                    <th scope="col">{{ t('result.self.column') }}</th>
+                  }
                 </tr>
               </thead>
               <tbody>
@@ -196,6 +217,15 @@ export class StudentMockExamsComponent {
                       <td>{{ section.blank }}</td>
                       <td><b>{{ section.net | number: '1.0-2' }}</b></td>
                     }
+                    @if (current.previous) {
+                      <td>
+                        @if (sectionDeltaOf(section); as d) {
+                          <span class="me-delta" [class.me-delta--up]="d > 0" [class.me-delta--down]="d < 0">{{ d > 0 ? '↑ +' : '↓ −' }}{{ abs(d) | number: '1.0-2' }}</span>
+                        } @else if (sectionDeltaOf(section) === 0) {
+                          <span class="me-delta">{{ t('result.self.same') }}</span>
+                        }
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>
@@ -206,11 +236,45 @@ export class StudentMockExamsComponent {
                   <td>{{ current.wrong }}</td>
                   <td>{{ current.blank }}</td>
                   <td><b>{{ current.net | number: '1.0-2' }}</b></td>
+                  @if (current.previous) {
+                    <td></td>
+                  }
                 </tr>
               </tfoot>
             </table>
+            @if (cost() > 0) {
+              <p class="me-note me-cost" data-testid="mock-wrong-cost">
+                {{ t('result.self.wrongCost', { wrong: current.wrong, net: (cost() | number: '1.0-2'), count: current.wrongAnswersPerCorrect }) }}
+              </p>
+            }
           </mat-card-content>
         </mat-card>
+
+        <!-- #1446: netin en çok gittiği konular; her biri o konuda pratiğe gider. -->
+        @if (lost().length) {
+          <mat-card class="me-card" data-testid="mock-lost-topics">
+            <mat-card-content>
+              <h2 class="me-subtitle">{{ t('result.lost.title') }}</h2>
+              <ul class="me-lost">
+                @for (topic of lost(); track topic.topicId) {
+                  <li>
+                    <a class="me-lost__item" routerLink="/practice"
+                      [queryParams]="topic.subjectId ? { subjectId: topic.subjectId, topicId: topic.topicId } : { topicId: topic.topicId }"
+                      [attr.aria-label]="t('result.lost.practice', { topic: topic.topicName })">
+                      <span class="me-lost__head">
+                        <strong>{{ topic.topicName }}</strong>
+                        <span class="me-lost__net">−{{ topic.lostNet | number: '1.0-2' }} {{ t('result.net') }}</span>
+                      </span>
+                      <span class="me-lost__bar" aria-hidden="true"><span [style.width.%]="lostWidth(topic.lostNet)"></span></span>
+                      <span class="me-note">{{ topic.sectionName }} · {{ t('result.lost.counts', { wrong: topic.wrong, blank: topic.blank }) }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+              <p class="me-note">{{ t('result.lost.note') }}</p>
+            </mat-card-content>
+          </mat-card>
+        }
 
         <!-- #1094: madde başına cevabın ve denemeyi bitirenlerin başarısı (doğru şık gösterilmez). -->
         @if (current.questions?.length) {
@@ -261,6 +325,44 @@ export class MockExamResultComponent implements OnInit {
 
   readonly result = signal<MockExamResult | null>(null);
   readonly failed = signal(false);
+
+  // #1446: kendi geçmişiyle kıyas ve konu bazında kayıp.
+  readonly delta = computed(() => {
+    const r = this.result();
+    return r?.complete ? totalDelta(r) : null;
+  });
+  readonly absDelta = computed(() => Math.abs(this.delta() ?? 0));
+  readonly deltaKey = computed(() => {
+    const d = this.delta() ?? 0;
+    return d > 0 ? 'result.self.up' : d < 0 ? 'result.self.down' : 'result.self.flat';
+  });
+  readonly best = computed(() => {
+    const r = this.result();
+    return !!r && isPersonalBest(r);
+  });
+  readonly spark = computed(() => sparklinePath((this.result()?.history ?? []).map((h) => h.net)));
+  readonly lost = computed(() => {
+    const r = this.result();
+    return r?.complete ? lostNetByTopic(r) : [];
+  });
+  readonly cost = computed(() => {
+    const r = this.result();
+    return r?.complete ? wrongCost(r) : 0;
+  });
+
+  sectionDeltaOf(section: MockExamScore): number | null {
+    const r = this.result();
+    return r ? sectionDelta(r, section) : null;
+  }
+
+  abs(n: number): number {
+    return Math.abs(n);
+  }
+
+  lostWidth(net: number): number {
+    const max = this.lost()[0]?.lostNet ?? 0;
+    return max > 0 ? (net / max) * 100 : 0;
+  }
 
   ngOnInit(): void {
     this.service.getResult(Number(this.route.snapshot.paramMap.get('id'))).subscribe({ next: (r) => this.result.set(r), error: () => this.failed.set(true) });

@@ -602,3 +602,135 @@
 .me-outcome--blank {
   color: var(--ms-text-medium);
 }
+
+// #1446: kendi önceki denemesiyle kıyas.
+.me-self {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--ms-success-surface-weak);
+  color: var(--ms-success-text);
+
+  &__spark {
+    flex-shrink: 0;
+
+    path {
+      stroke: var(--ms-success-border);
+    }
+
+    circle {
+      fill: var(--ms-success-border);
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+      font-family: var(--mainFontFamily);
+      font-size: 1.25rem;
+    }
+  }
+
+  &--down {
+    background: var(--ms-surface-medium);
+    color: var(--ms-text);
+
+    .me-self__spark path {
+      stroke: var(--ms-text-medium);
+    }
+
+    .me-self__spark circle {
+      fill: var(--ms-text-medium);
+    }
+  }
+}
+
+.me-delta {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--ms-surface-medium);
+  color: var(--ms-text-medium);
+
+  &--up {
+    background: var(--ms-success-surface);
+    color: var(--ms-success-text);
+  }
+
+  &--down {
+    background: var(--ms-danger-surface);
+    color: var(--ms-danger-text);
+  }
+}
+
+.me-cost {
+  margin-top: 12px;
+}
+
+// #1446: neti nereden kaybettin.
+.me-subtitle {
+  margin: 0 0 12px;
+  font-family: var(--mainFontFamily);
+  font-size: 1.125rem;
+}
+
+.me-lost {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 44px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--ms-border);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--ms-action-border);
+    }
+  }
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  &__net {
+    font-weight: 700;
+    color: var(--ms-danger-text-medium);
+    white-space: nowrap;
+  }
+
+  &__bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--ms-surface-medium);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--ms-danger-border);
+    }
+  }
+}

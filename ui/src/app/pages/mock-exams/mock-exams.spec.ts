@@ -538,6 +538,62 @@ describe('mock exam screens', () => {
       expect(view().querySelector('[data-testid="mock-questions"]')).toBeNull();
     });
 
+    // #1446: kendi geçmişiyle kıyas ve konu bazında kayıp.
+    const complete: MockExamResult = {
+      ...result, complete: true, net: 14, wrong: 3,
+      sections: [result.sections[0], { groupName: null, name: 'Matematik', questionCount: 20, correct: 10, wrong: 0, blank: 10, net: 10, pending: false }],
+      previous: {
+        id: 4, name: 'Deneme 4', finishedAt: '2026-12-01T10:00:00Z', net: 11,
+        sections: [
+          { groupName: null, name: 'Türkçe', questionCount: 20, correct: 12, wrong: 3, blank: 5, net: 11, pending: false },
+          { groupName: null, name: 'Matematik', questionCount: 20, correct: 10, wrong: 0, blank: 10, net: 10, pending: false },
+        ],
+      },
+      history: [
+        { id: 3, name: 'Deneme 3', finishedAt: '2026-11-20T10:00:00Z', net: 9 },
+        { id: 4, name: 'Deneme 4', finishedAt: '2026-12-01T10:00:00Z', net: 11 },
+        { id: 5, name: 'Deneme', finishedAt: '2026-12-14T10:00:00Z', net: 14 },
+      ],
+      questions: [
+        { groupName: null, sectionName: 'Türkçe', number: 1, outcome: 'wrong', stats: null, topicId: 7, topicName: 'Paragraf', subjectId: 1 },
+        { groupName: null, sectionName: 'Matematik', number: 1, outcome: 'blank', stats: null, topicId: 8, topicName: 'Kesirler', subjectId: 2 },
+        { groupName: null, sectionName: 'Matematik', number: 2, outcome: 'blank', stats: null, topicId: 8, topicName: 'Kesirler', subjectId: 2 },
+        { groupName: null, sectionName: 'Matematik', number: 3, outcome: 'wrong', stats: null, topicId: null, topicName: null, subjectId: null },
+        { groupName: null, sectionName: 'Türkçe', number: 2, outcome: 'correct', stats: null, topicId: 7, topicName: 'Paragraf', subjectId: 1 },
+      ],
+    };
+
+    it('previousAttempt_ShowsTheChangeAndPersonalBest_issue1446', () => {
+      const el = view(complete);
+
+      const banner = el.querySelector('[data-testid="mock-self-compare"]')!;
+      expect(banner.textContent).toContain('+3 net');
+      expect(banner.textContent).toContain('Deneme 4');
+      expect(banner.textContent).toContain('son 3 denemenin en iyisi');
+      expect(banner.querySelector('path')?.getAttribute('d')).toMatch(/^M/);
+      const turkish = Array.from(el.querySelectorAll('tbody tr')).find((r) => r.textContent?.includes('Türkçe'))!;
+      expect(turkish.querySelector('.me-delta--up')?.textContent?.trim()).toBe('↑ +3');
+      const math = Array.from(el.querySelectorAll('tbody tr')).find((r) => r.textContent?.includes('Matematik'))!;
+      expect(math.querySelector('.me-delta')?.textContent?.trim()).toBe(tr.result.self.same);
+    });
+
+    it('noPreviousAttempt_HidesTheComparison_issue1446', () => {
+      const el = view({ ...complete, previous: null, history: [] });
+      expect(el.querySelector('[data-testid="mock-self-compare"]')).toBeNull();
+      expect(el.textContent).not.toContain(tr.result.self.column);
+    });
+
+    it('lostTopics_OrderedByLostNetAndLinkToPractice_issue1446', () => {
+      const el = view(complete);
+
+      const items = Array.from(el.querySelectorAll('[data-testid="mock-lost-topics"] .me-lost__item'));
+      expect(items.map((i) => i.querySelector('strong')?.textContent)).toEqual(['Kesirler', 'Paragraf']);
+      expect(items[0].querySelector('.me-lost__net')?.textContent).toContain('2');
+      expect(items[1].querySelector('.me-lost__net')?.textContent).toMatch(/1[.,]33/);
+      expect(items[0].getAttribute('href')).toBe('/practice?subjectId=2&topicId=8');
+      expect(el.querySelector('[data-testid="mock-wrong-cost"]')?.textContent).toContain('3 yanlışın 1 net götürdü');
+    });
+
     it('showsTheWrongAnswerRule', () => {
       expect(view().textContent).toContain(tr.result.rule.replace('{{count}}', '3'));
     });

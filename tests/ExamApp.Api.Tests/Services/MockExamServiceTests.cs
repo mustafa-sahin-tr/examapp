@@ -461,6 +461,72 @@ public class MockExamServiceTests : IDisposable
         questions[^1].Stats.ShouldBeNull();
     }
 
+    // ---- #1446: kendi geçmişiyle kıyas ve konu
+
+    [Fact]
+    public async Task Result_compares_with_the_students_previous_attempt_of_the_same_template_issue1446()
+    {
+        var first = await FilledAsync(ExamTemplateSeed.TytId);
+        await UseAsync(s => s.PublishAsync(first.Id, true, TeacherId, false, default));
+        var second = await FilledAsync(ExamTemplateSeed.TytId);
+        await UseAsync(s => s.PublishAsync(second.Id, true, TeacherId, false, default));
+        var section = first.Sessions[0].Sections[0].Name;
+
+        // Başka şablondaki deneme kıyasa girmez.
+        var lgs = await FilledAsync(ExamTemplateSeed.LgsId);
+        await UseAsync(s => s.PublishAsync(lgs.Id, true, TeacherId, false, default));
+
+        await SolveAsync(first.Sessions[0], new() { [section] = (3, 0) });
+        (await UseAsync(s => s.GetResultAsync(first.Id, _student, default)))!.Previous.ShouldBeNull();
+        await SolveAsync(lgs.Sessions[0], new() { ["Türkçe"] = (5, 0) });
+        await SolveAsync(lgs.Sessions[1], []);
+        await SolveAsync(second.Sessions[0], new() { [section] = (6, 0) });
+
+        var result = (await UseAsync(s => s.GetResultAsync(second.Id, _student, default)))!;
+
+        result.Previous.ShouldNotBeNull();
+        result.Previous.Id.ShouldBe(first.Id);
+        result.Previous.Net.ShouldBe(3m);
+        result.Previous.Sections.Single(x => x.Name == section).Net.ShouldBe(3m);
+        result.History.Select(h => (h.Id, h.Net)).ShouldBe([(first.Id, 3m), (second.Id, 6m)]);
+
+        // Önceki denemenin sonucu sonradan çözüleni göstermez.
+        var older = (await UseAsync(s => s.GetResultAsync(first.Id, _student, default)))!;
+        older.Previous.ShouldBeNull();
+        older.History.ShouldHaveSingleItem().Id.ShouldBe(first.Id);
+    }
+
+    [Fact]
+    public async Task Result_questions_carry_their_topic_issue1446()
+    {
+        var exam = await FilledAsync(ExamTemplateSeed.TytId);
+        await UseAsync(s => s.PublishAsync(exam.Id, true, TeacherId, false, default));
+        var session = exam.Sessions.ShouldHaveSingleItem();
+        var section = session.Sections[0];
+        int topicId, subjectId;
+        await using (var ctx = _db.NewContext())
+        {
+            var subject = new Subject { Name = "Matematik" };
+            ctx.Add(subject);
+            await ctx.SaveChangesAsync();
+            var topic = new Topic { Name = "Kesirler", SubjectId = subject.Id, GradeId = _gradeId };
+            ctx.Add(topic);
+            await ctx.SaveChangesAsync();
+            (topicId, subjectId) = (topic.Id, subject.Id);
+            var question = await ctx.Questions.SingleAsync(q => q.Id == section.QuestionIds[0]);
+            question.TopicId = topicId;
+            question.SubjectId = subjectId;
+            await ctx.SaveChangesAsync();
+        }
+        await SolveAsync(session, new() { [section.Name] = (0, 1) });
+
+        var questions = (await UseAsync(s => s.GetResultAsync(exam.Id, _student, default)))!.Questions;
+
+        var first = questions[0];
+        (first.Outcome, first.TopicId, first.TopicName, first.SubjectId).ShouldBe(("wrong", (int?)topicId, "Kesirler", (int?)subjectId));
+        questions[1].TopicId.ShouldBeNull();
+    }
+
     [Fact]
     public async Task Question_stats_count_each_students_first_finished_answer_once()
     {

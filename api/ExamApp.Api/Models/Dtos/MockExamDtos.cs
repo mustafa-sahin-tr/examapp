@@ -220,6 +220,36 @@ public class MockExamResultDto
 
     /// <summary>#1094: yalnız tek sonuç ucunda ve sonuç tamamsa dolu; ders ve ders içi sırayla.</summary>
     public List<MockExamQuestionResultDto> Questions { get; set; } = [];
+
+    /// <summary>
+    /// #1446: aynı şablondan, bundan önce bitirilmiş son deneme (toplam ve ders netleri). Yalnız tek sonuç ucunda ve sonuç tamamsa;
+    /// önceki deneme yoksa null. Kıyas başka öğrencilerle değil, öğrencinin kendi geçmişiyle.
+    /// </summary>
+    public MockExamPreviousResultDto? Previous { get; set; }
+
+    /// <summary>#1446: aynı şablondaki son en çok 6 tamamlanmış denemenin toplam neti, eskiden yeniye; son nokta bu deneme.</summary>
+    public List<MockExamHistoryPointDto> History { get; set; } = [];
+}
+
+/// <summary>#1446: kıyas için önceki deneme.</summary>
+public class MockExamPreviousResultDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public DateTime FinishedAt { get; set; }
+    public decimal Net { get; set; }
+
+    /// <summary>Ders netleri; bu denemenin dersleriyle <c>GroupName</c> + <c>Name</c> üzerinden eşlenir.</summary>
+    public List<MockExamScoreDto> Sections { get; set; } = [];
+}
+
+/// <summary>#1446: geçmiş çizgisinde bir deneme.</summary>
+public class MockExamHistoryPointDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public DateTime FinishedAt { get; set; }
+    public decimal Net { get; set; }
 }
 
 /// <summary>#1094: öğrencinin bir maddeye cevabı ve denemeyi çözenlerin o maddedeki başarısı (doğru şık gösterilmez).</summary>
@@ -235,6 +265,13 @@ public class MockExamQuestionResultDto
     public string Outcome { get; set; } = string.Empty;
 
     public QuestionAnswerStatsDto? Stats { get; set; }
+
+    /// <summary>#1446: sorunun konusu ("neti nereden kaybettin"); sınıflandırılmamış soruda null.</summary>
+    public int? TopicId { get; set; }
+    public string? TopicName { get; set; }
+
+    /// <summary>#1446: konunun dersi (sorunun ders alanı); pratik bağlantısı için.</summary>
+    public int? SubjectId { get; set; }
 }
 
 /// <summary>

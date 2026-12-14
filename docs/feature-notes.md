@@ -909,12 +909,16 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
   aralığı bugünü kapsayan çalışma sayfaları; haftalık planın yapılmamış ilk 2 görevi; günün soruları; tekrar zamanı gelen kartlar.
   Bugün biten iş "Bitti" olarak altta kalır. Sıra: yapılmamış, acil, tür. Tahmini süre: program dakikası, günün soruları soru × 1,5 dk,
   kartlar 4 kart / dk.
-- Sonraki dilimler: haftalık seri + dondurma hakkı, plan sorusu ve odak modu.
 - **Dilim 2 — haftalık seri:** `GET /api/exam/student/me/weekly-streak` (öğrenci, plan kapısı yok). Ek tablo yok: son 52 haftanın
   cevaplarından (test + pratik, boş sayılmaz; `StudentAnswerReader`) yerel güne göre çalışılan günler. Kural `WeeklyStreakRules`: hafta
   Pazartesi başlar, haftada 4 gün = tamam; art arda 4 tamam hafta 1 dondurma hakkı (en çok 2); eksik hafta seri sürerken bir hakkı
   harcar (seri bozulmaz, artmaz), hak yoksa seri sıfırlanır; bu hafta tamamsa seriye eklenir, değilse hafta bitene kadar seri bekler.
   Bugün ekranının başlığında: seri, bu haftanın günleri, hak sayısı, "geçen hafta bir hakkın seriyi korudu".
+
+- **Dilim 3 — çalışma niyeti ve odak modu:** `StudentStudyIntentions` (öğrenci başına tek satır, migration `AddStudentStudyIntentions`):
+  ne zaman (80), nerede (80), engel (120), "o zaman" (200); `GET|PUT /api/exam/student/me/study-intention` (yoksa / hepsi boşsa 204,
+  boş PUT siler; uzun metin kesilir). Bugün ekranında kart: boşken soru, doluyken "Eğer … olursa, o zaman …" satırı. Odak modu
+  (`FocusTimerComponent`): 25 dk çalışma / 5 dk mola döngüsü, tam ekran, destekleyen tarayıcıda Screen Wake Lock; sayaç yenilemede sıfırlanır.
 
 ## Haftam (#1451, epic #1453)
 

@@ -79,5 +79,34 @@
     "title": "Your week is ready",
     "body": "A short look back at last week.",
     "link": "See my last week"
+  },
+  "plan": {
+    "title": "Your study plan",
+    "prompt": "Writing when and where you will study, and what could get in the way, makes it easier to start.",
+    "start": "Write my plan",
+    "when": "When",
+    "where": "Where",
+    "obstacle": "What could get in the way",
+    "then": "Then what will you do",
+    "whenHint": "e.g. after school, 17:30",
+    "whereHint": "e.g. at my desk",
+    "obstacleHint": "e.g. my phone",
+    "thenHint": "e.g. I finish 5 questions first",
+    "ifThen": "If {{obstacle}} happens, then {{then}}.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Change the plan",
+    "error": "Could not save the plan. Try again."
+  },
+  "focus": {
+    "title": "Focus mode",
+    "body": "25 min work, 5 min break; the screen stays on",
+    "work": "Focus",
+    "break": "Break",
+    "remaining": "{{time}} left",
+    "rounds": "Rounds done: {{count}}",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Finish"
   }
 }

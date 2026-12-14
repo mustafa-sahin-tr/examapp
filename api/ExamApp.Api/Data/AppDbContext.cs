@@ -309,6 +309,7 @@ public class AppDbContext : DbContext
     public DbSet<ParentConsent> ParentConsents { get; set; } // issue #438
     public DbSet<StudentBadgeProjection> StudentBadgeProjections { get; set; } // issue #422
     public DbSet<StudentDailyXp> StudentDailyXps { get; set; } // issue #422
+    public DbSet<StudentStudyIntention> StudentStudyIntentions { get; set; } // issue #1450
     public DbSet<QuestionAnswerStat> QuestionAnswerStats { get; set; } // issue #526
     public DbSet<QuestionChoiceStat> QuestionChoiceStats { get; set; } // issue #528
     public DbSet<TopicAnswerStat> TopicAnswerStats { get; set; } // issue #533
@@ -615,6 +616,17 @@ public class AppDbContext : DbContext
         {
             e.HasIndex(d => new { d.StudentId, d.Day }).IsUnique();
             e.HasOne(d => d.Student).WithMany().HasForeignKey(d => d.StudentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Issue #1450: öğrenci başına tek çalışma niyeti.
+        modelBuilder.Entity<StudentStudyIntention>(e =>
+        {
+            e.HasIndex(i => i.StudentId).IsUnique();
+            e.HasOne(i => i.Student).WithMany().HasForeignKey(i => i.StudentId).OnDelete(DeleteBehavior.Cascade);
+            e.Property(i => i.When).HasMaxLength(StudentStudyIntention.WhenMax);
+            e.Property(i => i.Where).HasMaxLength(StudentStudyIntention.WhereMax);
+            e.Property(i => i.Obstacle).HasMaxLength(StudentStudyIntention.ObstacleMax);
+            e.Property(i => i.Then).HasMaxLength(StudentStudyIntention.ThenMax);
         });
 
         modelBuilder.Entity<ParentAccessAudit>(e =>

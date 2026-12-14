@@ -94,6 +94,67 @@
       }
     </ol>
   }
+  <!-- Issue #1450 dilim 3: çalışma niyeti (ne zaman, nerede, engel → o zaman) ve odak modu. -->
+  @if (items() !== null) {
+    <div class="td__extras">
+      <section class="td__plan" data-testid="today-plan" aria-labelledby="td-plan-title">
+        <h2 id="td-plan-title">{{ t('plan.title') }}</h2>
+        @if (editingIntention()) {
+          <form class="td__plan-form" (ngSubmit)="saveIntention()">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('plan.when') }}</mat-label>
+              <input matInput name="when" [maxlength]="max.when" [ngModel]="draft().when" (ngModelChange)="setDraft('when', $event)"
+                [placeholder]="t('plan.whenHint')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('plan.where') }}</mat-label>
+              <input matInput name="where" [maxlength]="max.where" [ngModel]="draft().where" (ngModelChange)="setDraft('where', $event)"
+                [placeholder]="t('plan.whereHint')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('plan.obstacle') }}</mat-label>
+              <input matInput name="obstacle" [maxlength]="max.obstacle" [ngModel]="draft().obstacle" (ngModelChange)="setDraft('obstacle', $event)"
+                [placeholder]="t('plan.obstacleHint')" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ t('plan.then') }}</mat-label>
+              <input matInput name="then" [maxlength]="max.then" [ngModel]="draft().then" (ngModelChange)="setDraft('then', $event)"
+                [placeholder]="t('plan.thenHint')" />
+            </mat-form-field>
+            @if (intentionError()) {
+              <p class="td__error" role="alert">{{ t('plan.error') }}</p>
+            }
+            <div class="td__plan-actions">
+              <button mat-flat-button type="submit" [disabled]="savingIntention()">{{ t('plan.save') }}</button>
+              <button mat-button type="button" (click)="editingIntention.set(false)">{{ t('plan.cancel') }}</button>
+            </div>
+          </form>
+        } @else if (intention(); as i) {
+          <dl class="td__plan-list">
+            @if (i.when) { <dt>{{ t('plan.when') }}</dt><dd>{{ i.when }}</dd> }
+            @if (i.where) { <dt>{{ t('plan.where') }}</dt><dd>{{ i.where }}</dd> }
+            @if (i.obstacle) { <dt>{{ t('plan.obstacle') }}</dt><dd>{{ i.obstacle }}</dd> }
+          </dl>
+          @if (i.obstacle && i.then) {
+            <p class="td__ifthen" data-testid="today-ifthen">{{ t('plan.ifThen', { obstacle: i.obstacle, then: i.then }) }}</p>
+          }
+          <button mat-button type="button" (click)="editIntention()">{{ t('plan.edit') }}</button>
+        } @else {
+          <p class="td__muted">{{ t('plan.prompt') }}</p>
+          <button mat-stroked-button type="button" data-testid="today-plan-start" (click)="editIntention()">{{ t('plan.start') }}</button>
+        }
+      </section>
+
+      <button class="td__focus" type="button" data-testid="today-focus" (click)="focusOpen.set(true)">
+        <span class="td__focus-ring" aria-hidden="true">25</span>
+        <span><strong>{{ t('focus.title') }}</strong><span>{{ t('focus.body') }}</span></span>
+      </button>
+    </div>
+  }
+  @if (focusOpen()) {
+    <app-focus-timer (closed)="focusOpen.set(false)" />
+  }
+
   @if (!weekStoryFresh()) {
     <a class="td__story-link" routerLink="/my-week" data-testid="today-my-week-link">{{ t('story.link') }}</a>
   }

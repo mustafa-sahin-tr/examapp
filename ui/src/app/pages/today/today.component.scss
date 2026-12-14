@@ -285,3 +285,114 @@
   color: var(--ms-action-text);
   font-weight: 600;
 }
+
+// Issue #1450 dilim 3: çalışma niyeti ve odak modu.
+.td__extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.td__plan {
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+    font-family: var(--mainFontFamily);
+    font-size: 1.0625rem;
+  }
+}
+
+.td__plan-form {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.td__plan-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.td__plan-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 6px;
+  font-size: 0.875rem;
+
+  dt {
+    color: var(--ms-text-weak);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.td__ifthen {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ms-surface-medium);
+  color: var(--ms-action-text);
+  font-size: 0.875rem;
+}
+
+.td__error {
+  margin: 0;
+  color: var(--ms-danger-text);
+}
+
+.td__focus {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 0;
+  background: var(--ms-surface-inverse);
+  color: var(--ms-text-inverse);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span {
+      font-size: 0.8125rem;
+      opacity: 0.8;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ms-action-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.td__focus-ring {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 3px solid var(--ms-action-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mainFontFamily);
+  font-weight: 800;
+}

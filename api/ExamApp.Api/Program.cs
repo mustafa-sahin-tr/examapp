@@ -463,6 +463,7 @@ builder.Services.AddScoped<ExamApp.Api.Services.TopicPerformance.ITopicProgressT
 builder.Services.AddScoped<ExamApp.Api.Services.TopicPerformance.IProgressMapService, ExamApp.Api.Services.TopicPerformance.ProgressMapService>(); // issue #1447
 builder.Services.AddScoped<ExamApp.Api.Services.Streaks.IWeeklyStreakService, ExamApp.Api.Services.Streaks.WeeklyStreakService>(); // issue #1450
 builder.Services.AddScoped<ExamApp.Api.Services.Streaks.IWeekSummaryService, ExamApp.Api.Services.Streaks.WeekSummaryService>(); // issue #1451
+builder.Services.AddScoped<ExamApp.Api.Services.Streaks.IStudyIntentionService, ExamApp.Api.Services.Streaks.StudyIntentionService>(); // issue #1450
 builder.Services.AddScoped<ExamApp.Api.Services.StudentQuestions.IStudentQuestionExplainService, ExamApp.Api.Services.StudentQuestions.StudentQuestionExplainService>(); // issue #510
 builder.Services.AddOptions<ExamApp.Api.Services.TopicPerformance.LearningOutcomeMasteryOptions>() // issue #696
     .BindConfiguration(ExamApp.Api.Services.TopicPerformance.LearningOutcomeMasteryOptions.SectionName)

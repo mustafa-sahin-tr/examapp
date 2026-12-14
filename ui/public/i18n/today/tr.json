@@ -79,5 +79,34 @@
     "title": "Haftam hazır",
     "body": "Geçen haftanın kısa özeti: neler başardın?",
     "link": "Geçen haftamı gör"
+  },
+  "plan": {
+    "title": "Çalışma planın",
+    "prompt": "Ne zaman ve nerede çalışacağını, seni neyin engelleyebileceğini yazmak çalışmayı kolaylaştırır.",
+    "start": "Planımı yaz",
+    "when": "Ne zaman",
+    "where": "Nerede",
+    "obstacle": "Seni ne engelleyebilir",
+    "then": "O zaman ne yaparsın",
+    "whenHint": "Örn. okuldan sonra 17:30",
+    "whereHint": "Örn. odamda, masada",
+    "obstacleHint": "Örn. telefon",
+    "thenHint": "Örn. önce 5 soruyu bitiririm",
+    "ifThen": "Eğer {{obstacle}} olursa, o zaman {{then}}.",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "edit": "Planı değiştir",
+    "error": "Plan kaydedilemedi. Tekrar dene."
+  },
+  "focus": {
+    "title": "Odak modu",
+    "body": "25 dk çalış, 5 dk mola; ekran açık kalır",
+    "work": "Odaklan",
+    "break": "Mola",
+    "remaining": "Kalan süre {{time}}",
+    "rounds": "Tamamlanan tur: {{count}}",
+    "pause": "Duraklat",
+    "resume": "Devam et",
+    "stop": "Bitir"
   }
 }

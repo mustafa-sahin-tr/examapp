@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -20,6 +20,9 @@ describe('TodayComponent (#1450)', () => {
   const plan = { current: vi.fn(() => of(null)) };
   const flashcards = { getDueSummary: vi.fn(() => of({ count: 4, nextDueDay: null, nextDueCount: 0 })) };
   let features: string[] = [];
+  let intention: unknown = null;
+  let lastFixture: ComponentFixture<TodayComponent>;
+  const saveIntention = vi.fn((v: unknown) => of(v));
 
   function render(): HTMLElement {
     TestBed.configureTestingModule({
@@ -33,13 +36,14 @@ describe('TodayComponent (#1450)', () => {
         { provide: FlashcardService, useValue: flashcards },
         { provide: EntitlementStateService, useValue: { load: () => of(null), loaded: () => true, has: (f: string) => features.includes(f), plan: () => null } },
         { provide: AuthService, useValue: { user: () => ({ fullName: 'Deniz Kaya' }) } },
-        { provide: WeeklyStreakService, useValue: { getMine: () => of({
+        { provide: WeeklyStreakService, useValue: { getIntention: () => of(intention), saveIntention: saveIntention, getMine: () => of({
           goalDays: 4, streakWeeks: 7, bestWeeks: 9, freezesAvailable: 1, lastWeekFrozen: false,
           thisWeek: { weekStart: '2026-12-14', studiedDays: 2, met: false, days: Array.from({ length: 7 }, (_, i) => ({ day: `2026-12-${14 + i}`, studied: i < 2, isToday: i === 1, isFuture: i > 1 })) },
         }) } },
       ],
     });
     const fixture = TestBed.createComponent(TodayComponent);
+    lastFixture = fixture;
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -47,6 +51,7 @@ describe('TodayComponent (#1450)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     features = ['study-tools', 'weekly-plan'];
+    intention = null;
   });
 
   it('listsTodaysWorkWithGreetingAndMinutes', () => {
@@ -78,5 +83,30 @@ describe('TodayComponent (#1450)', () => {
     expect(box.textContent).toContain('1 dondurma hakkın var');
     expect(box.querySelectorAll('.td__day--done')).toHaveLength(2);
     expect(box.querySelector('.td__day--today')?.textContent?.trim()).toBe('Sa');
+  });
+
+  it('plan_EmptyPrompts_EditSaves', async () => {
+    const el = render();
+    expect(el.querySelector('[data-testid="today-plan"]')?.textContent).toContain('Ne zaman ve nerede');
+
+    (el.querySelector('[data-testid="today-plan-start"]') as HTMLButtonElement).click();
+    lastFixture.detectChanges();
+    const component = lastFixture.componentInstance;
+    component.setDraft('when', '17:30');
+    component.setDraft('obstacle', 'telefon');
+    component.setDraft('then', 'önce 5 soru');
+    component.saveIntention();
+    lastFixture.detectChanges();
+
+    expect(saveIntention).toHaveBeenCalledWith({ when: '17:30', where: '', obstacle: 'telefon', then: 'önce 5 soru' });
+    expect(el.querySelector('[data-testid="today-ifthen"]')?.textContent).toContain('Eğer telefon olursa');
+  });
+
+  it('plan_SavedShowsIfThenLine', () => {
+    intention = { when: '17:30', where: 'Odam', obstacle: 'telefon', then: 'önce 5 soruyu bitiririm' };
+    const el = render();
+
+    expect(el.querySelector('[data-testid="today-ifthen"]')?.textContent).toContain('Eğer telefon olursa, o zaman önce 5 soruyu bitiririm.');
+    expect(el.querySelector('[data-testid="today-focus"]')).not.toBeNull();
   });
 });

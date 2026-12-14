@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
@@ -15,6 +18,8 @@ import { ProgramService } from '../../services/program.service';
 import { StudyPlanService } from '../../services/study-plan.service';
 import { WeeklyStreakService } from '../../services/weekly-streak.service';
 import { WeeklyStreak } from '../../models/weekly-streak.model';
+import { INTENTION_MAX, StudyIntention } from '../../models/study-intention.model';
+import { FocusTimerComponent } from './focus-timer.component';
 import { TodayItem, TodaySources, buildTodayItems, remainingMinutes } from './today-items';
 
 /** Bir kaynak yüklenemezse liste o kaynaksız çizilir; diğerleri etkilenmez. */
@@ -30,7 +35,7 @@ function orNull<T>(source: Observable<T>): Observable<T | null> {
 @Component({
   selector: 'app-today',
   standalone: true,
-  imports: [RouterLink, MatButtonModule, MatIconModule, TranslocoDirective],
+  imports: [FormsModule, RouterLink, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, TranslocoDirective, FocusTimerComponent],
   providers: [provideTranslocoScope('today')],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.component.html',
@@ -50,6 +55,16 @@ export class TodayComponent implements OnInit {
   readonly items = signal<TodayItem[] | null>(null);
   /** Issue #1450 dilim 2: haftalık seri; yüklenemezse kutu çizilmez. */
   readonly streak = signal<WeeklyStreak | null>(null);
+
+  /** Issue #1450 dilim 3: çalışma niyeti (ne zaman, nerede, engel, o zaman). */
+  readonly intention = signal<StudyIntention | null>(null);
+  readonly editingIntention = signal(false);
+  readonly savingIntention = signal(false);
+  readonly intentionError = signal(false);
+  readonly draft = signal<StudyIntention>({ when: '', where: '', obstacle: '', then: '' });
+  readonly max = INTENTION_MAX;
+  /** Issue #1450 dilim 3: odak modu açık mı. */
+  readonly focusOpen = signal(false);
   readonly now = signal(new Date());
 
   readonly open = computed(() => (this.items() ?? []).filter((i) => !i.done));
@@ -83,15 +98,47 @@ export class TodayComponent implements OnInit {
             daily: orNull(this.practice.getDailySet()),
             flashcards: tools ? orNull(this.flashcards.getDueSummary()) : of(null),
             streak: orNull(this.streakApi.getMine()),
+            intention: orNull(this.streakApi.getIntention()),
           });
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((sources: TodaySources & { streak: WeeklyStreak | null }) => {
+      .subscribe((sources: TodaySources & { streak: WeeklyStreak | null; intention: StudyIntention | null }) => {
         const now = new Date();
         this.now.set(now);
         this.streak.set(sources.streak);
+        this.intention.set(sources.intention);
         this.items.set(buildTodayItems(sources, now));
+      });
+  }
+
+  editIntention(): void {
+    const current = this.intention();
+    this.draft.set({ when: current?.when ?? '', where: current?.where ?? '', obstacle: current?.obstacle ?? '', then: current?.then ?? '' });
+    this.intentionError.set(false);
+    this.editingIntention.set(true);
+  }
+
+  setDraft(field: keyof StudyIntention, value: string): void {
+    this.draft.update((d) => ({ ...d, [field]: value }));
+  }
+
+  saveIntention(): void {
+    this.savingIntention.set(true);
+    this.intentionError.set(false);
+    this.streakApi
+      .saveIntention(this.draft())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (saved) => {
+          this.intention.set(saved);
+          this.editingIntention.set(false);
+          this.savingIntention.set(false);
+        },
+        error: () => {
+          this.intentionError.set(true);
+          this.savingIntention.set(false);
+        },
       });
   }
 }

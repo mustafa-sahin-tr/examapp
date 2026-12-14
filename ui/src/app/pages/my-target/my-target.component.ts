@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import { Subject, catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 
@@ -15,6 +16,9 @@ import { TargetGoalService } from '../../services/target-goal.service';
 import { TargetGoalCardComponent, examForGrade } from '../../shared/components/target-goal-card/target-goal-card.component';
 import { TargetProgressPoint, targetProgress } from '../public/score-calculator/target-gap';
 import { TargetProgressChartComponent } from './target-progress-chart.component';
+import { PROJECTION_WEEKS, projectTarget } from './target-projection';
+import { MockExamService } from '../../services/mock-exam.service';
+import { LostTopic, lostNetByTopic } from '../mock-exams/mock-exam-insights';
 
 const SCORE_DEBOUNCE_MS = 300;
 const MAX_SCORE = 1000;
@@ -32,6 +36,7 @@ const YKS_SCORE_TYPES = ['tyt', 'say', 'ea', 'soz'];
     MatInputModule,
     MatProgressSpinnerModule,
     MatSelectModule,
+    RouterLink,
     TargetGoalCardComponent,
     TargetProgressChartComponent,
     TranslocoDirective,
@@ -43,6 +48,7 @@ const YKS_SCORE_TYPES = ['tyt', 'say', 'ea', 'soz'];
 })
 export class MyTargetComponent {
   private readonly service = inject(TargetGoalService);
+  private readonly mockExams = inject(MockExamService);
   private readonly localeService = inject(LocaleService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly card = viewChild(TargetGoalCardComponent);
@@ -86,6 +92,13 @@ export class MyTargetComponent {
       remaining: target.minimumScore - last,
     };
   });
+
+  /** Issue #1449: kendi deneme puanlarından eğilim ve tahmin (en az 3 tarihli deneme). */
+  protected readonly projection = computed(() => projectTarget(this.points(), this.target()?.minimumScore ?? null));
+  protected readonly projectionWeeks = PROJECTION_WEEKS;
+
+  /** Issue #1449: son denemede en çok net kaybettiren konular (#1446 ile aynı hesap); hedefe en çok puanı bunlar getirir. */
+  protected readonly lostTopics = signal<LostTopic[]>([]);
 
   protected readonly groups = computed(() => {
     const programs = this.programs();
@@ -156,6 +169,7 @@ export class MyTargetComponent {
         next: (history) => {
           const points = targetProgress(scoreType, history);
           this.points.set(points);
+          this.loadLostTopics(points.at(-1)?.id ?? null);
           this.historyLoaded.set(true);
           this.score.set(points.length ? points[points.length - 1].score : this.score());
           this.search$.next();
@@ -220,5 +234,15 @@ export class MyTargetComponent {
     if (!iso) return '';
     const hasZone = /(Z|[+-]\d{2}:?\d{2})$/i.test(iso);
     return new Intl.DateTimeFormat(this.localeService.localeDefinition().angularLocale, { dateStyle: 'medium' }).format(new Date(hasZone ? iso : `${iso}Z`));
+  }
+
+  /** Issue #1449: son denemenin konu kayıpları; yüklenemezse bölüm görünmez. */
+  private loadLostTopics(mockExamId: number | null): void {
+    this.lostTopics.set([]);
+    if (mockExamId === null) return;
+    this.mockExams
+      .getResult(mockExamId)
+      .pipe(catchError(() => of(null)), takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => this.lostTopics.set(result?.complete ? lostNetByTopic(result) : []));
   }
 }

@@ -156,5 +156,16 @@
   },
   "ranking": "{{ name }}: {{ takers }} öğrenci arasında {{ rank }}. (ilk %{{ top }})",
   "rankingFew": "{{ name }}: şu ana kadar {{ takers }} öğrenci çözdü",
-  "rankingNote": "Sıralama, denemeyi bitiren öğrenciler arasında şu ana kadarki yerdir."
+  "rankingNote": "Sıralama, denemeyi bitiren öğrenciler arasında şu ana kadarki yerdir.",
+  "journey": {
+    "rising": "Son denemelerinde puanın haftada ortalama {{gain}} artıyor.",
+    "falling": "Son denemelerinde puanın haftada ortalama {{gain}} düşüyor.",
+    "flat": "Son denemelerinde puanın yerinde sayıyor.",
+    "weeksToTarget": "Bu hızla hedefine yaklaşık {{weeks}} hafta sonra ulaşırsın.",
+    "needed": "{{weeks}} haftada yetişmek için haftada {{gain}} puan artış lazım.",
+    "projectionLabel": "{{weeks}} hafta sonra ≈ {{score}}",
+    "topicsTitle": "En çok puan getirecek konular",
+    "topicNet": "son denemede −{{net}} net",
+    "topicsNote": "Son denemende en çok net kaybettiğin konular; bunları kapatmak puanını en hızlı artırır."
+  }
 }

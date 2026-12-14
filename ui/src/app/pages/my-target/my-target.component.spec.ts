@@ -1,11 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, input, output } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 
 import { TargetGoal, TargetMockResult, TargetProgram } from '../../models/target-goal.model';
 import { TargetGoalService } from '../../services/target-goal.service';
+import { MockExamService } from '../../services/mock-exam.service';
 import { TargetGoalCardComponent } from '../../shared/components/target-goal-card/target-goal-card.component';
 import { translocoTestingModule } from '../../shared/testing/transloco-testing';
 import { MyTargetComponent } from './my-target.component';
@@ -44,8 +46,9 @@ class CardStub {
 describe('MyTargetComponent', () => {
   let fixture: ComponentFixture<MyTargetComponent>;
   let service: Record<string, ReturnType<typeof vi.fn>>;
+  let mockExams: { getResult: ReturnType<typeof vi.fn> };
 
-  const setup = async (history: TargetMockResult[] = []) => {
+  const setup = async (history: TargetMockResult[] = [], lastResult: unknown = null) => {
     service = {
       history: vi.fn(() => of(history)),
       programCities: vi.fn(() => of(['İstanbul'])),
@@ -54,9 +57,10 @@ describe('MyTargetComponent', () => {
       ),
       setMine: vi.fn(() => of({ target: program(1, 'Rahat Lise', 300), results: [] })),
     };
+    mockExams = { getResult: vi.fn(() => of(lastResult)) };
     TestBed.configureTestingModule({
       imports: [MyTargetComponent, translocoTestingModule({ langs: { 'target-goals/tr': targetGoalsTr } })],
-      providers: [provideNoopAnimations(), { provide: TargetGoalService, useValue: service }],
+      providers: [provideNoopAnimations(), provideRouter([]), { provide: TargetGoalService, useValue: service }, { provide: MockExamService, useValue: mockExams }],
     });
     TestBed.overrideComponent(MyTargetComponent, {
       remove: { imports: [TargetGoalCardComponent] },
@@ -132,5 +136,36 @@ describe('MyTargetComponent', () => {
     await emitGoal({ target: null, results: [], gradeLevel: 8 });
 
     expect(el().querySelector('[data-testid="target-progress"] [role="alert"]')).not.toBeNull();
+  });
+
+  // Issue #1449: kendi eğiliminle hedefe yolculuk.
+  it('journey_ThreeExamsWeeksApart_ShowsPaceProjectionAndLostTopics_issue1449', async () => {
+    const dated = (id: number, correct: number, week: number) => ({
+      ...lgsResult(id, correct),
+      finishedAt: new Date(Date.UTC(2026, 9, 1) + week * 7 * 86400000).toISOString(),
+    });
+    const history = [dated(1, 8, 0), dated(2, 10, 2), dated(3, 12, 4)];
+    await setup(history, {
+      ...history[2], wrong: 2, questions: [
+        { groupName: null, sectionName: 'Matematik', number: 1, outcome: 'wrong', stats: null, topicId: 8, topicName: 'Kesirler', subjectId: 2 },
+        { groupName: null, sectionName: 'Matematik', number: 2, outcome: 'blank', stats: null, topicId: 9, topicName: 'Açılar', subjectId: 2 },
+      ],
+    });
+    await emitGoal({ target: program(9, 'Hedef Lise', 495), results: [], gradeLevel: 8 });
+
+    expect(el().querySelector('[data-testid="target-journey"]')?.textContent).toContain('artıyor');
+    expect(el().querySelector('[data-testid="journey-needed"]')).not.toBeNull();
+    expect(el().querySelector('[data-testid="projection-line"]')).not.toBeNull();
+    const topics = Array.from(el().querySelectorAll('[data-testid="journey-topics"] a'));
+    expect(topics.map((a) => a.querySelector('span')?.textContent)).toEqual(['Kesirler', 'Açılar']);
+    expect(topics[0].getAttribute('href')).toBe('/practice?subjectId=2&topicId=8');
+  });
+
+  it('journey_TooFewExams_ShowsNoProjection_issue1449', async () => {
+    await setup([lgsResult(1, 8), lgsResult(2, 10)]);
+    await emitGoal({ target: null, results: [], gradeLevel: 8 });
+    expect(el().querySelectorAll('[data-testid="progress-point"]').length).toBe(2);
+    expect(el().querySelector('[data-testid="target-journey"]')).toBeNull();
+    expect(el().querySelector('[data-testid="projection-line"]')).toBeNull();
   });
 });

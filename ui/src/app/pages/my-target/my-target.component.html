@@ -31,7 +31,48 @@
         [target]="target()?.minimumScore ?? null"
         [targetLabel]="t('progress.targetLine', { score: number(target()?.minimumScore ?? 0) })"
         [label]="t('progress.chartLabel')"
+        [projection]="projection()?.projected ?? null"
+        [projectionLabel]="t('journey.projectionLabel', { weeks: projectionWeeks, score: number(projection()?.projected ?? 0) })"
       />
+      <!-- Issue #1449: kendi eğiliminle hedefe yolculuk; tahmindir, kesin sonuç değildir. -->
+      @if (projection(); as p) {
+        <div class="mt__journey" data-testid="target-journey">
+          <p class="mt__journey-pace">
+            @if (p.weeklyGain > 0) {
+              {{ t('journey.rising', { gain: number(p.weeklyGain) }) }}
+            } @else if (p.weeklyGain < 0) {
+              {{ t('journey.falling', { gain: number(-p.weeklyGain) }) }}
+            } @else {
+              {{ t('journey.flat') }}
+            }
+          </p>
+          @if (target()) {
+            @if (p.weeksToTarget !== null) {
+              <p data-testid="journey-weeks">{{ t('journey.weeksToTarget', { weeks: p.weeksToTarget }) }}</p>
+            }
+            @if (p.neededWeeklyGain !== null) {
+              <p data-testid="journey-needed">{{ t('journey.needed', { weeks: projectionWeeks, gain: number(p.neededWeeklyGain) }) }}</p>
+            }
+          }
+        </div>
+      }
+      @if (lostTopics().length) {
+        <div class="mt__topics" data-testid="journey-topics">
+          <h3>{{ t('journey.topicsTitle') }}</h3>
+          <ul>
+            @for (topic of lostTopics(); track topic.topicId) {
+              <li>
+                <a routerLink="/practice"
+                  [queryParams]="topic.subjectId ? { subjectId: topic.subjectId, topicId: topic.topicId } : { topicId: topic.topicId }">
+                  <span>{{ topic.topicName }}</span>
+                  <span class="mt__topic-net">{{ t('journey.topicNet', { net: number(topic.lostNet) }) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+          <p class="mt__note">{{ t('journey.topicsNote') }}</p>
+        </div>
+      }
       <table class="mt__table">
         <thead>
           <tr>

@@ -892,3 +892,10 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
   oturum hariç); ikinci dokunuş kaldırır; istek o sorunun bekleyen cevap kaydından sonra gider, başarısızsa geri alınır.
 - Sonuç (test ayrıntı sayfası): güven seçilmişse "Önce bunları düzelt" (emin olunup yanlış yapılan sorular, tıklayınca soru dökümünde açılır)
   ve "Emin değilim dediğin N sorudan M'si doğru".
+## Hedef okul yolculuğu (#1449, epic #1453)
+
+- `/my-target` grafiği: son en çok 6 tarihli denemenin puanına doğrusal eğilim (en küçük kareler, x = gün; `target-projection.ts`). En az 3
+  deneme ve bir haftalık aralık yoksa eğilim söylenmez. Kesikli çizgi 8 hafta sonraki tahmini puana gider (0–500 kırpılır).
+- Metin: haftalık ortalama artış / düşüş; hedef varsa "bu hızla yaklaşık N hafta" (hız > 0 ve 52 haftadan kısaysa) ve "8 haftada yetişmek
+  için haftada X puan". Tahmindir; yalnız öğrencinin kendi denemelerinden.
+- "En çok puan getirecek konular": son denemenin sonucundan #1446 ile aynı kayıp net hesabı (en çok 3 konu), `/practice?subjectId=&topicId=`.

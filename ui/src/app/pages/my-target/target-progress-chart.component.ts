@@ -27,6 +27,12 @@ const GRID_LINES = 4;
         @if (line(); as d) {
           <polyline class="tpc__line" [attr.points]="d" />
         }
+        <!-- Issue #1449: kendi eğiliminden kesikli tahmin; son noktadan sağdaki boş yuvaya. -->
+        @if (ghost(); as g) {
+          <line class="tpc__projection" [attr.x1]="g.fromX" [attr.y1]="g.fromY" [attr.x2]="g.x" [attr.y2]="g.y" data-testid="projection-line" />
+          <circle class="tpc__ghost" [attr.cx]="g.x" [attr.cy]="g.y" r="6" />
+          <text class="tpc__ghost-label" [attr.x]="g.x" [attr.y]="g.y - 12" text-anchor="end">{{ projectionLabel() }}</text>
+        }
         @for (mark of marks(); track mark.point.id; let index = $index) {
           <circle class="tpc__dot" [attr.cx]="mark.x" [attr.cy]="mark.y" r="5" data-testid="progress-point" />
           <circle
@@ -56,6 +62,9 @@ export class TargetProgressChartComponent {
   readonly target = input<number | null>(null);
   readonly targetLabel = input('');
   readonly label = input('');
+  /** Issue #1449: tahmini puan (kesikli çizginin ucu); null ise çizilmez. */
+  readonly projection = input<number | null>(null);
+  readonly projectionLabel = input('');
 
   protected readonly width = WIDTH;
   protected readonly height = HEIGHT;
@@ -68,6 +77,8 @@ export class TargetProgressChartComponent {
     const values = this.points().map((p) => p.score);
     const target = this.target();
     if (target !== null) values.push(target);
+    const projection = this.projection();
+    if (projection !== null && this.points().length > 0) values.push(projection);
     if (values.length === 0) return { min: 0, max: 100 };
     const min = Math.floor((Math.min(...values) - 5) / 10) * 10;
     const max = Math.ceil((Math.max(...values) + 5) / 10) * 10;
@@ -93,14 +104,24 @@ export class TargetProgressChartComponent {
     return target === null ? null : this.y(target);
   });
 
-  protected readonly marks = computed(() => {
-    const points = this.points();
+  /** Tahmin varsa son yuva ona ayrılır; noktalar soldaki yuvalara yayılır. */
+  private readonly slots = computed(() => this.points().length + (this.projection() !== null && this.points().length > 0 ? 1 : 0));
+
+  private slotX(index: number): number {
     const inner = WIDTH - PAD.left - PAD.right - 24;
-    return points.map((point, index) => ({
-      point,
-      x: PAD.left + 12 + (points.length === 1 ? inner / 2 : (inner * index) / (points.length - 1)),
-      y: this.y(point.score),
-    }));
+    const slots = this.slots();
+    return PAD.left + 12 + (slots === 1 ? inner / 2 : (inner * index) / (slots - 1));
+  }
+
+  protected readonly marks = computed(() =>
+    this.points().map((point, index) => ({ point, x: this.slotX(index), y: this.y(point.score) })),
+  );
+
+  protected readonly ghost = computed(() => {
+    const projection = this.projection();
+    const last = this.marks().at(-1);
+    if (projection === null || !last) return null;
+    return { fromX: last.x, fromY: last.y, x: this.slotX(this.slots() - 1), y: this.y(projection) };
   });
 
   protected readonly line = computed(() => {

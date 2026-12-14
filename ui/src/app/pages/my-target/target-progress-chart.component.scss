@@ -66,3 +66,24 @@ svg {
 .tpc__tip--end {
   transform: translate(-100%, calc(-100% - 12px));
 }
+
+// Issue #1449: tahmin çizgisi.
+.tpc__projection {
+  stroke: var(--primaryColor);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.tpc__ghost {
+  fill: var(--ms-surface);
+  stroke: var(--primaryColor);
+  stroke-width: 2;
+}
+
+.tpc__ghost-label {
+  fill: var(--ms-text-medium);
+  font-size: 12px;
+  font-weight: 600;
+}

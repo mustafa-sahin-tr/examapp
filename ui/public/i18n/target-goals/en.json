@@ -156,5 +156,16 @@
   },
   "ranking": "{{ name }}: #{{ rank }} of {{ takers }} students (top {{ top }}%)",
   "rankingFew": "{{ name }}: {{ takers }} students so far",
-  "rankingNote": "The ranking is the place so far among students who finished the mock exam."
+  "rankingNote": "The ranking is the place so far among students who finished the mock exam.",
+  "journey": {
+    "rising": "Your score has been rising by {{gain}} a week on average.",
+    "falling": "Your score has been falling by {{gain}} a week on average.",
+    "flat": "Your score has stayed about the same.",
+    "weeksToTarget": "At this pace you reach your target in about {{weeks}} weeks.",
+    "needed": "To get there in {{weeks}} weeks you need {{gain}} points a week.",
+    "projectionLabel": "in {{weeks}} weeks ≈ {{score}}",
+    "topicsTitle": "Topics that would bring the most points",
+    "topicNet": "−{{net}} net in your last exam",
+    "topicsNote": "The topics that cost you the most net in your last exam; closing them raises your score fastest."
+  }
 }

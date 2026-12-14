@@ -310,6 +310,7 @@ public class AppDbContext : DbContext
     public DbSet<StudentBadgeProjection> StudentBadgeProjections { get; set; } // issue #422
     public DbSet<StudentDailyXp> StudentDailyXps { get; set; } // issue #422
     public DbSet<StudentStudyIntention> StudentStudyIntentions { get; set; } // issue #1450
+    public DbSet<StudentFollowedSubject> StudentFollowedSubjects { get; set; } // issue #1447
     public DbSet<QuestionAnswerStat> QuestionAnswerStats { get; set; } // issue #526
     public DbSet<QuestionChoiceStat> QuestionChoiceStats { get; set; } // issue #528
     public DbSet<TopicAnswerStat> TopicAnswerStats { get; set; } // issue #533
@@ -616,6 +617,14 @@ public class AppDbContext : DbContext
         {
             e.HasIndex(d => new { d.StudentId, d.Day }).IsUnique();
             e.HasOne(d => d.Student).WithMany().HasForeignKey(d => d.StudentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Issue #1447: gelişim haritasında takip edilen dersler.
+        modelBuilder.Entity<StudentFollowedSubject>(e =>
+        {
+            e.HasIndex(f => new { f.StudentId, f.SubjectId }).IsUnique();
+            e.HasOne(f => f.Student).WithMany().HasForeignKey(f => f.StudentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(f => f.Subject).WithMany().HasForeignKey(f => f.SubjectId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Issue #1450: öğrenci başına tek çalışma niyeti.

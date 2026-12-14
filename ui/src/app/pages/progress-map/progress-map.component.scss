@@ -541,3 +541,54 @@
     }
   }
 }
+
+// Issue #1447: takip edilen dersler.
+.pm__subjects-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pm__edit {
+  flex-shrink: 0;
+}
+
+.pm__follow {
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h2 {
+    margin: 0;
+    font-family: var(--mainFontFamily);
+    font-size: 1.125rem;
+  }
+}
+
+.pm__follow-group {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ms-text-weak);
+}
+
+.pm__follow-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 2px 12px;
+}
+
+.pm__follow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

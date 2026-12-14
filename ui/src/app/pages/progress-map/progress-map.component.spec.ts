@@ -17,7 +17,12 @@ const topic = (over: Partial<ProgressMapTopic>): ProgressMapTopic => ({
 
 const MAP: ProgressMap = {
   gradeId: 5,
-  subjects: [{ id: 20, name: 'Fen' }, { id: 10, name: 'Matematik' }],
+  subjects: [
+    { id: 20, name: 'Fen', isCore: true, hasAnswers: false, followed: true },
+    { id: 10, name: 'Matematik', isCore: true, hasAnswers: true, followed: true },
+    { id: 30, name: 'Bağlama', isCore: false, hasAnswers: false, followed: false },
+  ],
+  followCustomized: false,
   topics: [
     topic({ topicId: 1, topicName: 'Kesirler', level: 'Familiar', previousLevel: 'Attempted', recentWrong: 2 }),
     topic({ topicId: 2, topicName: 'Açılar', level: 'Proficient', previousLevel: 'Proficient' }),
@@ -30,6 +35,7 @@ MAP.next.focus = MAP.topics[0];
 describe('ProgressMapComponent (#1447)', () => {
   let fixture: ComponentFixture<ProgressMapComponent>;
   const getMyProgressMap = vi.fn();
+  const setFollowedSubjects = vi.fn();
   let analytics = true;
 
   function render(): HTMLElement {
@@ -37,7 +43,7 @@ describe('ProgressMapComponent (#1447)', () => {
       imports: [ProgressMapComponent, translocoTestingModule({ langs: { 'progress-map/tr': progressTr } })],
       providers: [
         provideRouter([]),
-        { provide: TopicPerformanceService, useValue: { getMyProgressMap } },
+        { provide: TopicPerformanceService, useValue: { getMyProgressMap, setFollowedSubjects } },
         { provide: EntitlementStateService, useValue: { load: () => of(null), loaded: () => true, has: () => analytics, plan: () => null } },
       ],
     });
@@ -51,19 +57,39 @@ describe('ProgressMapComponent (#1447)', () => {
     getMyProgressMap.mockReset().mockReturnValue(of(MAP));
   });
 
-  it('firstSubjectSelected_TilesShowLevelAndTrend', () => {
+  it('followedSubjectsOnly_RecentlyStudiedFirst_TilesShowLevelAndTrend', () => {
     const el = render();
 
-    const tiles = Array.from(el.querySelectorAll('[data-testid="pm-topics"] .pm__tile'));
-    expect(tiles).toHaveLength(1); // Fen: yalnız Işık
-    fixture.componentInstance.pickSubject(10);
-    fixture.detectChanges();
+    const tabs = Array.from(el.querySelectorAll('.pm__subject')).map((b) => b.textContent?.trim());
+    expect(tabs).toEqual(['Fen', 'Matematik']); // Bağlama takipte değil
+    // İlk açılan sekme en son çalışılan ders (Matematik).
     const math = Array.from(el.querySelectorAll('[data-testid="pm-topics"] .pm__tile'));
     expect(math.map((t) => t.querySelector('.pm__tile-name')?.textContent?.trim())).toEqual(['Kesirler', 'Açılar']);
     expect(math[0].getAttribute('href')).toBe('/progress/topic/1');
     expect(math[0].querySelector('.pm__pill')?.textContent?.trim()).toBe('Tanıdık');
     expect(math[0].querySelectorAll('.pm__bar--on')).toHaveLength(2);
     expect(math[0].querySelector('.pm__trend')?.textContent).toContain('Geçen hafta Denedi');
+    fixture.componentInstance.pickSubject(20);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('[data-testid="pm-topics"] .pm__tile')).toHaveLength(1);
+  });
+
+  it('editSubjects_SavesTheChoiceAndShowsOnlyThose', () => {
+    const el = render();
+    setFollowedSubjects.mockReturnValue(of({ ...MAP, followCustomized: true, subjects: MAP.subjects.map((s) => ({ ...s, followed: s.id !== 20 })) }));
+
+    (el.querySelector('[data-testid="pm-edit-subjects"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelector('[data-testid="pm-follow"]')?.textContent).toContain('Ana dersler');
+    const c = fixture.componentInstance;
+    c.toggleDraft(20, false);
+    c.toggleDraft(30, true);
+    c.saveSubjects();
+    fixture.detectChanges();
+
+    expect(setFollowedSubjects).toHaveBeenCalledWith([10, 30]);
+    expect(Array.from(el.querySelectorAll('.pm__subject')).map((b) => b.textContent?.trim())).toEqual(['Matematik', 'Bağlama']);
+    expect(el.querySelector('[data-testid="pm-follow"]')).toBeNull();
   });
 
   it('nextCards_FocusLinksToPracticeAndSummaryCountsMovedUp', () => {

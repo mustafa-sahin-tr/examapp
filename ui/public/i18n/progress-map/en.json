@@ -67,5 +67,16 @@
     "toMastered": "Mastered needs {{pct}}% or more over at least {{count}} questions.",
     "atTop": "You are at the top level; review now and then to keep it.",
     "stats": "{{pct}}% correct in your last {{count}} answers"
+  },
+  "follow": {
+    "edit": "Edit subjects",
+    "title": "Subjects you follow",
+    "hint": "Only the subjects you choose show on the map; suggestions come from them too.",
+    "core": "Main subjects",
+    "other": "Other subjects",
+    "hasAnswers": "you have answers",
+    "save": "Save",
+    "cancel": "Cancel",
+    "reset": "Back to default"
   }
 }

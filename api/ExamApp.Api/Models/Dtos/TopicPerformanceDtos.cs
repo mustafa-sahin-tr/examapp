@@ -124,7 +124,11 @@ public class ProgressMapDto
 {
     /// <summary>Öğrencinin sınıfı; sınıfı yoksa null ve liste boş.</summary>
     public int? GradeId { get; set; }
+    /// <summary>Sınıfın bütün dersleri (ana dersler önce, sonra ada göre); sekmeler <c>Followed</c> olanlardır.</summary>
     public List<ProgressMapSubjectDto> Subjects { get; set; } = [];
+
+    /// <summary>Öğrenci takip edilecek dersleri kendisi seçti (false: varsayılan).</summary>
+    public bool FollowCustomized { get; set; }
     public List<ProgressMapTopicDto> Topics { get; set; } = [];
     public ProgressMapNextDto Next { get; set; } = new();
 }
@@ -133,6 +137,21 @@ public class ProgressMapSubjectDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>Ana ders (Türkçe, Matematik, Fen …); seçmeli modüller ve lehçeler değil.</summary>
+    public bool IsCore { get; set; }
+
+    /// <summary>Öğrenci bu derste soru çözmüş.</summary>
+    public bool HasAnswers { get; set; }
+
+    /// <summary>Haritada sekme olarak görünür (öğrencinin seçimi ya da varsayılan).</summary>
+    public bool Followed { get; set; }
+}
+
+/// <summary>Issue #1447: takip edilen derslerin kaydı; boş liste varsayılana döndürür.</summary>
+public class ProgressMapFollowDto
+{
+    public List<int> SubjectIds { get; set; } = [];
 }
 
 public class ProgressMapTopicDto

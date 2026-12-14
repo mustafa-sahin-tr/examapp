@@ -13,6 +13,8 @@ public sealed class ProgressMapServiceTests : IDisposable
     private int _studentId;
     private int _gradeId;
     private int _otherGradeId;
+    private int _mathId;
+    private int _musicId;
     private readonly Dictionary<string, int> _topics = [];
 
     public ProgressMapServiceTests()
@@ -23,6 +25,12 @@ public sealed class ProgressMapServiceTests : IDisposable
         var math = new Subject { Name = "Matematik" };
         var science = new Subject { Name = "Fen" };
         ctx.AddRange(grade, otherGrade, math, science);
+        ctx.SaveChanges();
+        var music = new Subject { Name = "Bireysel Çalgı Eğitimi" };
+        ctx.Add(music);
+        ctx.SaveChanges();
+        var baglama = new Topic { Name = "Bağlama", SubjectId = music.Id, GradeId = grade.Id };
+        ctx.Add(baglama);
         ctx.SaveChanges();
         var topics = new[]
         {
@@ -38,6 +46,8 @@ public sealed class ProgressMapServiceTests : IDisposable
         ctx.SaveChanges();
         foreach (var t in topics)
             _topics[t.Name] = t.Id;
+        _topics["Bağlama"] = baglama.Id;
+        (_mathId, _musicId) = (math.Id, music.Id);
         (_studentId, _gradeId, _otherGradeId) = (student.Id, grade.Id, otherGrade.Id);
     }
 
@@ -82,9 +92,11 @@ public sealed class ProgressMapServiceTests : IDisposable
     {
         var map = await GetAsync();
 
-        map.Topics.Select(t => t.TopicName).ShouldBe(["Kesirler", "Açılar", "Çokgenler", "Işık"], ignoreOrder: true);
+        map.Topics.Select(t => t.TopicName).ShouldBe(["Kesirler", "Açılar", "Çokgenler", "Işık", "Bağlama"], ignoreOrder: true);
         map.Topics.ShouldAllBe(t => t.Level == ProgressLevel.NotStarted && t.PreviousLevel == null);
-        map.Subjects.Select(s => s.Name).ShouldBe(["Fen", "Matematik"]);
+        // Ana ders kodu yoksa (eski veri) hepsi takipte.
+        map.Subjects.Select(s => s.Name).ShouldBe(["Bireysel Çalgı Eğitimi", "Fen", "Matematik"]);
+        map.Subjects.ShouldAllBe(s => s.Followed);
         map.Next.Focus.ShouldBeNull();
     }
 
@@ -155,5 +167,47 @@ public sealed class ProgressMapServiceTests : IDisposable
         }
 
         (await GetAsync()).Topics.Single(t => t.TopicName == "Kesirler").Level.ShouldBe(ProgressLevel.NotStarted);
+    }
+
+    private async Task SetCodeAsync(int subjectId, string code)
+    {
+        await using var ctx = _db.NewContext();
+        var subject = await ctx.Subjects.FindAsync(subjectId);
+        subject!.Code = code;
+        await ctx.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task By_default_core_subjects_and_subjects_with_answers_are_followed()
+    {
+        await SetCodeAsync(_mathId, "matematik");
+        await AnswerAsync("Işık", 3, 0);
+
+        var map = await GetAsync();
+
+        map.FollowCustomized.ShouldBeFalse();
+        map.Subjects.Select(s => (s.Name, s.IsCore, s.HasAnswers, s.Followed)).ShouldBe([
+            ("Matematik", true, false, true), ("Bireysel Çalgı Eğitimi", false, false, false), ("Fen", false, true, true),
+        ]);
+    }
+
+    [Fact]
+    public async Task Chosen_subjects_replace_the_default_and_an_empty_choice_resets_it()
+    {
+        await SetCodeAsync(_mathId, "matematik");
+        await AnswerAsync("Bağlama", 1, 3, daysAgo: 2); // Denedi, ama takipte değilse odak kartına girmez
+
+        await using (var ctx = _db.NewContext())
+            await new ProgressMapService(ctx).SetFollowedAsync(_studentId, _gradeId, [_mathId, 999_999]);
+        var map = await GetAsync();
+        map.FollowCustomized.ShouldBeTrue();
+        map.Subjects.Where(s => s.Followed).Select(s => s.Id).ShouldBe([_mathId]);
+        map.Next.Focus.ShouldBeNull();
+
+        await using (var ctx = _db.NewContext())
+            await new ProgressMapService(ctx).SetFollowedAsync(_studentId, _gradeId, []);
+        map = await GetAsync();
+        map.FollowCustomized.ShouldBeFalse();
+        map.Next.Focus!.TopicName.ShouldBe("Bağlama"); // varsayılanda soru çözülen ders takipte
     }
 }

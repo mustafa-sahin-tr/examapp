@@ -13,7 +13,8 @@ import { ProgressTopicComponent, nextLevelHint, outcomeLevel } from './progress-
 
 const MAP: ProgressMap = {
   gradeId: 5,
-  subjects: [{ id: 10, name: 'Matematik' }],
+  subjects: [{ id: 10, name: 'Matematik', isCore: true, hasAnswers: true, followed: true }],
+  followCustomized: false,
   topics: [{
     topicId: 1, topicName: 'Kesirler', subjectId: 10, subjectName: 'Matematik', level: 'Familiar', previousLevel: 'Attempted',
     answered: 10, accuracyPct: 60, recentWrong: 2, lastAnsweredAt: null, daysSinceLast: 1,

@@ -10956,6 +10956,9 @@ namespace ExamApp.Api.Migrations
                     b.Property<int>("GradedBy")
                         .HasColumnType("integer");
 
+                    b.Property<bool?>("IsConfident")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsCorrect")
                         .HasColumnType("boolean");
 

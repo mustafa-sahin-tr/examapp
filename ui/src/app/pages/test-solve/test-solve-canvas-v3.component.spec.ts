@@ -85,6 +85,7 @@ describe('TestSolveCanvasComponentv3 — finish flow (issue #383)', () => {
         localStorage.clear();
         testService = {
             saveAnswer: vi.fn().mockName("TestService.saveAnswer"),
+            setConfidence: vi.fn().mockName("TestService.setConfidence"),
             completeTest: vi.fn().mockName("TestService.completeTest"),
             saveDrawings: vi.fn().mockName("TestService.saveDrawings"),
             getCanvasTestWithAnswers: vi.fn().mockName("TestService.getCanvasTestWithAnswers"),
@@ -94,6 +95,7 @@ describe('TestSolveCanvasComponentv3 — finish flow (issue #383)', () => {
         testService.getTestSolveSettings.mockReturnValue(of(solveSettings));
         testService.completeTest.mockReturnValue(of(OK));
         testService.saveAnswer.mockReturnValue(of(OK));
+        testService.setConfidence.mockReturnValue(of(undefined));
         testService.saveDrawings.mockReturnValue(of(undefined));
         dialog = {
             open: vi.fn().mockName("MatDialog.open"),
@@ -347,6 +349,43 @@ describe('TestSolveCanvasComponentv3 — finish flow (issue #383)', () => {
 
         expect(testService.completeTest).toHaveBeenCalledWith(7);
         expect(navigateSpy).toHaveBeenCalledWith(['/test', 42], { replaceUrl: true });
+    });
+
+    // Issue #1448: "Eminim / Emin değilim".
+    it('confidence_SentAfterTheAnswerIsSaved_SecondTapClears_issue1448', async () => {
+        const save$ = new Subject<TestSessionResult>();
+        testService.saveAnswer.mockReturnValue(save$ as Observable<TestSessionResult>);
+        component.autoNextQuestion.set(false);
+        expect(component.canRateConfidence(1)).toBe(false); // cevapsız
+        component.selectAnswerForQuestion(21, 1);
+        expect(component.canRateConfidence(1)).toBe(true);
+
+        const tap = component.setConfidence(1, true);
+        await settle();
+        expect(testService.setConfidence).not.toHaveBeenCalled(); // cevap kaydı uçuşta
+        save$.next(OK);
+        save$.complete();
+        await tap;
+        const rowId = component.testInstance.testInstanceQuestions[1].id;
+        expect(testService.setConfidence).toHaveBeenCalledWith(7, rowId, true);
+        expect(component.testInstance.testInstanceQuestions[1].isConfident).toBe(true);
+
+        await component.setConfidence(1, true);
+        expect(testService.setConfidence).toHaveBeenLastCalledWith(7, rowId, null);
+        expect(component.testInstance.testInstanceQuestions[1].isConfident).toBeNull();
+    });
+
+    it('confidence_FailedWrite_RevertsAndChangingTheAnswerClears_issue1448', async () => {
+        component.autoNextQuestion.set(false);
+        component.selectAnswerForQuestion(11, 0);
+        testService.setConfidence.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409 })));
+        await component.setConfidence(0, false);
+        expect(component.testInstance.testInstanceQuestions[0].isConfident ?? null).toBeNull();
+
+        await component.setConfidence(0, false);
+        expect(component.testInstance.testInstanceQuestions[0].isConfident).toBe(false);
+        component.selectAnswerForQuestion(12, 0);
+        expect(component.testInstance.testInstanceQuestions[0].isConfident).toBeNull();
     });
 
     it('waits for an earlier in-flight save too, not only the current question', async () => {

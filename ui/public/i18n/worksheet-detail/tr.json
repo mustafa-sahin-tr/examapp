@@ -97,7 +97,13 @@
     "nextMistakes": "{{count}} yanlışını çözümleriyle incele",
     "nextTopic": "“{{name}}” konusundan soru çöz",
     "watchSolution": "Öğretmenin çözümünü izle",
-    "solutionTitle": "{{number}}. sorunun çözümü"
+    "solutionTitle": "{{number}}. sorunun çözümü",
+    "confidence": {
+      "title": "Önce bunları düzelt",
+      "body": "Emin olduğun hâlde yanlış yaptığın {{count}} soru. Bunlar bir kez düzelince en kalıcı öğrenilenler.",
+      "question": "Soru {{number}}",
+      "unsure": "\"Emin değilim\" dediğin {{total}} sorudan {{right}} tanesi doğru."
+    }
   },
   "teacher": {
     "moreActions": "Diğer işlemler",

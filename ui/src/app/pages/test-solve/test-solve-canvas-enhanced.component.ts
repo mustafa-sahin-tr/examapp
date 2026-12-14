@@ -1295,6 +1295,40 @@ export class TestSolveCanvasComponentv2 implements OnInit, AfterViewInit, OnDest
     this.persistQuestionState(index);
   }
 
+  /**
+   * Issue #1448: güven seçimi yalnız sınav / testte (pratik, etkinlik, örnek soru ve çevrimdışı oturum değil) ve cevaplanmış soruda.
+   */
+  canRateConfidence(questionIndex: number): boolean {
+    const question = this.testInstance?.testInstanceQuestions[questionIndex];
+    return (
+      !!question &&
+      !this.offline &&
+      !this.testInstance.isPracticeTest &&
+      this.testInstance.kind !== WorksheetKind.Activity &&
+      !question.question.isExample &&
+      this.isQuestionAnswered(question)
+    );
+  }
+
+  /**
+   * Issue #1448: "Eminim / Emin değilim"; aynı seçime yeniden dokunmak kaldırır. Önce sorunun bekleyen cevap kaydı gönderilir
+   * (sunucu cevapsız satırı reddeder); başarısız olursa seçim geri alınır.
+   */
+  async setConfidence(questionIndex: number, value: boolean): Promise<void> {
+    const question = this.testInstance.testInstanceQuestions[questionIndex];
+    if (!this.canRateConfidence(questionIndex)) return;
+    const previous = question.isConfident ?? null;
+    const next = previous === value ? null : value;
+    question.isConfident = next;
+    this.saveQuestionIfChanged(questionIndex);
+    await (this.saveQueues.get(questionIndex) ?? Promise.resolve()).catch(() => undefined);
+    try {
+      await firstValueFrom(this.testService.setConfidence(this.testInstance.id, question.id, next));
+    } catch {
+      if (question.isConfident === next) question.isConfident = previous;
+    }
+  }
+
   /** Sorunun mevcut cevabını (MCQ, payload ya da temizleme) kaydeder. */
   private persistQuestionState(index: number): void {
     const question = this.testInstance.testInstanceQuestions[index];
@@ -2004,6 +2038,10 @@ export class TestSolveCanvasComponentv2 implements OnInit, AfterViewInit, OnDest
   selectAnswerForQuestion(selectedAnswerId: number, questionIndex: number) {
     const question = this.testInstance.testInstanceQuestions[questionIndex];
     const wasAnswered = this.isQuestionAnswered(question);
+    // Issue #1448: güven belirli bir cevap içindir; sunucu da cevap değişince sıfırlar.
+    if (question.selectedAnswerId !== selectedAnswerId) {
+      question.isConfident = null;
+    }
     question.selectedAnswerId = selectedAnswerId;
     this.markQuestionDirty(questionIndex);
     // MCQ seçildiyse varsa payload'u temizle.

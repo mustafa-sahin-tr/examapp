@@ -505,6 +505,17 @@ export class WorksheetDetailComponent implements OnInit {
     return { name: weakest.name, query: { subjectId, topicId: weakest.topicId } };
   });
 
+  /** Issue #1448: emin olunan yanlışlar ve "emin değilim" denenlerin doğruları; güven seçilmemişse null. */
+  protected readonly confidenceInsight = signal<ConfidenceInsight | null>(null);
+
+  /** Issue #1448: soru dökümünü verilen soruda açar ve oraya kaydırır. */
+  protected reviewQuestion(index: number): void {
+    this.questionSelected(index);
+    const card = this.document.getElementById('result-review');
+    card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card?.focus({ preventScroll: true });
+  }
+
   /** #842: soru dökümünü ilk yanlış soruda açar ve oraya kaydırır (yanlış yoksa ilk soruda). */
   protected reviewMistakes(): void {
     const firstWrong = this.questions.findIndex((q) => q.status === 'incorrect');
@@ -1353,6 +1364,7 @@ export class WorksheetDetailComponent implements OnInit {
             ? { status: 'correct' }
             : { status: 'incorrect' };
         });
+        this.confidenceInsight.set(confidenceInsightOf(this.results.testInstanceQuestions, this.questions));
       });
   }
 
@@ -1543,4 +1555,32 @@ export class WorksheetDetailComponent implements OnInit {
       }
     });
   }
+}
+
+/** Issue #1448: sonuç ekranındaki güven özeti. */
+export interface ConfidenceInsight {
+  /** Emin olunup yanlış yapılan soruların sırası (0'dan). */
+  confidentWrong: number[];
+  unsureTotal: number;
+  unsureRight: number;
+}
+
+/** Issue #1448: güven seçimi hiç yapılmamışsa null. */
+export function confidenceInsightOf(
+  rows: { isConfident?: boolean | null }[],
+  statuses: { status: 'correct' | 'incorrect' | 'unknown' }[],
+): ConfidenceInsight | null {
+  if (!rows.some((r) => r.isConfident === true || r.isConfident === false)) return null;
+  const confidentWrong: number[] = [];
+  let unsureTotal = 0;
+  let unsureRight = 0;
+  rows.forEach((row, i) => {
+    const status = statuses[i]?.status;
+    if (row.isConfident === true && status === 'incorrect') confidentWrong.push(i);
+    if (row.isConfident === false && status !== 'unknown') {
+      unsureTotal++;
+      if (status === 'correct') unsureRight++;
+    }
+  });
+  return { confidentWrong, unsureTotal, unsureRight };
 }

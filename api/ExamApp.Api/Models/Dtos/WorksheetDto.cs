@@ -100,6 +100,9 @@ public class WorksheetInstanceQuestionDto
     public int Order { get; set; }
     public QuestionDto Question { get; set; } = default!;
     public int? SelectedAnswerId { get; set; }
+
+    /// <summary>Issue #1448: öğrencinin kendi güven seçimi (true Eminim, false Emin değilim, null söylemedi).</summary>
+    public bool? IsConfident { get; set; }
     public string? AnswerPayload { get; set; }
     public int? TimeTaken { get; set; }
 

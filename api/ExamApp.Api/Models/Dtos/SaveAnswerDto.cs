@@ -14,3 +14,9 @@ public class SaveAnswerDto
     public string? AnswerPayload { get; set; }
     public int TimeTaken { get; set; } // in seconds
 }
+
+/// <summary>Issue #1448: güven seçimi; null seçimi kaldırır.</summary>
+public class SetConfidenceDto
+{
+    public bool? Confident { get; set; }
+}

@@ -360,6 +360,25 @@
 
         <div class="cols">
           <div class="stack">
+            <!-- Issue #1448: emin olup yanlış yaptığın sorular önce; "emin değilim" dediklerinin kaçı doğru. -->
+            @if (confidenceInsight(); as ci) {
+              <div class="card confidence-card" data-testid="confidence-insight">
+                @if (ci.confidentWrong.length) {
+                  <h2><span class="dot"></span>{{ t('completed.confidence.title') }}</h2>
+                  <p class="p muted">{{ t('completed.confidence.body', { count: ci.confidentWrong.length }) }}</p>
+                  <div class="confidence-list">
+                    @for (index of ci.confidentWrong; track index) {
+                      <button class="btn btn-ghost" type="button" (click)="reviewQuestion(index)">
+                        {{ t('completed.confidence.question', { number: index + 1 }) }}
+                      </button>
+                    }
+                  </div>
+                }
+                @if (ci.unsureTotal > 0) {
+                  <p class="p" data-testid="confidence-unsure">{{ t('completed.confidence.unsure', { total: ci.unsureTotal, right: ci.unsureRight }) }}</p>
+                }
+              </div>
+            }
             @if (result.topicSuccess.length) {
               <div class="card">
                 <h2><span class="dot"></span>{{ t('completed.topicTitle') }}</h2>

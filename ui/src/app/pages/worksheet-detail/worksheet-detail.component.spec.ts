@@ -1592,3 +1592,15 @@ describe('WorksheetDetailComponent admin sharing (issue #819)', () => {
         expect(vi.mocked(snackBar.open).mock.lastCall![0]).toBe('okul gerekli');
     });
 });
+
+describe('confidenceInsightOf (#1448)', () => {
+  it('listsConfidentMistakesAndCountsUnsureRightAnswers', async () => {
+    const { confidenceInsightOf } = await import('./worksheet-detail.component');
+    const statuses = [{ status: 'incorrect' }, { status: 'correct' }, { status: 'correct' }, { status: 'incorrect' }, { status: 'unknown' }] as const;
+    expect(confidenceInsightOf([{}, {}, {}, {}, {}], [...statuses])).toBeNull();
+    expect(confidenceInsightOf(
+      [{ isConfident: true }, { isConfident: true }, { isConfident: false }, { isConfident: false }, { isConfident: false }],
+      [...statuses],
+    )).toEqual({ confidentWrong: [0], unsureTotal: 2, unsureRight: 1 });
+  });
+});

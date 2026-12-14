@@ -233,5 +233,10 @@
   "choicesInImage": {
     "open": "Şıklar görselde",
     "title": "Şıkları soru görselinde göster: kalemle şıkkın üstünü çizebilirsin, cevabı alttaki harflerden seç"
+  },
+  "confidence": {
+    "label": "Cevabından ne kadar eminsin?",
+    "sure": "Eminim",
+    "unsure": "Emin değilim"
   }
 }

@@ -125,6 +125,11 @@ export class TestService {
     return this.http.post<TestSessionResult>(`${this.baseUrl}/save-answer`, studentAnswer);
   }
 
+  /** Issue #1448: "Eminim / Emin değilim"; null seçimi kaldırır. Puanı değiştirmez. */
+  setConfidence(testInstanceId: number, instanceQuestionId: number, confident: boolean | null): Observable<void> {
+    return this.http.put<void>(`/api/exam/test-instances/${testInstanceId}/questions/${instanceQuestionId}/confidence`, { confident });
+  }
+
   /**
    * `PUT end-test`. Issue #572: etkinlik oynatıcısı ölçtüğü etkin süreyi (`activeSeconds`) gövdede gönderir; testler gövdesiz
    * çağırır (sunucu testte gövdeyi yok sayar).

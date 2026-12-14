@@ -881,3 +881,14 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
   Yetkin / Usta (önce Yetkin); Pekiştir = en az Tanıdık, 10+ gündür çalışılmamış (en eskisi). Üçü ayrı konu; uygun yoksa kart yok.
 - Konu ayrıntısı (`/progress/topic/:topicId`): seviye merdiveni, son 4 hafta (#531 timeline), konunun kazanımları (#696), pratik /
   Yanlışlarım / bilgi kartları. Hiç cevabı olmayan öğrenciye seviye tespiti (`/placement`) önerilir. Kıyas yalnız kendi geçmişiyle.
+## Eminim / Emin değilim (#1448, epic #1453)
+
+- `WorksheetInstanceQuestions.IsConfident` (bool?, migration `AddTestInstanceQuestionConfidence`): true Eminim, false Emin değilim, null söylemedi.
+  Puanı, `AnswerRevision`'ı ve puan olayını etkilemez.
+- `PUT /api/exam/test-instances/{instanceId}/questions/{instanceQuestionId}/confidence` `{ confident }` (yalnız öğrenci): 204; 404 satır yok /
+  başkasının; 409 `TestNotInProgress` (bitmiş ya da süresi dolmuş oturum) ya da `NotAnswered` (cevapsız satıra true/false). Cevap değişince
+  (`save-answer`) sunucu seçimi sıfırlar. Oturum okuması `isConfident` döner.
+- Test çözme: tek soru görünümünde başlıktaki soru eylemlerinin yanında, cevaplanmış soruda (pratik, etkinlik, örnek soru ve çevrimdışı
+  oturum hariç); ikinci dokunuş kaldırır; istek o sorunun bekleyen cevap kaydından sonra gider, başarısızsa geri alınır.
+- Sonuç (test ayrıntı sayfası): güven seçilmişse "Önce bunları düzelt" (emin olunup yanlış yapılan sorular, tıklayınca soru dökümünde açılır)
+  ve "Emin değilim dediğin N sorudan M'si doğru".

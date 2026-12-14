@@ -56,6 +56,8 @@ export interface TestInstanceQuestion {
    * gönderilmemiş maddede ve diğer tiplerde null/undefined. Ham sunucu değeri — `parseOpenTextStudentReview` ile okunur.
    */
   openTextReview?: OpenTextStudentReview | null;
+  /** Issue #1448: öğrencinin güven seçimi (true Eminim, false Emin değilim, null söylemedi). */
+  isConfident?: boolean | null;
 }
 export interface TestInstance {
   id: number;

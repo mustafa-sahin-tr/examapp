@@ -97,7 +97,13 @@
     "nextMistakes": "Review your {{count}} mistakes with solutions",
     "nextTopic": "Practise questions from “{{name}}”",
     "watchSolution": "Watch the teacher's solution",
-    "solutionTitle": "Solution of question {{number}}"
+    "solutionTitle": "Solution of question {{number}}",
+    "confidence": {
+      "title": "Fix these first",
+      "body": "{{count}} questions you were sure of but got wrong. Fixing these sticks best.",
+      "question": "Question {{number}}",
+      "unsure": "{{right}} of the {{total}} questions you were unsure of are right."
+    }
   },
   "teacher": {
     "moreActions": "More actions",

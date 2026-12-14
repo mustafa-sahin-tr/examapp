@@ -701,6 +701,28 @@ public class ExamController : BaseController
     }
 
     /// <summary>
+    /// Issue #1448: "Eminim / Emin değilim" — gateway: <c>PUT /api/exam/test-instances/{instanceId}/questions/{instanceQuestionId}/confidence</c>,
+    /// gövde <c>{ "confident": true | false | null }</c>. 204 · 404 satır yok / başkasının · 409 oturum bitti (TestNotInProgress) ya da
+    /// cevapsız satır (NotAnswered). Puanı değiştirmez.
+    /// </summary>
+    [HttpPut("~/api/test-instances/{instanceId:int}/questions/{instanceQuestionId:int}/confidence")]
+    [Authorize(Roles = "Student")]
+    public async Task<IActionResult> SetConfidence(int instanceId, int instanceQuestionId, [FromBody] SetConfidenceDto request, CancellationToken ct)
+    {
+        var user = await GetAuthenticatedUserAsync();
+        if (user == null)
+            return UserNotResolved(_localizer["exam.unauthenticated"].Value);
+
+        return await _testSession.SetConfidenceAsync(instanceId, instanceQuestionId, request.Confident, user.Id, ct) switch
+        {
+            ConfidenceWriteResult.Saved => NoContent(),
+            ConfidenceWriteResult.NotFound => NotFound(),
+            ConfidenceWriteResult.NotAnswered => Conflict(new { errorCode = "NotAnswered" }),
+            _ => Conflict(new { errorCode = "TestNotInProgress" }),
+        };
+    }
+
+    /// <summary>
     /// issue #571: etkinlik "Cevapları kontrol et" — gateway: <c>POST /api/exam/test-instances/{instanceId}/check</c>.
     /// 200 satır bazlı sonuç (çözüm yok) · 400 geçersiz istek/cevap (hiçbir şey yazılmaz) · 404 oturum yok / başkasının ·
     /// 409 etkinlik değil (NotAnActivity) ya da oturum Started değil (TestNotInProgress).

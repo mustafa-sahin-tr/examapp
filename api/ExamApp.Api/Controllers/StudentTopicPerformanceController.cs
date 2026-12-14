@@ -19,6 +19,7 @@ namespace ExamApp.Api.Controllers;
 public class StudentTopicPerformanceController(
     ITopicPerformanceService service,
     ITopicProgressTimelineService timeline,
+    IProgressMapService progressMap,
     IStudentService students,
     IStringLocalizer<Messages> localizer) : BaseController
 {
@@ -72,5 +73,20 @@ public class StudentTopicPerformanceController(
             return NotFound(new { message = localizer["student.profileNotFound"].Value });
 
         return Ok(await timeline.GetAsync(student.Id, topicId, subTopicId, weeks, ct));
+    }
+
+    /// <summary>Issue #1447: gelişim haritası — sınıfın her konusunda seviye, geçen haftaya göre değişim ve üç sıradaki adım.</summary>
+    [HttpGet("map")]
+    [EnableRateLimiting(TopicPerformanceRateLimiting.Policy)]
+    public async Task<IActionResult> GetMap(CancellationToken ct = default)
+    {
+        var user = await GetAuthenticatedUserAsync(ct);
+        if (!IsResolvedUser(user))
+            return Unauthorized();
+        var student = await students.GetStudentProfile(user.Id);
+        if (student is null)
+            return NotFound(new { message = localizer["student.profileNotFound"].Value });
+
+        return Ok(await progressMap.GetAsync(student.Id, student.GradeId, DateTime.UtcNow, ct));
     }
 }

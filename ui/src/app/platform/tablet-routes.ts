@@ -23,6 +23,8 @@ export const TABLET_ROUTE_PATHS: ReadonlySet<string> = new Set([
   'offline-activity/:testInstanceId', // #1378: solve a downloaded activity
   'activity/:testInstanceId',
   'student-profile',
+  'progress', // #1447: progress map
+  'progress/topic/:topicId',
   'student-settings',
   PARENT_REQUIRED_PATH,
   'programs',

@@ -107,3 +107,59 @@ public sealed record UntouchedTopicDto(
     int AnsweredCount,
     int AvailableQuestionCount,
     bool Practicable);
+
+/// <summary>Issue #1447: konunun ustalık seviyesi (sıra önemli: küçükten büyüğe).</summary>
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter))]
+public enum ProgressLevel
+{
+    NotStarted = 0,
+    Attempted = 1,
+    Familiar = 2,
+    Proficient = 3,
+    Mastered = 4,
+}
+
+/// <summary>Issue #1447: gelişim haritası.</summary>
+public class ProgressMapDto
+{
+    /// <summary>Öğrencinin sınıfı; sınıfı yoksa null ve liste boş.</summary>
+    public int? GradeId { get; set; }
+    public List<ProgressMapSubjectDto> Subjects { get; set; } = [];
+    public List<ProgressMapTopicDto> Topics { get; set; } = [];
+    public ProgressMapNextDto Next { get; set; } = new();
+}
+
+public class ProgressMapSubjectDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}
+
+public class ProgressMapTopicDto
+{
+    public int TopicId { get; set; }
+    public string TopicName { get; set; } = string.Empty;
+    public int SubjectId { get; set; }
+    public string SubjectName { get; set; } = string.Empty;
+    public ProgressLevel Level { get; set; }
+
+    /// <summary>Bir hafta önceki seviye; o zamana kadar cevap yoksa null.</summary>
+    public ProgressLevel? PreviousLevel { get; set; }
+
+    /// <summary>Seviyeye bakılan cevap sayısı (en çok 20).</summary>
+    public int Answered { get; set; }
+    public decimal? AccuracyPct { get; set; }
+
+    /// <summary>Son 28 gündeki yanlış sayısı.</summary>
+    public int RecentWrong { get; set; }
+    public DateTime? LastAnsweredAt { get; set; }
+    public int? DaysSinceLast { get; set; }
+}
+
+/// <summary>Issue #1447: sıradaki en iyi adım kartları; uygun konu yoksa null.</summary>
+public class ProgressMapNextDto
+{
+    public ProgressMapTopicDto? Focus { get; set; }
+    public ProgressMapTopicDto? Stretch { get; set; }
+    public ProgressMapTopicDto? Keep { get; set; }
+}

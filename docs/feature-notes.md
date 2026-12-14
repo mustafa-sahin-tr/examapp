@@ -859,3 +859,25 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
   genel, deneme sırasıyla. Tıklama `PUT /api/exam/worksheet/{id}/cover {coverKey}` (null = otomatiğe dön) → `ImageUrl` =
   `assets/images/topic-covers/<key>.webp` (göreli yol; `StorageUrlSigner` `/img/` olmayanı değiştirmez). Eski yükleme MinIO'dan
   yalnız başka test kullanmıyorsa silinir; hazır kapak yolu hiçbir zaman silinmez (yükleme yolunda da).
+
+## Deneme sonucu: kendi geçmişin ve kayıp net (#1446, epic #1453)
+
+- Tamamlanmış deneme sonucunda (`GET /api/exam/mock-exams/{id}/result`) `previous`: aynı şablondan, bundan önce bitirilmiş son deneme
+  (toplam ve ders netleri, ders `GroupName` + `Name` ile eşlenir); `history`: aynı şablondaki son en çok 6 denemenin toplam neti (eskiden
+  yeniye, son nokta bu deneme). Sonra çözülen deneme eskisinin sonucunda görünmez. Soru satırlarında `topicId`, `topicName`, `subjectId`.
+- Ekran: önceki denemeye göre net farkı + çizgi + "son N denemenin en iyisi", ders başına fark sütunu, yanlışların götürdüğü net
+  (yanlış / ceza), "Neti nereden kaybettin": konu başına yanlış × (1 + 1/ceza) + boş, en çok 3 konu, `/practice?subjectId=&topicId=`.
+  Başka öğrencilerle sıralama (#1094) değişmedi.
+
+## Gelişim haritası (#1447, epic #1453)
+
+- `GET /api/exam/student/me/topic-performance/map` (Pro, `analytics`; `/progress` sayfası, tablet sekmesi "Gelişimim"): öğrencinin
+  sınıfındaki her konu, seviye, bir hafta önceki seviye, son 28 gündeki yanlış, son çalışma günü ve üç kart.
+- **Seviye** (`ProgressLevels`): konudaki son `LearningOutcomeMastery:RecentAnswers` (20) cevaplanmış soru, boşlar sayılmaz, bakılan en
+  eski cevap `LookbackDays`. Hiç yok → Başlamadın; 3'ten az ya da %50 altı → Denedi; `ProficientPct` (70) altı → Tanıdık; `MasteredPct`
+  (90) ve `MasteredMinAnswers` (10) → Usta; yoksa Yetkin. Eşikler kazanım seviyesiyle (#696) aynı; konu ayrıntısında kazanımlar da bu
+  dille gösterilir. Önceki seviye, son 7 günün cevapları çıkarılarak hesaplanır.
+- **Kartlar**: Odaklan = son 28 günde çalışılmış Denedi / Tanıdık konu (düşük seviye, çok yanlış önce); İleri git = son 28 günde çalışılmış
+  Yetkin / Usta (önce Yetkin); Pekiştir = en az Tanıdık, 10+ gündür çalışılmamış (en eskisi). Üçü ayrı konu; uygun yoksa kart yok.
+- Konu ayrıntısı (`/progress/topic/:topicId`): seviye merdiveni, son 4 hafta (#531 timeline), konunun kazanımları (#696), pratik /
+  Yanlışlarım / bilgi kartları. Hiç cevabı olmayan öğrenciye seviye tespiti (`/placement`) önerilir. Kıyas yalnız kendi geçmişiyle.

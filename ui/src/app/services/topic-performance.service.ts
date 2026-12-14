@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { TopicPerformance, TopicProgressTimeline } from '../models/topic-performance.model';
+import { ProgressMap } from '../models/progress-map.model';
 
 /** Sorgu penceresi. */
 export interface TopicPerformanceWindow {
@@ -27,6 +28,11 @@ export class TopicPerformanceService {
     return this.http.get<TopicProgressTimeline>('/api/exam/student/me/topic-performance/timeline', {
       params: new HttpParams().set('topicId', topicId).set('weeks', weeks),
     });
+  }
+
+  /** Issue #1447: gelişim haritası (Pro, `analytics`). */
+  getMyProgressMap(): Observable<ProgressMap> {
+    return this.http.get<ProgressMap>('/api/exam/student/me/topic-performance/map');
   }
 
   getChild(studentId: number, window: TopicPerformanceWindow): Observable<TopicPerformance> {

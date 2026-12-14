@@ -25,5 +25,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
+	<key>WidgetKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.mtafasahin.hedefokul.widgetshare</string>
 </dict>
 </plist>

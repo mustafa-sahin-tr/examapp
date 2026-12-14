@@ -211,6 +211,12 @@ export const routes: Routes = [
       // Issue #373: yalnız öğrenci verisiyle çalışır; öğretmen/admin boş sayfa + 500 görüyordu → /dashboard'a yönlendirilir.
       { path: 'student-profile', component: StudentProfileComponent, canActivate: [authGuard, studentGuard] },
       {
+        // Issue #1451: Haftam — geçen haftanın hikâye kartları.
+        path: 'my-week',
+        canActivate: [authGuard, studentGuard],
+        loadComponent: () => import('./pages/my-week/my-week.component').then((m) => m.MyWeekComponent),
+      },
+      {
         // Issue #1450: bugünün işleri (ödev, program, haftalık görev, günün soruları, bilgi kartları) tek listede.
         path: 'today',
         canActivate: [authGuard, studentGuard],

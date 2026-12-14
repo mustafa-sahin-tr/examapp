@@ -915,3 +915,12 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
   Pazartesi başlar, haftada 4 gün = tamam; art arda 4 tamam hafta 1 dondurma hakkı (en çok 2); eksik hafta seri sürerken bir hakkı
   harcar (seri bozulmaz, artmaz), hak yoksa seri sıfırlanır; bu hafta tamamsa seriye eklenir, değilse hafta bitene kadar seri bekler.
   Bugün ekranının başlığında: seri, bu haftanın günleri, hak sayısı, "geçen hafta bir hakkın seriyi korudu".
+
+## Haftam (#1451, epic #1453)
+
+- `GET /api/exam/student/me/week-summary`: son tamamlanmış hafta (Pazartesi–Pazar, yerel gün) için cevaplanan soru, doğru, çalışılan gün,
+  haftalık seri; en çok gelişen konu (hafta ve önceki 4 haftada en az 5'er cevap, doğruluk artışı en büyük); seviye atlayan konular (hafta
+  başı ile hafta sonu seviyesi, `ProgressLevels`). Boş cevaplar sayılmaz, kıyas yok.
+- `/my-week`: hikâye kartları (giriş ya da "sessiz hafta", gelişim, seviye atlamalar en çok 3, seri, kapanış). Dokunma (sol üçte bir geri),
+  kaydırma, ok tuşları ve düğmeler. Bugün ekranında Pazartesi–Çarşamba belirgin bant, diğer günler küçük bağlantı.
+- Sonraki: veli paneline gönderme ve görsel olarak kaydetme.

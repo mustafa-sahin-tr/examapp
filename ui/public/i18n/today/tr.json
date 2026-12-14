@@ -74,5 +74,10 @@
     "day4": "Cu",
     "day5": "Ct",
     "day6": "Pz"
+  },
+  "story": {
+    "title": "Haftam hazır",
+    "body": "Geçen haftanın kısa özeti: neler başardın?",
+    "link": "Geçen haftamı gör"
   }
 }

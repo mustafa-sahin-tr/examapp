@@ -41,6 +41,15 @@
     <a mat-stroked-button routerLink="/dashboard"><mat-icon aria-hidden="true">home</mat-icon>{{ t('home') }}</a>
   </header>
 
+  <!-- Issue #1451: Haftam. -->
+  @if (weekStoryFresh()) {
+    <a class="td__story" routerLink="/my-week" data-testid="today-my-week">
+      <mat-icon aria-hidden="true">auto_stories</mat-icon>
+      <span><strong>{{ t('story.title') }}</strong><span>{{ t('story.body') }}</span></span>
+      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    </a>
+  }
+
   @if (items() === null) {
     <p class="td__muted" role="status">{{ t('loading') }}</p>
   } @else if (items()!.length === 0) {
@@ -84,5 +93,8 @@
         </li>
       }
     </ol>
+  }
+  @if (!weekStoryFresh()) {
+    <a class="td__story-link" routerLink="/my-week" data-testid="today-my-week-link">{{ t('story.link') }}</a>
   }
 </div>

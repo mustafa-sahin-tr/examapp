@@ -74,5 +74,10 @@
     "day4": "Fr",
     "day5": "Sa",
     "day6": "Su"
+  },
+  "story": {
+    "title": "Your week is ready",
+    "body": "A short look back at last week.",
+    "link": "See my last week"
   }
 }

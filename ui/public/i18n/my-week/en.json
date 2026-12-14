@@ -1,0 +1,41 @@
+{
+  "title": "My week",
+  "loading": "Loading…",
+  "error": "Could not load your week.",
+  "toToday": "Go to Today",
+  "close": "Close",
+  "previous": "Previous",
+  "progressAria": "Card {{current}} of {{total}}",
+  "intro": {
+    "kicker": "Last week",
+    "body": "questions solved; you studied on {{days}} days, {{correct}} right."
+  },
+  "quiet": {
+    "kicker": "Last week",
+    "title": "A quiet week",
+    "body": "That's fine. Study on 4 days this week to start a streak."
+  },
+  "improved": {
+    "kicker": "Your most improved topic",
+    "body": "{{subject}} · your accuracy against the previous 4 weeks"
+  },
+  "levelUps": {
+    "kicker": "You levelled up"
+  },
+  "levels": {
+    "NotStarted": "Not started",
+    "Attempted": "Attempted",
+    "Familiar": "Familiar",
+    "Proficient": "Proficient",
+    "Mastered": "Mastered"
+  },
+  "streak": {
+    "kicker": "Weekly streak",
+    "body": "weeks in a row you met your goal."
+  },
+  "next": {
+    "kicker": "This week",
+    "title": "New week, new goal: study on 4 days.",
+    "button": "Next"
+  }
+}

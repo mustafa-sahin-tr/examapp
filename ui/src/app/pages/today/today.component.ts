@@ -59,6 +59,8 @@ export class TodayComponent implements OnInit {
     const hour = this.now().getHours();
     return hour < 12 ? 'greeting.morning' : hour < 18 ? 'greeting.afternoon' : 'greeting.evening';
   });
+  /** Issue #1451: Pazartesi–Çarşamba geçen haftanın özeti öne çıkar. */
+  readonly weekStoryFresh = computed(() => [1, 2, 3].includes(this.now().getDay()));
   readonly firstName = computed(() => (this.auth.user()?.fullName ?? '').trim().split(/\s+/)[0] ?? '');
 
   ngOnInit(): void {

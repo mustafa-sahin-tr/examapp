@@ -2,6 +2,7 @@ using ExamApp.Api.Data;
 using ExamApp.Api.Models.Dtos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using ExamApp.Api.Services;
 
 namespace ExamApp.Api.Services.TopicPerformance;
 
@@ -9,6 +10,9 @@ public interface IProgressMapService
 {
     /// <summary>Çağıran, öğrenciye erişim hakkını kendi denetler.</summary>
     Task<ProgressMapDto> GetAsync(int studentId, int? gradeId, DateTime now, CancellationToken ct = default);
+
+    /// <summary>Takip edilen dersleri yazar; sınıfın dersleri dışındaki kimlikler atlanır, boş liste varsayılana döndürür.</summary>
+    Task SetFollowedAsync(int studentId, int? gradeId, IReadOnlyCollection<int> subjectIds, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -73,17 +77,53 @@ public sealed class ProgressMapService(AppDbContext db, IOptions<LearningOutcome
             };
         }).ToList();
 
+        var codes = await db.Subjects.AsNoTracking()
+            .Where(s => items.Select(i => i.SubjectId).Distinct().Contains(s.Id))
+            .ToDictionaryAsync(s => s.Id, s => s.Code, ct);
+        var chosen = await db.StudentFollowedSubjects.AsNoTracking()
+            .Where(f => f.StudentId == studentId)
+            .Select(f => f.SubjectId)
+            .ToListAsync(ct);
+        var turkish = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), false);
+        var subjects = items
+            .GroupBy(i => (i.SubjectId, i.SubjectName))
+            .Select(g =>
+            {
+                var isCore = codes.GetValueOrDefault(g.Key.SubjectId) is { } code && ProgramService.CoreSubjectCodes.Contains(code);
+                var hasAnswers = g.Any(t => t.Answered > 0);
+                return new ProgressMapSubjectDto
+                {
+                    Id = g.Key.SubjectId, Name = g.Key.SubjectName, IsCore = isCore, HasAnswers = hasAnswers,
+                    Followed = chosen.Count > 0 ? chosen.Contains(g.Key.SubjectId) : isCore || hasAnswers,
+                };
+            })
+            .OrderByDescending(s => s.IsCore)
+            .ThenBy(s => s.Name, turkish)
+            .ToList();
+        // Ana ders kodu olmayan sınıfta (eski veri) hiçbir ders takipte görünmesin diye: varsayılan boşsa hepsi.
+        if (chosen.Count == 0 && !subjects.Any(s => s.Followed))
+            subjects.ForEach(s => s.Followed = true);
+        var followed = subjects.Where(s => s.Followed).Select(s => s.Id).ToHashSet();
+
         return new ProgressMapDto
         {
             GradeId = grade,
-            Subjects = items
-                .GroupBy(i => (i.SubjectId, i.SubjectName))
-                .Select(g => new ProgressMapSubjectDto { Id = g.Key.SubjectId, Name = g.Key.SubjectName })
-                .OrderBy(s => s.Name, StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"), false))
-                .ToList(),
+            Subjects = subjects,
+            FollowCustomized = chosen.Count > 0,
             Topics = items,
-            Next = NextSteps(items),
+            Next = NextSteps(items.Where(i => followed.Contains(i.SubjectId)).ToList()),
         };
+    }
+
+    public async Task SetFollowedAsync(int studentId, int? gradeId, IReadOnlyCollection<int> subjectIds, CancellationToken ct = default)
+    {
+        var valid = gradeId is { } grade
+            ? await db.Topics.AsNoTracking().Where(t => t.GradeId == grade && subjectIds.Contains(t.SubjectId)).Select(t => t.SubjectId).Distinct().ToListAsync(ct)
+            : [];
+        var existing = await db.StudentFollowedSubjects.Where(f => f.StudentId == studentId).ToListAsync(ct);
+        db.StudentFollowedSubjects.RemoveRange(existing);
+        db.StudentFollowedSubjects.AddRange(valid.Select(id => new StudentFollowedSubject { StudentId = studentId, SubjectId = id }));
+        await db.SaveChangesAsync(ct);
     }
 
     /// <summary>Üç kart, her biri ayrı konu; uygun konu yoksa o kart null.</summary>

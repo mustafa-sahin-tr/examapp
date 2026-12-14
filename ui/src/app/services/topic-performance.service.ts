@@ -35,6 +35,11 @@ export class TopicPerformanceService {
     return this.http.get<ProgressMap>('/api/exam/student/me/topic-performance/map');
   }
 
+  /** Issue #1447: takip edilen dersler; boş liste varsayılana döndürür. Güncel haritayı döner. */
+  setFollowedSubjects(subjectIds: number[]): Observable<ProgressMap> {
+    return this.http.put<ProgressMap>('/api/exam/student/me/topic-performance/map/subjects', { subjectIds });
+  }
+
   getChild(studentId: number, window: TopicPerformanceWindow): Observable<TopicPerformance> {
     return this.http.get<TopicPerformance>(`/api/exam/parent/children/${studentId}/topic-performance`, {
       params: this.params(window),

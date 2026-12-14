@@ -32,7 +32,7 @@ describe('widget snapshot (#1452)', () => {
 
   it('progressPart_MovedUpFirstAndFocus', () => {
     const map: ProgressMap = {
-      gradeId: 5, subjects: [],
+      gradeId: 5, subjects: [], followCustomized: false,
       topics: [
         topic({ topicName: 'Sabit', level: 'Proficient', previousLevel: 'Proficient' }),
         topic({ topicName: 'Düşen', level: 'Attempted', previousLevel: 'Familiar' }),

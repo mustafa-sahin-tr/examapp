@@ -133,18 +133,7 @@
                   <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon><span>{{ t(item.labelKey) }}</span>
                 </a>
               }
-              @if (showDownloadsTab) {
-                <a class="top-tab" [class.is-active]="downloadsTabActive()" routerLink="/downloads"
-                  [attr.aria-current]="downloadsTabActive() ? 'page' : null" data-testid="top-tab-downloads">
-                  <mat-icon aria-hidden="true">download_for_offline</mat-icon><span>{{ t('topTabs.downloads') }}</span>
-                </a>
-              }
-              @if (showAskTeacherTab) {
-                <a class="top-tab" [class.is-active]="askTeacherTabActive()" routerLink="/ask-teacher"
-                  [attr.aria-current]="askTeacherTabActive() ? 'page' : null" data-testid="top-tab-ask-teacher">
-                  <mat-icon aria-hidden="true">add_a_photo</mat-icon><span>{{ t('topTabs.askTeacher') }}</span>
-                </a>
-              }
+              <!-- Downloads and Ask a teacher moved to the Account page (too many tabs, 2026-12-14). -->
               <a class="top-tab" [class.is-active]="accountTabActive()" routerLink="/account"
                 [attr.aria-current]="accountTabActive() ? 'page' : null" data-testid="top-tab-account">
                 <span class="top-tab__avatar" aria-hidden="true">{{ userInitials() }}</span><span>{{ t('topTabs.account') }}</span>
@@ -169,7 +158,8 @@
               <app-color-scheme-toggle class="toolbar-scheme-toggle"></app-color-scheme-toggle>
             }
             @if( isAuthenticated | async) {
-              @if (assistantPanel.visible()) {
+              <!-- With the tab bar the floating assistant button is enough; the toolbar chip pushed the tabs off screen. -->
+              @if (assistantPanel.visible() && !topTabs()) {
                 <!-- Issue #507: asistan paneli (Ctrl+K / ⌘K) -->
                 <button mat-stroked-button type="button" class="toolbar-assistant" data-testid="toolbar-assistant"
                   [attr.aria-label]="t('toolbar.assistantLabel')" [attr.aria-expanded]="assistantPanel.isOpen()"

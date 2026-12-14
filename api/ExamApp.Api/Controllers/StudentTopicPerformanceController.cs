@@ -89,4 +89,20 @@ public class StudentTopicPerformanceController(
 
         return Ok(await progressMap.GetAsync(student.Id, student.GradeId, DateTime.UtcNow, ct));
     }
+
+    /// <summary>Issue #1447: haritada takip edilen dersler; boş liste varsayılana (ana dersler + soru çözülenler) döndürür.</summary>
+    [HttpPut("map/subjects")]
+    [EnableRateLimiting(TopicPerformanceRateLimiting.Policy)]
+    public async Task<IActionResult> SetFollowed([FromBody] ProgressMapFollowDto request, CancellationToken ct = default)
+    {
+        var user = await GetAuthenticatedUserAsync(ct);
+        if (!IsResolvedUser(user))
+            return Unauthorized();
+        var student = await students.GetStudentProfile(user.Id);
+        if (student is null)
+            return NotFound(new { message = localizer["student.profileNotFound"].Value });
+
+        await progressMap.SetFollowedAsync(student.Id, student.GradeId, request.SubjectIds.Distinct().Take(200).ToList(), ct);
+        return Ok(await progressMap.GetAsync(student.Id, student.GradeId, DateTime.UtcNow, ct));
+    }
 }

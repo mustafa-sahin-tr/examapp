@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 
 import { PROGRESS_LEVELS, ProgressLevel, ProgressMap, ProgressMapTopic, levelRank } from '../../models/progress-map.model';
@@ -46,7 +47,7 @@ export function practiceQuery(topic: ProgressMapTopic): Record<string, number> {
 @Component({
   selector: 'app-progress-map',
   standalone: true,
-  imports: [RouterLink, MatButtonModule, MatIconModule, TranslocoDirective, PlanLockedCardComponent],
+  imports: [RouterLink, MatButtonModule, MatCheckboxModule, MatIconModule, TranslocoDirective, PlanLockedCardComponent],
   providers: [provideTranslocoScope('progress-map')],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './progress-map.component.html',
@@ -66,7 +67,25 @@ export class ProgressMapComponent implements OnInit {
   readonly error = signal(false);
   readonly selectedSubjectId = signal<number | null>(null);
 
-  readonly subjectId = computed(() => this.selectedSubjectId() ?? this.map()?.subjects[0]?.id ?? null);
+  /** Sekmeler: takip edilen dersler. */
+  readonly followedSubjects = computed(() => (this.map()?.subjects ?? []).filter((s) => s.followed));
+  /** İlk sekme: takip edilenlerden en son çalışılan, yoksa ilki. */
+  readonly subjectId = computed(() => {
+    const selected = this.selectedSubjectId();
+    const followed = this.followedSubjects();
+    if (selected !== null && followed.some((s) => s.id === selected)) return selected;
+    const recent = (this.map()?.topics ?? [])
+      .filter((t) => t.daysSinceLast !== null && followed.some((s) => s.id === t.subjectId))
+      .sort((a, b) => a.daysSinceLast! - b.daysSinceLast!)[0];
+    return recent?.subjectId ?? followed[0]?.id ?? null;
+  });
+
+  /** "Dersleri düzenle": açık mı, işaretli dersler, kaydediliyor mu. */
+  readonly editingSubjects = signal(false);
+  readonly draftFollowed = signal<Set<number>>(new Set());
+  readonly savingSubjects = signal(false);
+  readonly coreSubjects = computed(() => (this.map()?.subjects ?? []).filter((s) => s.isCore));
+  readonly otherSubjects = computed(() => (this.map()?.subjects ?? []).filter((s) => !s.isCore));
   readonly topics = computed(() => (this.map()?.topics ?? []).filter((t) => t.subjectId === this.subjectId()));
   readonly started = computed(() => (this.map()?.topics ?? []).some((t) => t.level !== 'NotStarted'));
   readonly movedUp = computed(
@@ -113,6 +132,36 @@ export class ProgressMapComponent implements OnInit {
 
   pickSubject(id: number): void {
     this.selectedSubjectId.set(id);
+  }
+
+  editSubjects(): void {
+    this.draftFollowed.set(new Set(this.followedSubjects().map((s) => s.id)));
+    this.editingSubjects.set(true);
+  }
+
+  toggleDraft(id: number, checked: boolean): void {
+    this.draftFollowed.update((set) => {
+      const next = new Set(set);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  /** Seçimi kaydeder; `reset` varsayılana (ana dersler + soru çözülenler) döndürür. */
+  saveSubjects(reset = false): void {
+    this.savingSubjects.set(true);
+    this.api
+      .setFollowedSubjects(reset ? [] : [...this.draftFollowed()])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (map) => {
+          this.map.set(map);
+          this.editingSubjects.set(false);
+          this.savingSubjects.set(false);
+        },
+        error: () => this.savingSubjects.set(false),
+      });
   }
 
   /** Dört parçalı seviye çubuğunda dolu parça sayısı (Denedi 1 … Usta 4). */

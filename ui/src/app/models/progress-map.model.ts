@@ -28,12 +28,20 @@ export interface ProgressMapTopic {
 export interface ProgressMapSubject {
   id: number;
   name: string;
+  /** Ana ders (seçmeli modül ve lehçe değil). */
+  isCore: boolean;
+  hasAnswers: boolean;
+  /** Haritada sekme olarak görünür (öğrencinin seçimi ya da varsayılan). */
+  followed: boolean;
 }
 
 /** Issue #1447: `ProgressMapDto`. */
 export interface ProgressMap {
   gradeId: number | null;
+  /** Sınıfın bütün dersleri (ana dersler önce); sekmeler `followed` olanlar. */
   subjects: ProgressMapSubject[];
+  /** Öğrenci takip edilecek dersleri kendisi seçti. */
+  followCustomized: boolean;
   topics: ProgressMapTopic[];
   next: {
     focus: ProgressMapTopic | null;

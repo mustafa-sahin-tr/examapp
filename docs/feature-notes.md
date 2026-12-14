@@ -879,6 +879,11 @@ Bir öğrenci hesabı aynı anda tek cihazda açık kalır; başka cihazda test 
   dille gösterilir. Önceki seviye, son 7 günün cevapları çıkarılarak hesaplanır.
 - **Kartlar**: Odaklan = son 28 günde çalışılmış Denedi / Tanıdık konu (düşük seviye, çok yanlış önce); İleri git = son 28 günde çalışılmış
   Yetkin / Usta (önce Yetkin); Pekiştir = en az Tanıdık, 10+ gündür çalışılmamış (en eskisi). Üçü ayrı konu; uygun yoksa kart yok.
+- **Takip edilen dersler** (geri bildirim: sınıfın bütün dersleri, seçmeli modüller ve lehçeler dahil, ekranı dolduruyordu):
+  `StudentFollowedSubjects` (migration `AddStudentFollowedSubjects`). Satır yoksa varsayılan: ana dersler (`ProgramService.CoreSubjectCodes`)
+  ve soru çözülmüş dersler (ana ders kodu olan ders yoksa hepsi). `PUT .../topic-performance/map/subjects { subjectIds }` seçimi yazar
+  (sınıfın dersi olmayan kimlikler atlanır), boş liste varsayılana döndürür; yanıt güncel harita. Sekmeler yalnız takip edilenler, ilk
+  açılan en son çalışılan ders; "Sıradaki en iyi adım" kartları da yalnız takip edilen derslerden. "Dersleri düzenle" ana / diğer dersler.
 - Konu ayrıntısı (`/progress/topic/:topicId`): seviye merdiveni, son 4 hafta (#531 timeline), konunun kazanımları (#696), pratik /
   Yanlışlarım / bilgi kartları. Hiç cevabı olmayan öğrenciye seviye tespiti (`/placement`) önerilir. Kıyas yalnız kendi geçmişiyle.
 ## Eminim / Emin değilim (#1448, epic #1453)

@@ -32,12 +32,44 @@
         <a mat-button routerLink="/tests">{{ t('empty.tests') }}</a>
       </section>
     } @else {
-      <div class="pm__subjects" role="tablist" [attr.aria-label]="t('subjects')">
-        @for (subject of m.subjects; track subject.id) {
-          <button type="button" role="tab" class="pm__subject" [class.pm__subject--active]="subject.id === subjectId()"
-            [attr.aria-selected]="subject.id === subjectId()" (click)="pickSubject(subject.id)">{{ subject.name }}</button>
-        }
+      <div class="pm__subjects-row">
+        <div class="pm__subjects" role="tablist" [attr.aria-label]="t('subjects')">
+          @for (subject of followedSubjects(); track subject.id) {
+            <button type="button" role="tab" class="pm__subject" [class.pm__subject--active]="subject.id === subjectId()"
+              [attr.aria-selected]="subject.id === subjectId()" (click)="pickSubject(subject.id)">{{ subject.name }}</button>
+          }
+        </div>
+        <button mat-button type="button" class="pm__edit" data-testid="pm-edit-subjects" (click)="editSubjects()">
+          <mat-icon aria-hidden="true">tune</mat-icon>{{ t('follow.edit') }}
+        </button>
       </div>
+
+      <!-- Issue #1447: öğrenci takip edeceği dersleri seçer; varsayılan ana dersler + soru çözülenler. -->
+      @if (editingSubjects()) {
+        <section class="pm__follow" data-testid="pm-follow" aria-labelledby="pm-follow-title">
+          <h2 id="pm-follow-title">{{ t('follow.title') }}</h2>
+          <p class="pm__muted">{{ t('follow.hint') }}</p>
+          @for (group of [{ key: 'core', items: coreSubjects() }, { key: 'other', items: otherSubjects() }]; track group.key) {
+            @if (group.items.length) {
+              <h3 class="pm__follow-group">{{ t('follow.' + group.key) }}</h3>
+              <div class="pm__follow-list">
+                @for (subject of group.items; track subject.id) {
+                  <mat-checkbox [checked]="draftFollowed().has(subject.id)" (change)="toggleDraft(subject.id, $event.checked)">
+                    {{ subject.name }}@if (subject.hasAnswers) { <span class="pm__muted"> · {{ t('follow.hasAnswers') }}</span>}
+                  </mat-checkbox>
+                }
+              </div>
+            }
+          }
+          <div class="pm__follow-actions">
+            <button mat-flat-button type="button" [disabled]="savingSubjects() || draftFollowed().size === 0" (click)="saveSubjects()">{{ t('follow.save') }}</button>
+            <button mat-button type="button" (click)="editingSubjects.set(false)">{{ t('follow.cancel') }}</button>
+            @if (m.followCustomized) {
+              <button mat-button type="button" [disabled]="savingSubjects()" (click)="saveSubjects(true)">{{ t('follow.reset') }}</button>
+            }
+          </div>
+        </section>
+      }
 
       <div class="pm__body">
         <section class="pm__grid" role="tabpanel" data-testid="pm-topics">

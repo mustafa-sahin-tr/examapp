@@ -67,5 +67,16 @@
     "toMastered": "Usta için en az {{count}} soruda %{{pct}} ve üstü.",
     "atTop": "En üst seviyedesin; ara ara tekrar ederek koru.",
     "stats": "Son {{count}} cevapta %{{pct}} doğru"
+  },
+  "follow": {
+    "edit": "Dersleri düzenle",
+    "title": "Takip ettiğin dersler",
+    "hint": "Haritada yalnız seçtiğin dersler görünür; öneriler de bu derslerden gelir.",
+    "core": "Ana dersler",
+    "other": "Diğer dersler",
+    "hasAnswers": "soru çözdün",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "reset": "Varsayılana dön"
   }
 }

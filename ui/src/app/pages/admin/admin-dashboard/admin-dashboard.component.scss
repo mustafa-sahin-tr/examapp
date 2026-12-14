@@ -127,6 +127,13 @@
   }
 }
 
+// Sınıflandırılmış sayısı konu kırılımı sayfasına gider.
+.summary-value__link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .parent-status-list__link {
   color: inherit;
   text-decoration: underline;

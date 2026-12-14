@@ -124,6 +124,52 @@ public class DashboardService : IDashboardService
         return result;
     }
 
+    public async Task<IReadOnlyList<ClassificationTopicCountDto>> GetClassificationByTopicAsync(CancellationToken ct = default)
+    {
+        // Kırılım kartıyla aynı küme: yayında + ders + konu. Önce konu başına sayılır, adlar ikinci küçük sorguyla gelir
+        // (group-by içinde navigation join'i yerine; konu sayısı yüzlerle sınırlı).
+        var counts = await PublishedQuestions()
+            .Where(q => q.SubjectId != null && q.TopicId != null)
+            .GroupBy(q => q.TopicId!.Value)
+            .Select(g => new { TopicId = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+        if (counts.Count == 0) return [];
+
+        var topicIds = counts.Select(c => c.TopicId).ToList();
+        var topics = await _context.Topics.AsNoTracking()
+            .IgnoreQueryFilters() // silinmiş konuya bağlı soru da sayıda var; satırı kaybolmasın
+            .Where(t => topicIds.Contains(t.Id))
+            .Select(t => new
+            {
+                t.Id,
+                t.Name,
+                t.GradeId,
+                GradeName = t.Grade.Name,
+                t.SubjectId,
+                SubjectName = t.Subject.Name,
+            })
+            .ToDictionaryAsync(t => t.Id, ct);
+
+        return counts
+            .Where(c => topics.ContainsKey(c.TopicId))
+            .Select(c =>
+            {
+                var t = topics[c.TopicId];
+                return new ClassificationTopicCountDto
+                {
+                    GradeId = t.GradeId,
+                    GradeName = t.GradeName,
+                    SubjectId = t.SubjectId,
+                    SubjectName = t.SubjectName,
+                    TopicId = t.Id,
+                    TopicName = t.Name,
+                    Count = c.Count,
+                };
+            })
+            .OrderBy(r => r.GradeId).ThenBy(r => r.SubjectName).ThenBy(r => r.TopicName)
+            .ToList();
+    }
+
     public async Task<ClassificationRetryResultDto> QueueClassificationRetryAsync(ClassificationRetryGroup group, CancellationToken ct = default)
     {
         // Konusuz sorular; alt konusu olan (kitap içindekilerinden) sorular yeniden sınıflandırılmaz. Öğretmen kilidi (#590) yalnız

@@ -454,6 +454,15 @@ export const routes: Routes = [
           import('./pages/admin/school-manager/school-manager.component').then((m) => m.SchoolManagerComponent),
       },
       {
+        // Admin panosundaki "Sınıflandırılmış" sayısının sınıf / ders / konu kırılımı.
+        path: 'admin/classification-topics',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () =>
+          import('./pages/admin/admin-classification-topics/admin-classification-topics.component').then(
+            (m) => m.AdminClassificationTopicsComponent,
+          ),
+      },
+      {
         // Issue #1056: kitap aktarımı ve hızlı ekleme AI maliyet raporu.
         path: 'admin/book-import-costs',
         canActivate: [authGuard, adminGuard],

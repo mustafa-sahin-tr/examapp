@@ -14,6 +14,7 @@ import {
 import {
   AdminClassificationRetryGroup,
   AdminClassificationRetryResult,
+  AdminClassificationTopicCount,
   AdminDashboardSummary,
   AdminDashboardTrends,
 } from '../models/admin-dashboard.model';
@@ -167,6 +168,11 @@ export class AdminService {
     return this.http.post<AdminClassificationRetryResult>(`${this.baseUrl}/dashboard/classification/retry`, null, {
       params: { group },
     });
+  }
+
+  /** Sınıflandırılmış soruların sınıf / ders / konu kırılımı. */
+  getClassificationByTopic(): Observable<AdminClassificationTopicCount[]> {
+    return this.http.get<AdminClassificationTopicCount[]>(`${this.baseUrl}/dashboard/classification/by-topic`);
   }
 
   // ---- bağımsız öğretmen başvuruları (Issue #94) ----

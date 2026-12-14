@@ -1,0 +1,86 @@
+<div class="classification-topics" *transloco="let t; prefix: 'admin.classificationTopics'">
+  <app-page-header icon="category" [title]="t('title')" [description]="t('subtitle')" />
+
+  <a mat-button class="back-link" routerLink="/admin/dashboard"><mat-icon>arrow_back</mat-icon>{{ t('back') }}</a>
+
+  @if (loading()) {
+    <p class="muted" role="status">{{ t('loading') }}</p>
+  } @else if (error()) {
+    <p class="ms-error" role="alert" data-testid="topics-error">{{ t('error') }}</p>
+    <button mat-stroked-button type="button" (click)="load()">{{ t('retry') }}</button>
+  } @else if (total() === 0) {
+    <p class="muted" data-testid="topics-empty">{{ t('empty') }}</p>
+  } @else {
+    <div class="filters">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('grade') }}</mat-label>
+        <mat-select [ngModel]="gradeId()" (ngModelChange)="gradeId.set($event)" data-testid="topics-grade">
+          <mat-option [value]="null">{{ t('all') }}</mat-option>
+          @for (g of grades(); track g.id) {
+            <mat-option [value]="g.id">{{ g.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('subject') }}</mat-label>
+        <mat-select [ngModel]="subjectId()" (ngModelChange)="subjectId.set($event)" data-testid="topics-subject">
+          <mat-option [value]="null">{{ t('all') }}</mat-option>
+          @for (s of subjects(); track s.id) {
+            <mat-option [value]="s.id">{{ s.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('search') }}</mat-label>
+        <input matInput [ngModel]="search()" (ngModelChange)="search.set($event)" data-testid="topics-search" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+      @if (filtered()) {
+        <button mat-stroked-button type="button" (click)="clearFilters()">{{ t('clear') }}</button>
+      }
+    </div>
+
+    <p class="muted summary" data-testid="topics-total">
+      @if (filtered()) {
+        {{ t('filteredTotal', { count: (filteredTotal() | number), total: (total() | number) }) }}
+      } @else {
+        {{ t('total', { count: (total() | number) }) }}
+      }
+    </p>
+
+    @if (groups().length === 0) {
+      <p class="muted">{{ t('noMatch') }}</p>
+    }
+
+    <mat-accordion multi class="groups">
+      @for (group of groups(); track group.key) {
+        <mat-expansion-panel [expanded]="filtered() || groups().length === 1" [attr.data-key]="group.key">
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ group.gradeName }} · {{ group.subjectName }}</mat-panel-title>
+            <mat-panel-description>
+              {{ t('groupSummary', { count: (group.total | number), topics: group.topics.length }) }}
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+          <ng-template matExpansionPanelContent>
+            <a class="group-bank-link" mat-button routerLink="/question-bank" [queryParams]="bankQuery(group.gradeId, group.subjectId)">
+              <mat-icon>open_in_new</mat-icon>{{ t('openSubject') }}
+            </a>
+            <ul class="topic-list">
+              @for (topic of group.topics; track topic.topicId) {
+                <li class="topic-row" [attr.data-topic]="topic.topicId">
+                  <span class="topic-row__name">{{ topic.topicName }}</span>
+                  <span class="topic-row__bar" aria-hidden="true">
+                    <span class="topic-row__fill" [style.width.%]="barWidth(group, topic.count)"></span>
+                  </span>
+                  <a class="topic-row__count" routerLink="/question-bank"
+                    [queryParams]="bankQuery(group.gradeId, group.subjectId, topic.topicId)"
+                    [attr.aria-label]="t('openTopic', { topic: topic.topicName })">{{ topic.count | number }}</a>
+                </li>
+              }
+            </ul>
+          </ng-template>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  }
+</div>

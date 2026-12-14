@@ -87,7 +87,8 @@
           @if (hasQuestions()) {
             <div class="summary-card__row">
               <span class="summary-value">
-                {{ classifiedCount() | number }}
+                <a class="summary-value__link" routerLink="/admin/classification-topics" data-test="classified-by-topic"
+                  [attr.aria-label]="t('ai.byTopic')">{{ classifiedCount() | number }}</a>
                 <span class="summary-value__total">/ {{ classifiableCount() | number }}</span>
               </span>
               <span class="summary-badge">{{ t('ai.percent', { value: aiPercent() | number: '1.0-0' }) }}</span>

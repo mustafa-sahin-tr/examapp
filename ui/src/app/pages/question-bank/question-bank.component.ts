@@ -1,7 +1,8 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
+import { ClassificationSelection } from '../../shared/components/classification-selector/classification-selector.component';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import {
   QUESTION_BANK_SCOPE,
@@ -30,7 +31,8 @@ import {
         </a>
       </header>
       <app-question-bank-panel filterLayout="selects"
-        [initialScope]="initialScope" [initialSource]="initialSource" [initialStatus]="initialStatus" />
+        [initialScope]="initialScope" [initialSource]="initialSource" [initialStatus]="initialStatus"
+        [initialClassification]="initialClassification" />
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -42,6 +44,20 @@ export class QuestionBankComponent {
   readonly initialScope = pick<QuestionBankScope>(this.query.get('scope'), ['mine', 'all'], 'mine');
   readonly initialSource = pick<QuestionBankSourceFilter>(this.query.get('source'), ['AI', 'Human', 'Book'], 'any');
   readonly initialStatus = pick<QuestionBankStatusFilter>(this.query.get('status'), ['classified', 'unclassified'], 'any');
+  // Panodaki konu kırılımı bankayı ?gradeId=&subjectId=&topicId= ile o sınıf / ders / konuya süzülmüş açar.
+  readonly initialClassification = classificationFrom(this.query);
+}
+
+function classificationFrom(query: ParamMap): ClassificationSelection | null {
+  const gradeId = positiveInt(query.get('gradeId'));
+  const subjectId = positiveInt(query.get('subjectId'));
+  if (gradeId === null || subjectId === null) return null;
+  return { gradeId, subjectId, topicId: positiveInt(query.get('topicId')), subtopicIds: [] };
+}
+
+function positiveInt(value: string | null): number | null {
+  const n = Number(value);
+  return value !== null && Number.isInteger(n) && n > 0 ? n : null;
 }
 
 /** Bilinen değerlerden biriyse onu, değilse varsayılanı döner (URL'den gelen serbest metin). */

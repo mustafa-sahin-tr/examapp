@@ -16,6 +16,7 @@ class QuestionBankPanelStub {
     readonly initialScope = input<string>();
     readonly initialSource = input<string>();
     readonly initialStatus = input<string>();
+    readonly initialClassification = input<unknown>(null);
 }
 
 describe('QuestionBankComponent (issue #471)', () => {
@@ -63,6 +64,20 @@ describe('QuestionBankComponent (issue #471)', () => {
         expect(panel.initialScope()).toBe('all');
         expect(panel.initialSource()).toBe('Book');
         expect(panel.initialStatus()).toBe('unclassified');
+    });
+
+    it('queryParams_GradeSubjectTopic_PassedAsInitialClassification', () => {
+        TestBed.resetTestingModule();
+        setup({ scope: 'all', gradeId: '5', subjectId: '2', topicId: '30' });
+        const panel = fixture.debugElement.children[0].query((d) => d.name === 'app-question-bank-panel').componentInstance as QuestionBankPanelStub;
+        expect(panel.initialClassification()).toEqual({ gradeId: 5, subjectId: 2, topicId: 30, subtopicIds: [] });
+    });
+
+    it('queryParams_MissingSubject_NoInitialClassification', () => {
+        TestBed.resetTestingModule();
+        setup({ gradeId: '5', topicId: 'x' });
+        const panel = fixture.debugElement.children[0].query((d) => d.name === 'app-question-bank-panel').componentInstance as QuestionBankPanelStub;
+        expect(panel.initialClassification()).toBeNull();
     });
 
     it('queryParams_UnknownValues_FallBackToDefaults', () => {

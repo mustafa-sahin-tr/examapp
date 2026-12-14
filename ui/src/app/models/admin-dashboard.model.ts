@@ -48,6 +48,17 @@ export interface AdminClassificationBreakdown {
 export type AdminClassificationRetryGroup = 'notClassified' | 'aiNoTopic';
 
 /** Issue #1315 — ClassificationRetryResultDto. */
+/** ClassificationTopicCountDto: panodaki "Sınıflandırılmış" sayısının konu başına payı. */
+export interface AdminClassificationTopicCount {
+  gradeId: number;
+  gradeName: string;
+  subjectId: number;
+  subjectName: string;
+  topicId: number;
+  topicName: string;
+  count: number;
+}
+
 export interface AdminClassificationRetryResult {
   queued: number;
   remaining: number;

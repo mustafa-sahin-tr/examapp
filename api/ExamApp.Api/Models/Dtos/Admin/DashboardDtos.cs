@@ -67,6 +67,21 @@ public class ClassificationBreakdownDto
     public double ClassifiedRatio { get; set; }
 }
 
+/// <summary>
+/// Panodaki "Sınıflandırılmış" sayısının konu kırılımı: yayındaki, ders + konusu olan soruların konu başına sayısı. Satırların
+/// toplamı <see cref="ClassificationBreakdownDto"/>'daki Ai + Book + Teacher'a eşittir.
+/// </summary>
+public class ClassificationTopicCountDto
+{
+    public int GradeId { get; set; }
+    public string GradeName { get; set; } = string.Empty;
+    public int SubjectId { get; set; }
+    public string SubjectName { get; set; } = string.Empty;
+    public int TopicId { get; set; }
+    public string TopicName { get; set; } = string.Empty;
+    public int Count { get; set; }
+}
+
 /// <summary>Issue #1315: "AI ile sınıflandır" / "Yeniden dene" sonucu.</summary>
 public class ClassificationRetryResultDto
 {

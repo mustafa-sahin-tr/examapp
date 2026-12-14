@@ -801,6 +801,7 @@ describe('AdminDashboardComponent', () => {
             const el = render(withBreakdown);
 
             expect(el.querySelector('[data-key="ai"] .summary-value')?.textContent).toContain('90');
+            expect(el.querySelector('[data-test="classified-by-topic"]')?.getAttribute('href')).toBe('/admin/classification-topics');
             expect(component.aiPercent()).toBe(90);
             const keys = Array.from(el.querySelectorAll('.classification-list__item')).map((i) => i.getAttribute('data-key'));
             expect(keys).toEqual(['ai', 'book', 'teacher', 'aiNoTopic', 'notClassified']);

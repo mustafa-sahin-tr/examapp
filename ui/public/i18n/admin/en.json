@@ -22,7 +22,8 @@
       "title": "Classified",
       "ratioLabel": "Share of classified questions",
       "percent": "{{value}}%",
-      "noQuestions": "No questions yet"
+      "noQuestions": "No questions yet",
+      "byTopic": "Open the topic breakdown of classified questions"
     },
     "classification": {
       "title": "Classification",
@@ -860,5 +861,25 @@
     "notFound": "This student has no grade promotion to undo.",
     "gradeChanged": "The student's grade changed after the promotion; nothing was undone.",
     "failed": "The grade promotion could not be undone."
+  },
+  "classificationTopics": {
+    "title": "Classified questions by topic",
+    "subtitle": "Published questions with a subject and topic, counted per grade, subject and topic.",
+    "back": "Back to dashboard",
+    "loading": "Loading…",
+    "error": "Could not load the breakdown.",
+    "retry": "Try again",
+    "empty": "No classified questions yet.",
+    "grade": "Grade",
+    "subject": "Subject",
+    "search": "Search topics",
+    "all": "All",
+    "clear": "Clear filters",
+    "total": "{{count}} questions in total",
+    "filteredTotal": "Showing {{count}} of {{total}} questions",
+    "noMatch": "No topics match the filters.",
+    "groupSummary": "{{count}} questions · {{topics}} topics",
+    "openSubject": "Open this subject's questions in the question bank",
+    "openTopic": "{{topic}}: open in the question bank"
   }
 }

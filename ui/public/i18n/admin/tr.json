@@ -22,7 +22,8 @@
       "title": "Sınıflandırılmış",
       "ratioLabel": "Sınıflandırılmış soru oranı",
       "percent": "%{{value}}",
-      "noQuestions": "Henüz soru yok"
+      "noQuestions": "Henüz soru yok",
+      "byTopic": "Sınıflandırılmış soruların konu kırılımını aç"
     },
     "classification": {
       "title": "Sınıflandırma",
@@ -860,5 +861,25 @@
     "notFound": "Bu öğrencinin geri alınabilecek bir sınıf atlaması yok.",
     "gradeChanged": "Öğrencinin sınıfı atlamadan sonra değişmiş; geri alma yapılmadı.",
     "failed": "Sınıf atlaması geri alınamadı."
+  },
+  "classificationTopics": {
+    "title": "Konulara göre sınıflandırılmış sorular",
+    "subtitle": "Soru bankasında yayında olan, ders ve konusu belli soruların sınıf, ders ve konu başına sayısı.",
+    "back": "Panoya dön",
+    "loading": "Yükleniyor…",
+    "error": "Kırılım yüklenemedi.",
+    "retry": "Tekrar dene",
+    "empty": "Henüz sınıflandırılmış soru yok.",
+    "grade": "Sınıf",
+    "subject": "Ders",
+    "search": "Konu ara",
+    "all": "Tümü",
+    "clear": "Süzgeçleri temizle",
+    "total": "Toplam {{count}} soru",
+    "filteredTotal": "{{total}} sorudan {{count}} tanesi gösteriliyor",
+    "noMatch": "Süzgeçlere uyan konu yok.",
+    "groupSummary": "{{count}} soru · {{topics}} konu",
+    "openSubject": "Bu dersin sorularını soru bankasında aç",
+    "openTopic": "{{topic}}: soru bankasında aç"
   }
 }

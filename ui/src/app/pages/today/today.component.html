@@ -14,6 +14,30 @@
         </p>
       }
     </div>
+    <!-- Issue #1450: haftalık seri — haftada hedef gün; dondurma hakkı eksik bir haftada seriyi korur. -->
+    @if (streak(); as s) {
+      <section class="td__streak" data-testid="today-streak" [attr.aria-label]="t('streak.aria')">
+        <div class="td__streak-text">
+          <strong>{{ s.streakWeeks > 0 ? t('streak.weeks', { count: s.streakWeeks }) : t('streak.start') }}</strong>
+          <span>
+            {{ t('streak.thisWeek', { done: s.thisWeek.studiedDays, goal: s.goalDays }) }}
+            @if (s.freezesAvailable > 0) {
+              · {{ t('streak.freezes', { count: s.freezesAvailable }) }}
+            }
+          </span>
+          @if (s.lastWeekFrozen) {
+            <span class="td__streak-frozen">{{ t('streak.frozen') }}</span>
+          }
+        </div>
+        <ol class="td__days">
+          @for (day of s.thisWeek.days; track day.day; let i = $index) {
+            <li class="td__day" [class.td__day--done]="day.studied" [class.td__day--today]="day.isToday"
+              [class.td__day--future]="day.isFuture"
+              [attr.aria-label]="t(day.studied ? 'streak.dayStudied' : 'streak.dayNot', { day: t('streak.day' + i) })">{{ t('streak.day' + i) }}</li>
+          }
+        </ol>
+      </section>
+    }
     <a mat-stroked-button routerLink="/dashboard"><mat-icon aria-hidden="true">home</mat-icon>{{ t('home') }}</a>
   </header>
 

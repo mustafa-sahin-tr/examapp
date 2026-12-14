@@ -185,3 +185,69 @@
     margin-left: 48px;
   }
 }
+
+// Issue #1450: haftalık seri.
+.td__streak {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-surface);
+}
+
+.td__streak-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.75rem;
+  color: var(--ms-text-weak);
+
+  strong {
+    font-family: var(--mainFontFamily);
+    font-size: 1rem;
+    color: var(--ms-text);
+  }
+}
+
+.td__streak-frozen {
+  color: var(--ms-info-text-weak);
+  font-weight: 600;
+}
+
+.td__days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.td__day {
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  background: var(--ms-surface-medium);
+  color: var(--ms-text-weak);
+
+  &--done {
+    background: var(--ms-success-border);
+    color: var(--ms-surface);
+  }
+
+  &--today:not(.td__day--done) {
+    border: 2px solid var(--ms-action-border);
+    color: var(--ms-action-text);
+  }
+
+  &--future {
+    opacity: 0.6;
+  }
+}

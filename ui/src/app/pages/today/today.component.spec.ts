@@ -13,6 +13,7 @@ import { ProgramService } from '../../services/program.service';
 import { StudyPlanService } from '../../services/study-plan.service';
 import { translocoTestingModule } from '../../shared/testing/transloco-testing';
 import { TodayComponent } from './today.component';
+import { WeeklyStreakService } from '../../services/weekly-streak.service';
 
 describe('TodayComponent (#1450)', () => {
   const programs = { getMyPrograms: vi.fn(() => of([])) };
@@ -32,6 +33,10 @@ describe('TodayComponent (#1450)', () => {
         { provide: FlashcardService, useValue: flashcards },
         { provide: EntitlementStateService, useValue: { load: () => of(null), loaded: () => true, has: (f: string) => features.includes(f), plan: () => null } },
         { provide: AuthService, useValue: { user: () => ({ fullName: 'Deniz Kaya' }) } },
+        { provide: WeeklyStreakService, useValue: { getMine: () => of({
+          goalDays: 4, streakWeeks: 7, bestWeeks: 9, freezesAvailable: 1, lastWeekFrozen: false,
+          thisWeek: { weekStart: '2026-12-14', studiedDays: 2, met: false, days: Array.from({ length: 7 }, (_, i) => ({ day: `2026-12-${14 + i}`, studied: i < 2, isToday: i === 1, isFuture: i > 1 })) },
+        }) } },
       ],
     });
     const fixture = TestBed.createComponent(TodayComponent);
@@ -62,5 +67,16 @@ describe('TodayComponent (#1450)', () => {
     expect(plan.current).not.toHaveBeenCalled();
     expect(flashcards.getDueSummary).not.toHaveBeenCalled();
     expect(Array.from(el.querySelectorAll('.td__item')).map((i) => i.getAttribute('data-kind'))).toEqual(['daily']);
+  });
+
+  it('streak_ShowsWeeksDaysAndFreezes', () => {
+    const el = render();
+
+    const box = el.querySelector('[data-testid="today-streak"]')!;
+    expect(box.textContent).toContain('7 haftalık seri');
+    expect(box.textContent).toContain('Bu hafta 2 / 4 gün');
+    expect(box.textContent).toContain('1 dondurma hakkın var');
+    expect(box.querySelectorAll('.td__day--done')).toHaveLength(2);
+    expect(box.querySelector('.td__day--today')?.textContent?.trim()).toBe('Sa');
   });
 });

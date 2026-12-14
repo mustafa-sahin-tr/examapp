@@ -57,5 +57,22 @@
   "name": {
     "daily": "Günün soruları",
     "flashcards": "Bilgi kartlarını tekrar et"
+  },
+  "streak": {
+    "aria": "Haftalık seri",
+    "weeks": "{{count}} haftalık seri",
+    "start": "Seriye başla",
+    "thisWeek": "Bu hafta {{done}} / {{goal}} gün",
+    "freezes": "{{count}} dondurma hakkın var",
+    "frozen": "Geçen hafta bir hakkın seriyi korudu",
+    "dayStudied": "{{day}}: çalıştın",
+    "dayNot": "{{day}}: çalışmadın",
+    "day0": "Pt",
+    "day1": "Sa",
+    "day2": "Ça",
+    "day3": "Pe",
+    "day4": "Cu",
+    "day5": "Ct",
+    "day6": "Pz"
   }
 }

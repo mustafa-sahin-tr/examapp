@@ -57,5 +57,22 @@
   "name": {
     "daily": "Daily questions",
     "flashcards": "Review your flashcards"
+  },
+  "streak": {
+    "aria": "Weekly streak",
+    "weeks": "{{count}}-week streak",
+    "start": "Start a streak",
+    "thisWeek": "This week {{done}} / {{goal}} days",
+    "freezes": "{{count}} streak freezes",
+    "frozen": "A freeze kept your streak last week",
+    "dayStudied": "{{day}}: studied",
+    "dayNot": "{{day}}: not studied",
+    "day0": "Mo",
+    "day1": "Tu",
+    "day2": "We",
+    "day3": "Th",
+    "day4": "Fr",
+    "day5": "Sa",
+    "day6": "Su"
   }
 }

@@ -13,6 +13,8 @@ import { HomeworkService } from '../../services/homework.service';
 import { PracticeService } from '../../services/practice.service';
 import { ProgramService } from '../../services/program.service';
 import { StudyPlanService } from '../../services/study-plan.service';
+import { WeeklyStreakService } from '../../services/weekly-streak.service';
+import { WeeklyStreak } from '../../models/weekly-streak.model';
 import { TodayItem, TodaySources, buildTodayItems, remainingMinutes } from './today-items';
 
 /** Bir kaynak yüklenemezse liste o kaynaksız çizilir; diğerleri etkilenmez. */
@@ -40,11 +42,14 @@ export class TodayComponent implements OnInit {
   private readonly studyPlan = inject(StudyPlanService);
   private readonly practice = inject(PracticeService);
   private readonly flashcards = inject(FlashcardService);
+  private readonly streakApi = inject(WeeklyStreakService);
   private readonly entitlements = inject(EntitlementStateService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly items = signal<TodayItem[] | null>(null);
+  /** Issue #1450 dilim 2: haftalık seri; yüklenemezse kutu çizilmez. */
+  readonly streak = signal<WeeklyStreak | null>(null);
   readonly now = signal(new Date());
 
   readonly open = computed(() => (this.items() ?? []).filter((i) => !i.done));
@@ -75,13 +80,15 @@ export class TodayComponent implements OnInit {
             plan: plan ? orNull(this.studyPlan.current()) : of(null),
             daily: orNull(this.practice.getDailySet()),
             flashcards: tools ? orNull(this.flashcards.getDueSummary()) : of(null),
+            streak: orNull(this.streakApi.getMine()),
           });
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((sources: TodaySources) => {
+      .subscribe((sources: TodaySources & { streak: WeeklyStreak | null }) => {
         const now = new Date();
         this.now.set(now);
+        this.streak.set(sources.streak);
         this.items.set(buildTodayItems(sources, now));
       });
   }

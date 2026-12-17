@@ -37,6 +37,21 @@ public class CodeDto
     public string? RedirectUri { get; set; }
 }
 
+/// <summary>
+/// Issue #1464: tablet app sign-in on the app's own screen. <c>Username</c> is an email or a username (parent-created
+/// child accounts have no email, #438), so it is not validated as an email.
+/// </summary>
+public class AppLoginDto
+{
+    [Required]
+    [MaxLength(256)]
+    public string Username { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(256)]
+    public string Password { get; set; } = string.Empty;
+}
+
 /// <summary>Issue #1380: tablet app refresh / logout body; the app holds its refresh token in native storage.</summary>
 public class AppRefreshTokenDto
 {

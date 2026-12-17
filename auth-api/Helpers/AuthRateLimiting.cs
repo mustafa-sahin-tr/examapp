@@ -29,6 +29,16 @@ public static class AuthRateLimiting
 
     public const int DefaultAppTokenPermitLimit = 300;
 
+    /// <summary>
+    /// Issue #1464: tablet app password sign-in (<c>POST /api/auth/app/login</c>). Per IP like the web login, but a whole
+    /// classroom signs in at the start of a lesson from one NAT IP, so the web's 10/min would lock the class out. Guessing
+    /// one account's password is bounded by Keycloak's per-account brute-force protection.
+    /// Config: <c>RateLimiting:AppLogin:PermitLimit</c> (per minute, default 60).
+    /// </summary>
+    public const string AppLoginPolicy = "app-login";
+
+    public const int DefaultAppLoginPermitLimit = 60;
+
     /// <summary>Pencere başına izin verilen deneme sayısı (varsayılan 10).</summary>
     public const int DefaultPermitLimit = 10;
 
@@ -76,6 +86,18 @@ public static class AuthRateLimiting
                         PermitLimit = permitLimit,
                         Window = window,
                         QueueLimit = 0, // fazlası beklemez, anında 429
+                        AutoReplenishment = true
+                    }));
+
+            var appLoginLimit = configuration.GetValue("RateLimiting:AppLogin:PermitLimit", DefaultAppLoginPermitLimit);
+            options.AddPolicy(AppLoginPolicy, httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    partitionKey: ClientKey(httpContext),
+                    factory: _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = Math.Max(1, appLoginLimit),
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
                         AutoReplenishment = true
                     }));
 

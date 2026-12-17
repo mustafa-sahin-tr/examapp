@@ -160,5 +160,60 @@ public class AuthControllerAppLoginTests : IDisposable
         await keycloak.Received(1).RevokeRefreshTokenAsync("example-offline-token", Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task LoginApp_student_returnsRefreshTokenInBody_andProvisionsTheUser()
+    {
+        await using var context = _db.NewContext();
+        var keycloak = Substitute.For<IKeycloakService>();
+        keycloak.LoginAppAsync("kid.user", "example-pw", Arg.Any<CancellationToken>()) // test-only credential
+            .Returns(Tokens("kc-app-kid", "Student"));
+
+        var result = await NewController(keycloak, context, out var http)
+            .LoginApp(new AppLoginDto { Username = "  kid.user ", Password = "example-pw" });
+
+        var body = result.ShouldBeOfType<OkObjectResult>().Value.ShouldBeOfType<AppTokenResponseDto>();
+        body.RefreshToken.ShouldBe("example-offline-token");
+        body.Roles.ShouldContain("Student");
+        http.Response.Headers.SetCookie.ToString().ShouldBeEmpty();
+        await using var check = _db.NewContext();
+        check.Users.Any(u => u.KeycloakId == "kc-app-kid").ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("Teacher")]
+    [InlineData("Teacher,Student")]
+    [InlineData("Admin")]
+    [InlineData("Parent")]
+    public async Task LoginApp_nonStudent_isForbiddenAndTokenRevoked(string roleList)
+    {
+        await using var context = _db.NewContext();
+        var keycloak = Substitute.For<IKeycloakService>();
+        keycloak.LoginAppAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Tokens("kc-app-staff2", roleList.Split(',')));
+
+        var result = await NewController(keycloak, context, out _)
+            .LoginApp(new AppLoginDto { Username = "teacher@test.local", Password = "example-pw" });
+
+        var forbidden = result.ShouldBeOfType<ObjectResult>();
+        forbidden.StatusCode.ShouldBe(StatusCodes.Status403Forbidden);
+        JsonSerializer.Serialize(forbidden.Value).ShouldContain(AuthController.AppStudentsOnlyCode);
+        await keycloak.Received(1).RevokeRefreshTokenAsync("example-offline-token", Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task LoginApp_wrongPassword_is401()
+    {
+        await using var context = _db.NewContext();
+        var keycloak = Substitute.For<IKeycloakService>();
+        keycloak.LoginAppAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new KeycloakException("invalid_grant", 401, KeycloakFailureKind.InvalidGrant));
+
+        var result = await NewController(keycloak, context, out _)
+            .LoginApp(new AppLoginDto { Username = "kid.user", Password = "wrong-example" });
+
+        result.ShouldBeOfType<ObjectResult>().StatusCode.ShouldBe(StatusCodes.Status401Unauthorized);
+        await keycloak.DidNotReceiveWithAnyArgs().RevokeRefreshTokenAsync(default!, default);
+    }
+
     public void Dispose() => _db.Dispose();
 }

@@ -24,6 +24,7 @@ const AUTH_EXCLUDED_PATHS: ReadonlySet<string> = new Set([
   '/api/auth/login',
   '/api/auth/exchange',
   // Tablet app (#1380): refresh token in the body; the app logout revokes it.
+  '/api/auth/app/login', // #1464: 401 = wrong password
   '/api/auth/app/refresh-token',
   '/api/auth/app/logout',
   // `logout()` yerel oturumu önce temizler ve Authorization başlığını kendisi ekler; interceptor

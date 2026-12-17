@@ -1,7 +1,18 @@
 {
   "subtitle": "Student app",
+  "username": "Email or username",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
   "login": "Sign in",
   "working": "Signing in",
+  "forgotPassword": "Forgot password",
+  "register": "Create an account",
+  "errors": {
+    "invalid": "Wrong email / username or password.",
+    "tooMany": "Too many attempts. Wait a little and try again.",
+    "offline": "Could not reach the server. Check your internet connection."
+  },
   "failed": "Sign-in could not be completed. Please try again.",
   "notStudent": "This app is for students. Teachers, parents and administrators please use hedefokul.com.",
   "switchAccount": "Sign in with another account"

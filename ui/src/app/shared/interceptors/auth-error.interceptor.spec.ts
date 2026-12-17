@@ -66,6 +66,11 @@ describe('authErrorInterceptor', () => {
             expect(isRefreshExcluded(req)).toBe(true);
         });
 
+        it('isRefreshExcluded_TabletAppLoginPath_ReturnsTrue (#1464)', () => {
+            const req = new HttpRequest('POST' as any, '/api/auth/app/login');
+            expect(isRefreshExcluded(req)).toBe(true);
+        });
+
         it('isRefreshExcluded_LogoutPath_ReturnsTrue', () => {
             const req = new HttpRequest('POST' as any, '/api/exam/auth/logout');
             expect(isRefreshExcluded(req)).toBe(true);

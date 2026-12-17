@@ -17,26 +17,34 @@ display name **Hedef Okul**, iPadOS 16+ (iPad only), Android 10+ (API 29).
 - **Routes.** `tabletRoutes()` (`src/app/platform/tablet-routes.ts`) keeps only `TABLET_ROUTE_PATHS` (student
   screens). Teacher / admin / parent / coach screens, registration, plans and purchases, tutoring and video
   lessons are not in the app router. `/` and unknown paths go to the dashboard.
-- **Login.** Anonymous users go to the in-app entry `/tablet-login`; login is described below (#1380).
+- **Login.** Anonymous users go to the in-app sign-in screen `/tablet-login`; described below (#1464, before that #1380).
 - **Icon and splash.** `ui/scripts/tablet-assets.sh` redraws every native icon / splash image from the brand
   mark (white "school" glyph on the `--brand-mark-gradient`); needs `rsvg-convert`.
 
-## Login and session (#1380)
+## Login and session (#1464, #1380)
 
-- **Flow.** The "Sign in" button makes `state` + PKCE S256 in the app (`src/app/platform/app-auth.ts`), keeps them in
-  `localStorage` (`tablet_login_flow`, 30 min) and opens Keycloak `…/realms/exam-realm/protocol/openid-connect/auth`
-  on the API origin in the system browser (`@capacitor/browser`: SFSafariViewController / Custom Tabs; no login
-  inside the WebView). Keycloak redirects to **`com.mtafasahin.hedefokul:/oauth/callback`**, registered natively
-  (iOS `CFBundleURLTypes` in `Info.plist`, Android intent filter in `AndroidManifest.xml`); `@capacitor/app`
-  `appUrlOpen` (or the launch URL on a cold start) hands it to `TabletLoginFlowService`, which checks `state` and
-  posts `/api/auth/exchange` with `redirectUri`.
+- **Flow (#1464).** The student signs in on the app's own screen `/tablet-login`: email or username (parent-created
+  child accounts have no email, #438) + password, show / hide password; no browser window. `TabletLoginFlowService.signIn`
+  posts `POST /api/auth/app/login` `{ username, password }`; auth-api runs the Keycloak password grant with
+  `scope=openid offline_access` and returns `token`, `roles`, `refreshToken`, `refreshExpiresIn` (students only, see
+  below). Errors on the form: 401 / 400 wrong credentials, 429 too many attempts, timeout / status 0 offline, 403 "use
+  the website". "Forgot password" (Keycloak `login-actions/reset-credentials`) and "Create account" (`/register`) open
+  the website in the system browser (`@capacitor/browser`).
+- **Rate limit.** `RateLimiting:AppLogin:PermitLimit` per IP per minute (default 60): a classroom signs in at once from
+  one NAT IP, the web login's 10/min would lock it out. Per-account guessing is bounded by Keycloak brute-force
+  protection (`failureFactor`).
+- **Before #1464 (still accepted by auth-api for older builds):** the app opened Keycloak in the system browser with
+  PKCE + `state` and the custom-scheme redirect **`com.mtafasahin.hedefokul:/oauth/callback`**, then posted
+  `/api/auth/exchange` with `redirectUri`. The app no longer starts this flow; the URL scheme stays registered for the
+  widgets' `com.mtafasahin.hedefokul://open/<screen>` links. Remove the server branch once no build older than #1464
+  is installed.
 - **auth-api.** A `redirectUri` in the exchange body must exactly match `Keycloak:AppRedirectUris`
   (`appsettings.json`), else 400 before Keycloak is called. The app branch returns `refreshToken` in the body and sets
   no cookie. **Students only, enforced here:** any other role gets 403 `app.studentsOnly` and its token is revoked at
   once. `POST /api/auth/app/refresh-token` and `POST /api/auth/app/logout` take the refresh token in the body (own
   per-IP limit `RateLimiting:AppToken:PermitLimit`, default 300/min: a classroom of tablets shares one IP). App logout
   revokes only that token (Keycloak `revoke`); the web logout ends all of the user's sessions and is not used.
-- **Custom scheme.** Another app can register the same scheme. Mitigations: PKCE + `state` made in the app, and
+- **Custom scheme (browser flow, #1380 builds only).** Another app can register the same scheme. Mitigations: PKCE + `state` made in the app, and
   `prompt=login` so a code is never issued silently from the browser's SSO session. Claimed https links
   (Universal Links / App Links) would remove the risk; not done yet.
 - **Keycloak.** The redirect URI is in the `exam-client` redirect URIs (dev `realm-export.json`, demo

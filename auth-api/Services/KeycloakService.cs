@@ -384,6 +384,24 @@ public class KeycloakService : IKeycloakService
         return JsonSerializer.Deserialize<TokenResponseDto>(content)!;
     }
 
+    /// <inheritdoc />
+    public async Task<TokenResponseDto> LoginAppAsync(string username, string password, CancellationToken ct = default)
+    {
+        var body = new Dictionary<string, string>
+            {
+                { "grant_type", "password" },
+                { "client_id", _keycloakSettings.ClientId },
+                { "client_secret", _keycloakSettings.ClientSecret },
+                { "username", username },
+                { "password", password },
+                // Same long-lived offline session as the browser login of #1380.
+                { "scope", "openid offline_access" }
+            };
+
+        var content = await PostTokenRequestAsync(BuildKeycloakUri(_keycloakSettings.TokenUrl), body, "app login", ct);
+        return JsonSerializer.Deserialize<TokenResponseDto>(content)!;
+    }
+
     public async Task LogoutAsync(string userId)
     {
         // 2) Admin token'ı al

@@ -423,6 +423,97 @@ namespace ExamApp.Api.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Issue #1464: tablet app sign-in on the app's own screen (username or email + password). Keycloak password grant
+        /// with an offline token, students only (same rules as the app code exchange of #1380). Own per-IP limit
+        /// (<see cref="AuthRateLimiting.AppLoginPolicy"/>): a classroom signs in at once from one NAT IP.
+        /// </summary>
+        [HttpPost("app/login")]
+        [EnableRateLimiting(AuthRateLimiting.AppLoginPolicy)]
+        public async Task<IActionResult> LoginApp(AppLoginDto dto)
+        {
+            TokenResponseDto tokenDto;
+            try
+            {
+                tokenDto = await _keycloakService.LoginAppAsync(dto.Username.Trim(), dto.Password, HttpContext.RequestAborted);
+            }
+            catch (KeycloakException ex)
+            {
+                // Same as the web login: the attempted identifier goes to its own field, never the password.
+                await TryWriteLoginAttemptedEventAsync(
+                    keycloakUserId: null,
+                    role: "Unknown",
+                    success: false,
+                    attemptedIdentifier: NormalizeAttemptedIdentifier(dto.Username));
+
+                var failure = KeycloakTokenFailureResult(ex, "app login", "auth.login.invalidCredentials");
+                if (failure is null)
+                {
+                    throw;
+                }
+                return failure;
+            }
+
+            return await CompleteAppLoginAsync(tokenDto);
+        }
+
+        /// <summary>
+        /// Issue #1380 / #1464: finishes a tablet app sign-in (code exchange or password). The app is for students only,
+        /// enforced here and not just in the app: otherwise any role could obtain a long-lived offline token through it;
+        /// a non-student's token is revoked at once. The refresh token goes back in the body (the app keeps it in native
+        /// storage; a cross-origin WebView never sends cookies).
+        /// </summary>
+        private async Task<IActionResult> CompleteAppLoginAsync(TokenResponseDto tokenDto)
+        {
+            var jwt = new JwtSecurityTokenHandler().ReadJwtToken(tokenDto.AccessToken);
+            var sub = jwt.Claims.First(c => c.Type == "sub").Value;
+            var roles = ReadAppRoles(jwt);
+
+            if (!IsAppStudent(roles))
+            {
+                try
+                {
+                    await _keycloakService.RevokeRefreshTokenAsync(tokenDto.RefreshToken, HttpContext.RequestAborted);
+                }
+                catch (Exception ex) when (ex is KeycloakException or HttpRequestException or TaskCanceledException)
+                {
+                    _logger.LogWarning(ex, "App login of a non-student: token revocation failed");
+                }
+                return StatusCode(StatusCodes.Status403Forbidden, new { code = AppStudentsOnlyCode });
+            }
+
+            await EnsureLocalUserAsync(jwt, roles);
+            await TryWriteLoginAttemptedEventAsync(
+                keycloakUserId: sub,
+                role: PickAppRole(roles) ?? roles.FirstOrDefault() ?? "Unknown",
+                success: true);
+
+            return Ok(new AppTokenResponseDto
+            {
+                Token = tokenDto.AccessToken,
+                Roles = roles,
+                RefreshToken = tokenDto.RefreshToken,
+                RefreshExpiresIn = tokenDto.RefreshExpiresIn
+            });
+        }
+
+        /// <summary>Realm roles of the token without default / UMA / configured-excluded roles (same filter as login).</summary>
+        private List<string> ReadAppRoles(JwtSecurityToken jwt)
+        {
+            var realmAccessJson = jwt.Claims.FirstOrDefault(c => c.Type == "realm_access")?.Value;
+            if (string.IsNullOrEmpty(realmAccessJson))
+            {
+                return [];
+            }
+            var realmAccess = JsonSerializer.Deserialize<RealmAccess>(realmAccessJson);
+            return (realmAccess?.roles ?? [])
+                .Where(role => !string.IsNullOrEmpty(role)
+                    && (_keycloakSettings.ExcludedRoles == null || !_keycloakSettings.ExcludedRoles.Contains(role))
+                    && !role.StartsWith("default-roles")
+                    && !role.Contains("uma_"))
+                .ToList();
+        }
+
         [HttpPost("exchange")]
         [EnableRateLimiting(AuthRateLimiting.AuthAttemptsPolicy)]
         public async Task<IActionResult> EchangeCode(CodeDto dto)
@@ -458,6 +549,11 @@ namespace ExamApp.Api.Controllers
                 return failure;
             }
 
+            if (isAppLogin)
+            {
+                return await CompleteAppLoginAsync(tokenDto);
+            }
+
             var handler = new JwtSecurityTokenHandler();
             var jwt = handler.ReadJwtToken(tokenDto.AccessToken); // token string’i buraya
             // Issue #438: veli tarafından açılan çocuk hesabında e-posta YOK — "email" claim'i zorunlu okunmaz.
@@ -481,21 +577,6 @@ namespace ExamApp.Api.Controllers
                 }
             }
 
-            // Issue #1380: the tablet app is for students only, enforced here and not just in the app: otherwise any
-            // role could obtain a long-lived offline token through the app redirect. The token is revoked at once.
-            if (isAppLogin && !IsAppStudent(roles))
-            {
-                try
-                {
-                    await _keycloakService.RevokeRefreshTokenAsync(tokenDto.RefreshToken, HttpContext.RequestAborted);
-                }
-                catch (Exception ex) when (ex is KeycloakException or HttpRequestException or TaskCanceledException)
-                {
-                    _logger.LogWarning(ex, "App login of a non-student: token revocation failed");
-                }
-                return StatusCode(StatusCodes.Status403Forbidden, new { code = AppStudentsOnlyCode });
-            }
-
             // Provision our local Users row on first login (Keycloak-native
             // registration is the only sign-up path, #1009). Also keeps the
             // stored role in sync once the user picks one via profile completion.
@@ -505,18 +586,6 @@ namespace ExamApp.Api.Controllers
                 keycloakUserId: sub,
                 role: PickAppRole(roles) ?? roles.FirstOrDefault() ?? "Unknown",
                 success: true);
-
-            if (isAppLogin)
-            {
-                // The app keeps the refresh token in native storage; no cookie (cross-origin WebView never sends it).
-                return Ok(new AppTokenResponseDto
-                {
-                    Token = tokenDto.AccessToken,
-                    Roles = roles,
-                    RefreshToken = tokenDto.RefreshToken,
-                    RefreshExpiresIn = tokenDto.RefreshExpiresIn
-                });
-            }
 
             Response.Cookies.Append("refresh_token", tokenDto.RefreshToken, new CookieOptions
             {

@@ -250,3 +250,16 @@ Slice 5a (sending, `ui/`):
   (`-allowProvisioningUpdates DEVELOPMENT_TEAM=38FN3NX7M8`). For TestFlight the widget needs its own App Store profile for
   `com.mtafasahin.hedefokul.widget` (register the bundle id through the ASC API first).
 - **Android**: parked (owner, 2026-12-14); the Java widgets are on branch `feat/android-widget`.
+- **Refresh on open (#1462)**: `WidgetRefreshService` (app initializer) refreshes on sign-in / session restore and whenever the app
+  returns to the foreground (`appStateChange`, at most once a minute): it loads the Today sources (`TodayDataService`, shared with the
+  Today screen), the weekly streak and, with the `analytics` feature, the progress map, and publishes the snapshot. Failures keep the
+  last snapshot.
+
+## Study reminder (#1462)
+
+- Local notifications (`@capacitor/local-notifications`), no server push. Account page → Reminders: a switch (off by default) and a
+  time (default 19:00). Turning it on asks for permission; refused → the switch goes back off with a note on where to allow it.
+- The setting is per device (localStorage `hedefokul.studyReminder`). `StudyReminderService` schedules the next 7 days at that time
+  (ids `146200…146206`, cancelled and rescheduled on every refresh and every Today screen load). Today's text names the open count
+  and the next item; when the Today list is empty or all done, today's reminder is skipped; later days get a generic text.
+- Tapping a reminder opens `/today`. Sign-out cancels the reminders (the setting stays). Students only; Android untested (parked).

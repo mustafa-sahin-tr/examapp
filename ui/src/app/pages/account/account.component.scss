@@ -142,3 +142,26 @@
 .acc__prefs {
   padding: 4px 16px;
 }
+
+// Issue #1462: study reminder rows.
+.acc__hint {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acc__row:has(.acc__hint) {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.acc__time {
+  width: 128px;
+}
+
+.acc__note {
+  margin: 8px 16px 0;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}

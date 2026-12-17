@@ -15,6 +15,8 @@ import { isTabletApp } from './platform/platform-urls';
 import { tabletRoutes } from './platform/tablet-routes';
 import { TabletLoginFlowService } from './platform/tablet-login-flow.service';
 import { TabletStatusBarService } from './platform/tablet-status-bar.service';
+import { StudyReminderService } from './platform/study-reminder.service';
+import { WidgetRefreshService } from './platform/widget-refresh.service';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 import { provideStore } from '@ngrx/store';
@@ -125,6 +127,9 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => (isTabletApp() ? inject(TabletLoginFlowService).init() : undefined)),
     // Tablet app (#1381): status bar below the WebView on iOS, colored after the app's color scheme.
     provideAppInitializer(() => (isTabletApp() ? inject(TabletStatusBarService).init() : undefined)),
+    // Issue #1462: widgets refresh when the app opens / returns to the foreground; a tapped study reminder opens Today.
+    provideAppInitializer(() => (isTabletApp() ? inject(WidgetRefreshService).init() : undefined)),
+    provideAppInitializer(() => (isTabletApp() ? inject(StudyReminderService).init() : undefined)),
     // Issue #1372: solve pages report the open test so another device cannot sign in meanwhile.
     provideAppInitializer(() => inject(LoginSessionHeartbeatService).init()),
     provideDateFnsAdapter(TR_DATE_FORMATS),

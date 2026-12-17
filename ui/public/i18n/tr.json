@@ -1383,7 +1383,14 @@
       "sections": "Diğer bölümler",
       "account": "Hesabım",
       "about": "Hakkında",
-      "preferences": "Tercihler"
+      "preferences": "Tercihler",
+      "reminders": "Hatırlatmalar"
+    },
+    "reminder": {
+      "label": "Çalışma hatırlatması",
+      "hint": "Her gün bu saatte, o gün işin kaldıysa",
+      "time": "Saat",
+      "denied": "Bildirim izni kapalı. Açmak için: Ayarlar › {{ brand.name }} › Bildirimler."
     }
   },
   "downloads": {
@@ -1473,5 +1480,11 @@
     "downloads": "İndirilenler",
     "retry": "Tekrar dene",
     "checking": "Bakılıyor…"
+  },
+  "studyReminder": {
+    "title": "Çalışma zamanı",
+    "left": "Bugün {{count}} işin kaldı. Hadi başlayalım!",
+    "leftWithNext": "Bugün {{count}} işin kaldı. Sıradaki: {{next}}",
+    "generic": "Bugünün listesine göz at, serini sürdür."
   }
 }

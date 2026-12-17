@@ -1390,7 +1390,7 @@
       "label": "Çalışma hatırlatması",
       "hint": "Her gün bu saatte, o gün işin kaldıysa",
       "time": "Saat",
-      "denied": "Bildirim izni kapalı. Açmak için: Ayarlar › Hedef Okul › Bildirimler."
+      "denied": "Bildirim izni kapalı. Açmak için: Ayarlar › {{ brand.name }} › Bildirimler."
     }
   },
   "downloads": {

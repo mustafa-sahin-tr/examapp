@@ -1390,7 +1390,7 @@
       "label": "Study reminder",
       "hint": "Every day at this time, if something is left for the day",
       "time": "Time",
-      "denied": "Notifications are off. To allow them: Settings › Hedef Okul › Notifications."
+      "denied": "Notifications are off. To allow them: Settings › {{ brand.name }} › Notifications."
     }
   },
   "downloads": {

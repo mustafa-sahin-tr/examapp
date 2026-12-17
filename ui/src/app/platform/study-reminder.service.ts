@@ -1,4 +1,4 @@
-import { Injectable, NgZone, inject, signal } from '@angular/core';
+import { Injectable, Injector, NgZone, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 
@@ -22,9 +22,9 @@ export type ReminderPermission = 'granted' | 'denied' | 'prompt' | 'prompt-with-
  */
 @Injectable({ providedIn: 'root' })
 export class StudyReminderService {
-  private readonly router = inject(Router);
+  // Router and Transloco are resolved when used: AuthService injects this service (sign-out cancels), and must stay light.
+  private readonly injector = inject(Injector);
   private readonly zone = inject(NgZone);
-  private readonly transloco = inject(TranslocoService);
 
   readonly supported = isTabletApp();
   readonly settings = signal<StudyReminderSettings>(this.readSettings());
@@ -40,7 +40,7 @@ export class StudyReminderService {
       const { LocalNotifications } = await import('@capacitor/local-notifications');
       await LocalNotifications.addListener('localNotificationActionPerformed', (event) => {
         if (REMINDER_IDS.includes(event.notification.id)) {
-          this.zone.run(() => void this.router.navigateByUrl('/today'));
+          this.zone.run(() => void this.injector.get(Router).navigateByUrl('/today'));
         }
       });
       this.permission.set((await LocalNotifications.checkPermissions()).display);
@@ -84,7 +84,8 @@ export class StudyReminderService {
       await LocalNotifications.cancel({ notifications: REMINDER_IDS.map((id) => ({ id })) });
       const settings = this.settings();
       if (!settings.enabled) return;
-      const t = (key: string, params?: Record<string, unknown>) => this.transloco.translate(`studyReminder.${key}`, params);
+      const transloco = this.injector.get(TranslocoService);
+      const t = (key: string, params?: Record<string, unknown>) => transloco.translate(`studyReminder.${key}`, params);
       const reminders = reminderSchedule(settings, this.lastToday, new Date(), {
         title: t('title'),
         left: (count, next) => (next ? t('leftWithNext', { count, next }) : t('left', { count })),

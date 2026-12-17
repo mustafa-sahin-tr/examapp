@@ -7,28 +7,16 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
-import { Observable, catchError, forkJoin, of, switchMap } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
-import { EntitlementStateService } from '../../services/entitlement-state.service';
-import { FlashcardService } from '../../services/flashcard.service';
-import { HomeworkService } from '../../services/homework.service';
-import { PracticeService } from '../../services/practice.service';
-import { ProgramService } from '../../services/program.service';
-import { StudyPlanService } from '../../services/study-plan.service';
 import { WeeklyStreakService } from '../../services/weekly-streak.service';
 import { WeeklyStreak } from '../../models/weekly-streak.model';
 import { INTENTION_MAX, StudyIntention } from '../../models/study-intention.model';
 import { FocusTimerComponent } from './focus-timer.component';
-import { TodayItem, TodaySources, buildTodayItems, remainingMinutes } from './today-items';
+import { TodayItem, remainingMinutes } from './today-items';
+import { TodayDataService } from './today-data.service';
+import { WidgetRefreshService } from '../../platform/widget-refresh.service';
 import { TranslocoService } from '@jsverse/transloco';
-import { WidgetSnapshotService } from '../../platform/widget-snapshot.service';
-import { streakPart, todayPart } from '../../platform/widget-snapshot';
-
-/** Bir kaynak yüklenemezse liste o kaynaksız çizilir; diğerleri etkilenmez. */
-function orNull<T>(source: Observable<T>): Observable<T | null> {
-  return source.pipe(catchError(() => of(null)));
-}
 
 /**
  * Issue #1450: bugünün işleri tek listede — ödevler, program dersleri ve çalışma sayfaları, haftalık görevler, günün soruları, bilgi
@@ -45,17 +33,12 @@ function orNull<T>(source: Observable<T>): Observable<T | null> {
   styleUrl: './today.component.scss',
 })
 export class TodayComponent implements OnInit {
-  private readonly homework = inject(HomeworkService);
-  private readonly programs = inject(ProgramService);
-  private readonly studyPlan = inject(StudyPlanService);
-  private readonly practice = inject(PracticeService);
-  private readonly flashcards = inject(FlashcardService);
   private readonly streakApi = inject(WeeklyStreakService);
-  private readonly entitlements = inject(EntitlementStateService);
+  private readonly data = inject(TodayDataService);
+  private readonly refresher = inject(WidgetRefreshService);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly transloco = inject(TranslocoService);
-  private readonly widget = inject(WidgetSnapshotService);
 
   readonly items = signal<TodayItem[] | null>(null);
   /** Issue #1450 dilim 2: haftalık seri; yüklenemezse kutu çizilmez. */
@@ -89,40 +72,16 @@ export class TodayComponent implements OnInit {
 
   load(): void {
     this.items.set(null);
-    this.entitlements
+    this.data
       .load()
-      .pipe(
-        switchMap(() => {
-          const tools = this.entitlements.has('study-tools');
-          const plan = this.entitlements.has('weekly-plan');
-          return forkJoin({
-            assignments: orNull(this.homework.myAssignments()),
-            homework: orNull(this.homework.mine()),
-            programs: tools ? orNull(this.programs.getMyPrograms()) : of(null),
-            plan: plan ? orNull(this.studyPlan.current()) : of(null),
-            daily: orNull(this.practice.getDailySet()),
-            flashcards: tools ? orNull(this.flashcards.getDueSummary()) : of(null),
-            streak: orNull(this.streakApi.getMine()),
-            intention: orNull(this.streakApi.getIntention()),
-          });
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((sources: TodaySources & { streak: WeeklyStreak | null; intention: StudyIntention | null }) => {
-        const now = new Date();
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ now, items, streak, intention }) => {
         this.now.set(now);
-        this.streak.set(sources.streak);
-        this.intention.set(sources.intention);
-        const items = buildTodayItems(sources, now);
+        this.streak.set(streak);
+        this.intention.set(intention);
         this.items.set(items);
-        // Issue #1452: iOS ana ekran widget'ları bu listeden beslenir (yalnız tablet uygulamasında).
-        this.widget.publish(
-          {
-            today: todayPart(items, (key, params) => this.transloco.translate(`today.${key}`, params)),
-            streak: streakPart(sources.streak),
-          },
-          this.transloco.getActiveLang(),
-        );
+        // Issue #1452 / #1462: iOS widget'ları ve çalışma hatırlatması bu listeden beslenir (yalnız tablet uygulamasında).
+        this.refresher.publishToday(items, streak, (key, params) => this.transloco.translate(`today.${key}`, params));
       });
   }
 

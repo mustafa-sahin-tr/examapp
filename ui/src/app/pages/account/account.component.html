@@ -59,6 +59,45 @@
     </a>
   </nav>
 
+  @if (showReminder) {
+    <!-- Issue #1462: daily study reminder (local notification). -->
+    <h2 class="acc__group">{{ t('accountHub.groups.reminders') }}</h2>
+    <div class="acc__list" data-testid="account-reminder">
+      <div class="acc__row acc__row--static">
+        <mat-icon class="acc__icon" aria-hidden="true">alarm</mat-icon>
+        <span class="acc__label">
+          {{ t('accountHub.reminder.label') }}
+          <span class="acc__hint">{{ t('accountHub.reminder.hint') }}</span>
+        </span>
+        <mat-slide-toggle
+          [checked]="reminder.settings().enabled"
+          (change)="toggleReminder($event)"
+          [aria-label]="t('accountHub.reminder.label')"
+          data-testid="account-reminder-toggle"
+        />
+      </div>
+      @if (reminder.settings().enabled) {
+        <div class="acc__row acc__row--static">
+          <mat-icon class="acc__icon" aria-hidden="true">schedule</mat-icon>
+          <span class="acc__label" id="acc-reminder-time">{{ t('accountHub.reminder.time') }}</span>
+          <mat-form-field class="acc__time" appearance="outline" subscriptSizing="dynamic">
+            <input
+              matInput
+              type="time"
+              [value]="reminder.settings().time"
+              (change)="setReminderTime($event)"
+              aria-labelledby="acc-reminder-time"
+              data-testid="account-reminder-time"
+            />
+          </mat-form-field>
+        </div>
+      }
+    </div>
+    @if (reminderDenied() || reminder.permission() === 'denied') {
+      <p class="acc__note" data-testid="account-reminder-denied">{{ t('accountHub.reminder.denied') }}</p>
+    }
+  }
+
   <!-- Theme and language: the profile menu's preferences (#846), here since the tab bar has no profile menu. -->
   <h2 class="acc__group">{{ t('accountHub.groups.preferences') }}</h2>
   <div class="acc__list acc__prefs" data-testid="account-preferences">

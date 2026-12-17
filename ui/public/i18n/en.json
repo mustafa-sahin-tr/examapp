@@ -1383,7 +1383,14 @@
       "sections": "More",
       "account": "My account",
       "about": "About",
-      "preferences": "Preferences"
+      "preferences": "Preferences",
+      "reminders": "Reminders"
+    },
+    "reminder": {
+      "label": "Study reminder",
+      "hint": "Every day at this time, if something is left for the day",
+      "time": "Time",
+      "denied": "Notifications are off. To allow them: Settings › Hedef Okul › Notifications."
     }
   },
   "downloads": {
@@ -1473,5 +1480,11 @@
     "downloads": "Downloads",
     "retry": "Try again",
     "checking": "Checking…"
+  },
+  "studyReminder": {
+    "title": "Time to study",
+    "left": "{{count}} things left for today. Let's go!",
+    "leftWithNext": "{{count}} things left for today. Next: {{next}}",
+    "generic": "Check today's list and keep your streak going."
   }
 }

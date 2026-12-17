@@ -1,7 +1,18 @@
 {
   "subtitle": "Öğrenci uygulaması",
+  "username": "E-posta ya da kullanıcı adı",
+  "password": "Şifre",
+  "showPassword": "Şifreyi göster",
+  "hidePassword": "Şifreyi gizle",
   "login": "Giriş yap",
   "working": "Giriş yapılıyor",
+  "forgotPassword": "Şifremi unuttum",
+  "register": "Hesap oluştur",
+  "errors": {
+    "invalid": "E-posta / kullanıcı adı ya da şifre yanlış.",
+    "tooMany": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.",
+    "offline": "Sunucuya ulaşılamadı. İnternet bağlantını kontrol et."
+  },
   "failed": "Giriş tamamlanamadı. Lütfen tekrar deneyin.",
   "notStudent": "Bu uygulama öğrenciler içindir. Öğretmen, veli ve yönetici hesapları için hedefokul.com adresini kullanın.",
   "switchAccount": "Başka hesapla giriş yap"

@@ -196,4 +196,34 @@ public class KeycloakServiceTokenErrorTests
 
         token.AccessToken.ShouldBe("at-example");
     }
+
+    [Fact]
+    public async Task AppLogin_asksForAnOfflineToken_withThePasswordGrant()
+    {
+        string? form = null;
+        var service = Build(req =>
+        {
+            form = req.Content!.ReadAsStringAsync().GetAwaiter().GetResult();
+            return Body(HttpStatusCode.OK,
+                """{"access_token":"at-example","refresh_token":"ot-example","token_type":"Bearer","expires_in":300,"refresh_expires_in":0}""");
+        });
+
+        var token = await service.LoginAppAsync("ogrenci.kid", ExamplePassword);
+
+        token.RefreshToken.ShouldBe("ot-example");
+        form.ShouldNotBeNull();
+        form.ShouldContain("grant_type=password");
+        form.ShouldContain("username=ogrenci.kid");
+        form.ShouldContain("scope=openid+offline_access");
+    }
+
+    [Fact]
+    public async Task AppLogin_invalid_grant_is_classified_as_InvalidGrant()
+    {
+        var service = Build(_ => Body(HttpStatusCode.Unauthorized, """{"error":"invalid_grant","error_description":"Invalid user credentials"}"""));
+
+        var ex = await Should.ThrowAsync<KeycloakException>(() => service.LoginAppAsync("a@test.local", ExamplePassword));
+
+        ex.Kind.ShouldBe(KeycloakFailureKind.InvalidGrant);
+    }
 }

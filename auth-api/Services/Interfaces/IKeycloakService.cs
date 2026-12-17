@@ -18,6 +18,8 @@ public interface IKeycloakService
     Task<TokenResponseDto> ExchangeTokenAsync(string code, string codeVerifier, CancellationToken ct = default);
     /// <summary>Issue #1380: code exchange for an allowlisted native app redirect URI (caller validates it).</summary>
     Task<TokenResponseDto> ExchangeAppTokenAsync(string code, string codeVerifier, string redirectUri, CancellationToken ct = default);
+    /// <summary>Issue #1464: tablet app password sign-in; asks for an offline token (<c>scope=openid offline_access</c>).</summary>
+    Task<TokenResponseDto> LoginAppAsync(string username, string password, CancellationToken ct = default);
     /// <summary>Issue #1380: revokes a refresh / offline token (RFC 7009); best effort for app logout.</summary>
     Task RevokeRefreshTokenAsync(string refreshToken, CancellationToken ct = default);
 
